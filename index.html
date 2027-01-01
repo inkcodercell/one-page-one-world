@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="一页一世界：57 个单文件网页组成的开源作品博物馆。五座星域，一张可以走进去的星图。">
+<meta name="theme-color" content="#070910">
+<title>一页一世界 · One Page, One World</title>
+<style>
+:root{
+  --bg:#070910; --bg2:#0b1019; --panel:#101522; --paper:#f2eee3; --ink:#f2eee3;
+  --muted:#98a2ae; --soft:#c4c9cf; --line:rgba(236,232,220,.14); --line2:rgba(236,232,220,.08);
+  --lime:#d7f16b; --coral:#ff805f; --aqua:#6ddef2; --gold:#ffbf69; --violet:#b8a7ff;
+  --serif:"Songti SC","STZhongsong","Noto Serif SC","SimSun",Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --mono:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+::selection{background:var(--lime);color:#0a0d12}
+:focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+.shell{width:min(1400px,calc(100% - 72px));margin-inline:auto}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:fixed;left:14px;top:-70px;z-index:100;background:var(--lime);color:#0a0d12;padding:10px 16px;border-radius:3px;font-size:13px;font-weight:700;transition:top .2s}
+.skip:focus{top:14px}
+
+/* background layers */
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-4;pointer-events:none}
+.ambient{position:fixed;inset:0;z-index:-3;pointer-events:none;background:
+  radial-gradient(55% 42% at 12% 4%,rgba(184,167,255,.17),transparent 68%),
+  radial-gradient(46% 40% at 88% 12%,rgba(109,222,242,.14),transparent 70%),
+  radial-gradient(46% 46% at 60% 94%,rgba(255,128,95,.12),transparent 72%),
+  radial-gradient(36% 32% at 40% 55%,rgba(215,241,107,.05),transparent 70%);}
+.vignette{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(3,5,9,.66) 100%);}
+body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.035;background-image:repeating-linear-gradient(0deg,#fff 0,#fff 1px,transparent 1px,transparent 3px);mix-blend-mode:screen}
+
+/* header */
+.site-header{position:sticky;top:0;z-index:40;background:rgba(7,9,16,.68);backdrop-filter:blur(18px) saturate(130%);-webkit-backdrop-filter:blur(18px) saturate(130%);border-bottom:1px solid var(--line2)}
+.head-in{height:74px;display:flex;align-items:center;justify-content:space-between;gap:26px}
+.brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.brand-mark{position:relative;width:34px;height:34px;border:1px solid rgba(242,238,227,.5);border-radius:50%;display:grid;place-items:center}
+.brand-mark::before{content:"";position:absolute;inset:5px;border:1px solid rgba(215,241,107,.7);border-radius:50%;transform:rotate(-24deg) scaleX(.56)}
+.brand-mark i{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px rgba(215,241,107,.9)}
+.brand-text{display:flex;flex-direction:column;line-height:1.05}
+.brand-text strong{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.08em}
+.brand-text small{font:9px/1.4 var(--mono);letter-spacing:.16em;color:var(--muted);margin-top:3px}
+.main-nav{display:flex;gap:32px;font-size:12px;letter-spacing:.12em;color:var(--muted)}
+.main-nav a{position:relative;padding:8px 0;transition:color .25s}
+.main-nav a::after{content:"";position:absolute;left:0;right:100%;bottom:2px;height:1px;background:var(--lime);transition:right .3s var(--ease)}
+.main-nav a:hover{color:var(--ink)}.main-nav a:hover::after{right:0}
+.head-tools{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.progress-chip{display:flex;align-items:center;gap:6px;font:10px var(--mono);letter-spacing:.06em;color:var(--muted);padding:8px 12px;border:1px solid var(--line2);border-radius:99px;background:rgba(12,17,27,.52);white-space:nowrap}
+.progress-chip i{width:5px;height:5px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px rgba(215,241,107,.8)}
+.progress-chip b{color:var(--lime);font-weight:600}
+.head-btn{background:rgba(242,238,227,.96);color:#0a0d12;border:1px solid var(--paper);padding:8px 14px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.04em;transition:.25s var(--ease);white-space:nowrap}
+.head-btn:hover{background:var(--lime);border-color:var(--lime);transform:translateY(-1px)}
+.head-btn span{display:inline-block;transition:transform .25s}.head-btn:hover span{transform:translate(2px,-2px)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(380px,.72fr);gap:56px;align-items:center;min-height:calc(100vh - 74px);padding:70px 0 78px}
+.hero-copy{position:relative;z-index:2}
+.kicker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:10px var(--mono);letter-spacing:.16em;color:var(--muted);margin-bottom:32px}
+.kicker i{width:26px;height:1px;background:rgba(242,238,227,.32)}
+.kicker span:first-child{color:var(--lime)}
+.hero-title{margin:0;font-family:var(--serif);font-weight:600;line-height:.86;letter-spacing:-.075em;font-size:clamp(82px,11.4vw,174px)}
+.hero-title .title-line{display:block;width:max-content;max-width:100%}
+.hero-title .title-accent{background:linear-gradient(100deg,#f2eee3 5%,#d7f16b 42%,#6ddef2 96%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em;margin-left:-.02em}
+.hero-en{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:26px;font:11px var(--mono);letter-spacing:.18em;color:var(--muted)}
+.hero-en span{color:var(--coral)}
+.lede{max-width:560px;margin:25px 0 0;color:var(--soft);font-size:15.5px;line-height:1.95}
+.lede strong{color:var(--ink);font-weight:600}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 20px;border:1px solid transparent;border-radius:99px;font-size:12.5px;font-weight:700;letter-spacing:.03em;transition:.28s var(--ease);cursor:pointer;white-space:nowrap}
+.btn span{transition:transform .25s var(--ease)}
+.btn.primary{background:var(--paper);color:#090c12;border-color:var(--paper)}
+.btn.primary:hover{background:var(--lime);border-color:var(--lime);transform:translateY(-2px);box-shadow:0 10px 34px rgba(215,241,107,.18)}
+.btn.ghost{background:rgba(11,16,26,.45);color:var(--ink);border-color:rgba(242,238,227,.22)}
+.btn.ghost:hover{border-color:var(--lime);color:var(--lime);transform:translateY(-2px)}
+.btn:hover span{transform:translate(1px,-1px)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:46px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hero-stats div{padding:18px 18px 17px 0;border-right:1px solid var(--line)}
+.hero-stats div:not(:first-child){padding-left:18px}
+.hero-stats div:last-child{border-right:0}
+.hero-stats dt{font:9.5px var(--mono);letter-spacing:.14em;color:var(--muted);margin:0 0 5px}
+.hero-stats dd{margin:0;font-family:var(--serif);font-size:clamp(26px,2.7vw,38px);line-height:1;color:var(--ink)}
+.hero-stats dd small{font:11px var(--mono);color:var(--muted);margin-left:4px;letter-spacing:.04em}
+
+.hero-visual{position:relative;min-height:560px;display:grid;place-items:center;isolation:isolate}
+.orbit{position:absolute;border-radius:50%;pointer-events:none;z-index:-1}
+.orbit-1{width:min(540px,60vw);aspect-ratio:1;border:1px solid rgba(242,238,227,.12)}
+.orbit-2{width:min(420px,46vw);aspect-ratio:1;border:1px dashed rgba(215,241,107,.24);animation:spin 48s linear infinite}
+.orbit-3{width:min(292px,32vw);aspect-ratio:1;border:1px solid rgba(109,222,242,.18)}
+.orbit-1::before,.orbit-3::before{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:var(--lime);top:12%;left:18%;box-shadow:0 0 18px rgba(215,241,107,.85)}
+.orbit-3::before{background:var(--aqua);top:auto;left:auto;bottom:10%;right:14%;box-shadow:0 0 16px rgba(109,222,242,.9)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.portal-wrap{position:relative;z-index:2;width:min(410px,80vw);display:flex;flex-direction:column;align-items:center}
+.hero-portal{--g:var(--lime);width:100%;display:block;text-align:left;border:1px solid rgba(242,238,227,.2);background:linear-gradient(180deg,rgba(18,24,39,.9),rgba(10,14,24,.96));border-radius:5px;padding:0;overflow:hidden;color:var(--ink);box-shadow:0 32px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset;transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s var(--ease),border-color .3s,box-shadow .3s}
+.hero-portal:hover{border-color:color-mix(in srgb,var(--g) 62%,transparent);box-shadow:0 36px 100px rgba(0,0,0,.62),0 0 44px color-mix(in srgb,var(--g) 14%,transparent)}
+.portal-shot{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#0a0e17}
+.portal-shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,12,.12),transparent 42%,rgba(5,7,12,.56))}
+.portal-shot img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease),opacity .3s}
+.hero-portal:hover .portal-shot img{transform:scale(1.055)}
+.portal-badge,.portal-no{position:absolute;z-index:2;top:14px;font:9.5px var(--mono);letter-spacing:.16em;padding:5px 8px;border:1px solid rgba(255,255,255,.22);background:rgba(6,9,15,.62);backdrop-filter:blur(8px);color:#fff}
+.portal-badge{left:14px;color:var(--g);border-color:color-mix(in srgb,var(--g) 50%,transparent)}
+.portal-no{right:14px}
+.portal-body{display:flex;flex-direction:column;padding:19px 20px 17px}
+.portal-galaxy{font:9.5px var(--mono);letter-spacing:.15em;color:var(--g)}
+.portal-title{display:block;font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.2;letter-spacing:-.03em;margin:7px 0 8px}
+.portal-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:12.5px;line-height:1.7;min-height:42px}
+.portal-foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:13px;border-top:1px solid var(--line);font:10px var(--mono);letter-spacing:.08em;color:var(--muted)}
+.portal-foot em{font-style:normal}
+.portal-foot b{color:var(--ink);font-weight:500}
+.hero-portal:hover .portal-foot b{color:var(--g)}
+.spot-dots{display:flex;align-items:center;gap:8px;margin-top:20px}
+.spot-dots button{width:22px;height:3px;padding:0;border:0;border-radius:99px;background:rgba(242,238,227,.22);transition:.3s var(--ease);cursor:pointer}
+.spot-dots button:hover{background:rgba(242,238,227,.5)}
+.spot-dots button.active{width:40px;background:var(--lime)}
+.float-tag{position:absolute;z-index:3;padding:9px 11px;border:1px solid var(--line);background:rgba(8,12,20,.62);backdrop-filter:blur(10px);font:9.5px var(--mono);letter-spacing:.13em;color:var(--soft);line-height:1.35}
+.float-tag small{display:block;font-size:8px;color:var(--muted);letter-spacing:.16em;margin-top:3px}
+.ft-1{top:7%;left:0}
+.ft-2{right:0;bottom:-34px;text-align:right;border-color:rgba(215,241,107,.23)}
+.ft-2 small{color:var(--lime)}
+
+/* ticker */
+.ticker{border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);overflow:hidden;background:rgba(8,12,20,.44);height:46px;display:flex;align-items:center}
+.ticker-track{display:flex;align-items:center;white-space:nowrap;width:max-content;animation:ticker 34s linear infinite;font:10px var(--mono);letter-spacing:.18em;color:var(--muted)}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker-track span{padding:0 26px}
+.ticker-track i{font-style:normal;color:var(--lime);font-size:9px}
+@keyframes ticker{to{transform:translateX(-50%)}}
+
+/* section heads */
+.section-head{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.62fr);gap:50px;align-items:end}
+.sec-marker{display:flex;align-items:center;gap:12px;font:10px var(--mono);letter-spacing:.16em;color:var(--muted)}
+.sec-marker b{color:var(--lime);font-weight:500}
+.sec-marker i{width:34px;height:1px;background:rgba(242,238,227,.32)}
+.sec-title{margin:18px 0 0;font-family:var(--serif);font-weight:600;font-size:clamp(48px,5.4vw,86px);line-height:1.02;letter-spacing:-.055em}
+.sec-title em{font-style:italic;font-weight:500;color:var(--lime)}
+.sec-lead{margin:0 0 8px;color:var(--muted);font-size:13.5px;line-height:1.9;max-width:460px}
+
+/* atlas */
+.atlas{padding:108px 0 30px}
+.galaxy-rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:46px}
+.galaxy-tab{--g:var(--paper);position:relative;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:15px 16px 14px;border:1px solid var(--line);border-radius:3px;background:rgba(13,18,29,.56);color:var(--ink);overflow:hidden;transition:transform .3s var(--ease),border-color .3s,background .3s}
+.galaxy-tab::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--g);opacity:.45;transition:opacity .3s}
+.galaxy-tab::after{content:"";position:absolute;width:110px;height:110px;right:-45px;bottom:-55px;border-radius:50%;background:var(--g);filter:blur(42px);opacity:.06;transition:opacity .3s}
+.galaxy-tab:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--g) 48%,transparent);background:rgba(17,23,37,.74)}
+.galaxy-tab:hover::after{opacity:.16}
+.galaxy-tab.active{border-color:var(--g);background:linear-gradient(180deg,color-mix(in srgb,var(--g) 15%,rgba(13,18,29,.8)),rgba(11,16,26,.88));box-shadow:0 16px 42px rgba(0,0,0,.28)}
+.galaxy-tab.active::before{opacity:1}
+.galaxy-tab.active::after{opacity:.22}
+.g-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:9px var(--mono);letter-spacing:.14em;color:var(--muted)}
+.g-no{color:var(--g)}
+.g-name{font-family:var(--serif);font-weight:600;font-size:23px;line-height:1.1;letter-spacing:-.02em;margin:8px 0}
+.g-foot{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.g-count{font-family:var(--serif);font-size:30px;line-height:1;color:var(--g)}
+.g-unit{font:8.5px var(--mono);letter-spacing:.12em;color:var(--muted)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:32px 0 16px}
+.search-box{display:flex;align-items:center;gap:9px;width:min(360px,100%);padding:0 13px;border:1px solid var(--line);border-radius:99px;background:rgba(12,17,28,.7);transition:border-color .25s,background .25s}
+.search-box:focus-within{border-color:rgba(215,241,107,.6);background:rgba(15,21,34,.9)}
+.search-box>span{font-size:20px;color:var(--muted);line-height:1;transform:translateY(-1px)}
+.search-box input{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:11px 0;font-size:12.5px}
+.search-box input::placeholder{color:#77818e}
+.search-box kbd{font:10px var(--mono);border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--muted)}
+.toolbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toggle-chip,.reset-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:rgba(12,17,28,.55);font-size:11.5px;color:var(--soft);transition:.25s}
+.toggle-chip:hover,.reset-btn:hover{border-color:rgba(215,241,107,.55);color:var(--ink)}
+.toggle-chip[aria-pressed="true"]{background:rgba(215,241,107,.12);border-color:rgba(215,241,107,.55);color:var(--lime)}
+.toggle-chip span{font-size:10px}
+.reset-btn{border-style:dashed;color:var(--muted)}
+.sort-box{display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:rgba(12,17,28,.55);font-size:11px;color:var(--muted)}
+.sort-box select{appearance:none;-webkit-appearance:none;background:transparent;border:0;outline:0;padding:10px 15px 10px 0;font-size:11.5px;color:var(--ink);cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 6px) 50%,calc(100% - 2px) 50%;background-size:4px 4px;background-repeat:no-repeat}
+.sort-box select option{background:#0d1320;color:var(--ink)}
+.grid-meta{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 2px 15px;font:10px var(--mono);letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line2)}
+.legend{display:flex;align-items:center;gap:7px}
+.legend i{width:5px;height:5px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px rgba(215,241,107,.8)}
+.world-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 20px;padding-top:22px}
+.world-card{--g:var(--lime);position:relative;min-width:0;border-top:1px solid var(--line);padding-top:10px;cursor:pointer;animation:cardIn .45s var(--ease) both;outline:0}
+.world-card::before{content:"";position:absolute;left:0;top:-1px;width:0;height:1px;background:var(--g);transition:width .45s var(--ease)}
+.world-card:hover::before,.world-card:focus-visible::before{width:100%}
+.world-card.is-wide{grid-column:span 2}
+.world-cover{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0c111c;border-radius:2px}
+.world-card.is-wide .world-cover{aspect-ratio:16/7.15}
+.world-cover img{width:100%;height:100%;object-fit:cover;filter:saturate(.86) brightness(.9);transition:transform .8s var(--ease),filter .5s}
+.world-card:hover .world-cover img,.world-card:focus-visible .world-cover img{transform:scale(1.045);filter:saturate(1.04) brightness(1)}
+.world-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,10,.1),transparent 42%,rgba(4,7,12,.62));pointer-events:none}
+.world-index,.visited-mark{position:absolute;z-index:2;top:11px;font:9px var(--mono);letter-spacing:.12em;padding:4px 7px;border:1px solid rgba(255,255,255,.2);background:rgba(6,9,15,.68);backdrop-filter:blur(7px);color:#fff;line-height:1}
+.world-index{left:11px}
+.visited-mark{right:11px;display:none;color:var(--g);border-color:color-mix(in srgb,var(--g) 48%,transparent)}
+.world-card.is-visited .visited-mark{display:inline-flex;align-items:center}
+.hover-arrow{position:absolute;z-index:2;right:12px;bottom:12px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--g);color:#070910;font-size:19px;opacity:0;transform:translateY(8px) scale(.92);transition:.32s var(--ease)}
+.world-card:hover .hover-arrow,.world-card:focus-visible .hover-arrow{opacity:1;transform:none}
+.world-body{padding:14px 2px 0}
+.world-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font:9.5px var(--mono);letter-spacing:.09em;color:var(--muted)}
+.world-meta .g-name{color:var(--g);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.world-title{margin:9px 0 7px;font-family:var(--serif);font-weight:600;font-size:clamp(21px,1.7vw,27px);line-height:1.22;letter-spacing:-.025em;color:var(--ink)}
+.world-card.is-wide .world-title{font-size:clamp(27px,2.5vw,40px)}
+.world-desc{margin:0;color:var(--muted);font-size:12.5px;line-height:1.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:43px}
+.world-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
+.tag{font:9px var(--mono);letter-spacing:.03em;padding:3px 7px;border:1px solid var(--line);border-radius:99px;color:#aeb7c2;white-space:nowrap}
+.tag-maker{color:var(--g);border-color:color-mix(in srgb,var(--g) 35%,transparent)}
+.empty{grid-column:1/-1;text-align:center;padding:88px 20px;border:1px dashed var(--line);border-radius:4px;background:rgba(11,16,26,.35)}
+.empty b{display:block;font-family:var(--serif);font-size:38px;font-weight:500;margin-bottom:8px}
+.empty p{margin:0 0 20px;color:var(--muted);font-size:13px}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* daily constellation */
+.daily{margin-top:110px;padding:96px 0 98px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);background:linear-gradient(180deg,rgba(10,14,23,.36),rgba(13,19,31,.62) 45%,rgba(8,12,19,.24))}
+.daily-rail-wrap{margin-top:40px;overflow-x:auto;overflow-y:hidden;padding:0 2px 16px;scrollbar-width:thin;scrollbar-color:rgba(215,241,107,.36) transparent}
+.daily-rail-wrap::-webkit-scrollbar{height:6px}
+.daily-rail-wrap::-webkit-scrollbar-thumb{background:rgba(215,241,107,.3);border-radius:99px}
+.daily-track{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:128px;gap:12px;width:max-content;min-width:100%;padding:8px 4px 8px}
+.daily-track::before{content:"";position:absolute;left:0;right:0;top:55px;height:1px;background:linear-gradient(90deg,rgba(215,241,107,.05),rgba(215,241,107,.4) 12%,rgba(109,222,242,.48) 55%,rgba(184,167,255,.35) 88%,rgba(184,167,255,.05));pointer-events:none}
+.daily-item{--g:var(--lime);position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;background:none;border:0;padding:0 0 8px;color:inherit;min-width:0}
+.d-date{font:9px var(--mono);letter-spacing:.08em;color:var(--muted);height:18px}
+.d-dot{position:relative;z-index:2;width:11px;height:11px;border-radius:50%;border:1px solid var(--g);background:var(--bg2);margin:10px 0 0;transition:.3s var(--ease);box-shadow:0 0 0 4px rgba(7,9,16,.92)}
+.daily-item:hover .d-dot,.daily-item:focus-visible .d-dot{background:var(--g);transform:scale(1.28);box-shadow:0 0 18px color-mix(in srgb,var(--g) 65%,transparent),0 0 0 4px rgba(7,9,16,.92)}
+.d-cover{width:92px;height:92px;margin-top:18px;border-radius:50%;overflow:hidden;border:1px solid rgba(242,238,227,.22);background:#0d1320;transition:.35s var(--ease)}
+.d-cover img{width:100%;height:100%;object-fit:cover;filter:saturate(.85) brightness(.9);transition:.5s var(--ease)}
+.daily-item:hover .d-cover,.daily-item:focus-visible .d-cover{border-color:var(--g);transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.daily-item:hover .d-cover img{transform:scale(1.09);filter:saturate(1.05) brightness(1)}
+.d-day{margin-top:12px;font:8.5px var(--mono);letter-spacing:.14em;color:var(--g)}
+.d-title{margin-top:5px;font-family:var(--serif);font-size:15px;line-height:1.32;font-weight:600;letter-spacing:-.01em;min-height:40px}
+.daily-item.is-visited .d-date::before{content:"✦ ";color:var(--g)}
+.daily-note{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;font:9.5px var(--mono);letter-spacing:.14em;color:var(--muted)}
+.daily-note i{width:22px;height:1px;background:rgba(242,238,227,.24)}
+.daily-side .sec-lead{margin-bottom:0}
+.daily-nav{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.daily-arrow{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(12,17,28,.6);color:var(--ink);font-size:15px;line-height:1;transition:.25s var(--ease);cursor:pointer}
+.daily-arrow:hover:not(:disabled){border-color:var(--lime);color:var(--lime);transform:translateY(-2px)}
+.daily-arrow:disabled{opacity:.28;cursor:not-allowed}
+
+/* about */
+.about{padding:106px 0 90px}
+.about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.8fr);gap:66px;align-items:start}
+.about-text{padding-top:30px}
+.about-text p{margin:0 0 17px;color:var(--soft);font-size:14px;line-height:1.95;max-width:510px}
+.about-text strong{color:var(--ink)}
+.about-links{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:28px}
+.version{font:10px var(--mono);letter-spacing:.07em;color:var(--muted)}
+.principles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:74px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.principles article{padding:23px 28px 25px 0;border-right:1px solid var(--line)}
+.principles article:not(:first-child){padding-left:28px}
+.principles article:last-child{border-right:0;padding-right:0}
+.principles span{font:9.5px var(--mono);letter-spacing:.14em;color:var(--lime)}
+.principles h3{margin:9px 0 6px;font-family:var(--serif);font-size:25px;font-weight:600;letter-spacing:-.02em}
+.principles p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.8;max-width:340px}
+
+/* footer */
+.site-footer{border-top:1px solid var(--line2);padding:25px 0 42px}
+.footer-in{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;font:9.5px var(--mono);letter-spacing:.08em;color:var(--muted)}
+.footer-in b{color:var(--soft);font-weight:500}
+
+/* room dialog */
+.room-dialog{width:min(1460px,calc(100vw - 44px));height:min(860px,calc(100vh - 44px));max-width:none;max-height:none;padding:0;border:0;background:transparent;color:var(--ink);overflow:visible;margin:auto}
+.room-dialog::backdrop{background:rgba(2,4,8,.82);backdrop-filter:blur(15px) saturate(120%);-webkit-backdrop-filter:blur(15px) saturate(120%)}
+.room-shell{--g:var(--lime);position:relative;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(365px,.68fr);width:100%;height:100%;background:#0a0e18;border:1px solid rgba(242,238,227,.18);border-radius:5px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.65),0 0 70px color-mix(in srgb,var(--g) 9%,transparent)}
+.room-stage{display:flex;flex-direction:column;min-width:0;min-height:0;background:#05070c}
+.stage-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;height:48px;padding:0 18px;flex-shrink:0;border-bottom:1px solid var(--line2);background:rgba(10,14,23,.86);font:9.5px var(--mono);letter-spacing:.12em;color:var(--muted)}
+.stage-id{display:flex;align-items:center;gap:9px;white-space:nowrap;overflow:hidden}
+.stage-id span:first-child{color:var(--g)}
+.stage-id i{width:16px;height:1px;background:rgba(242,238,227,.24)}
+.stage-tools{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.stage-tools button,.stage-tools a{appearance:none;background:rgba(242,238,227,.07);border:1px solid var(--line);border-radius:99px;padding:5px 10px;font:10px var(--sans);letter-spacing:.02em;color:var(--soft);transition:.22s;white-space:nowrap}
+.stage-tools button:hover,.stage-tools a:hover{border-color:var(--g);color:var(--ink)}
+.stage-view{position:relative;flex:1;min-height:0;overflow:hidden;background:#0c111a}
+.stage-view>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;transition:opacity .35s}
+.stage-view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+.stage-view.is-live:not(.show-cover) iframe{opacity:1;pointer-events:auto}
+.stage-view.is-live:not(.show-cover)>img{opacity:0}
+.stage-loading{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:11px;background:rgba(5,8,14,.7);backdrop-filter:blur(3px);color:var(--soft);font:10px var(--mono);letter-spacing:.1em}
+.stage-view.is-loading .stage-loading{display:flex}
+.spinner{width:26px;height:26px;border-radius:50%;border:1px solid rgba(242,238,227,.22);border-top-color:var(--g);animation:spin 1s linear infinite}
+.stage-tip{position:absolute;z-index:3;left:14px;bottom:14px;padding:6px 9px;border:1px solid rgba(255,255,255,.16);border-radius:3px;background:rgba(6,9,15,.68);backdrop-filter:blur(8px);font:9px var(--mono);letter-spacing:.09em;color:var(--soft);pointer-events:none;opacity:0;transition:.3s}
+.stage-view.is-live .stage-tip{opacity:1}
+.stage-view.show-cover .stage-tip{opacity:0}
+.room-info{position:relative;min-height:0;overflow-y:auto;padding:38px 32px 26px;border-left:1px solid var(--line2);background:linear-gradient(180deg,rgba(18,24,39,.9),rgba(10,14,24,.97));display:flex;flex-direction:column}
+.room-close{position:absolute;z-index:10;right:14px;top:13px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(7,9,16,.7);color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center;transition:.25s}
+.room-close:hover{border-color:var(--g);color:var(--g);transform:rotate(90deg)}
+.room-kicker{font:9.5px var(--mono);letter-spacing:.16em;color:var(--g);padding-right:44px}
+.room-title{font-family:var(--serif);font-weight:600;font-size:clamp(32px,3vw,46px);line-height:1.14;letter-spacing:-.035em;margin:15px 0 14px;padding-right:12px}
+.room-desc{color:var(--soft);font-size:13.5px;line-height:1.85;margin:0 0 24px}
+.room-note{border:1px solid var(--line2);border-left:2px solid var(--g);border-radius:0 3px 3px 0;background:rgba(9,13,22,.55);padding:14px 15px;margin-bottom:22px}
+.room-note span{display:block;font:9px var(--mono);letter-spacing:.14em;color:var(--muted);margin-bottom:7px}
+.room-note p{margin:0;color:var(--soft);font-size:12.5px;line-height:1.8}
+.room-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:23px}
+.room-tags .tag{border-color:rgba(242,238,227,.17);color:var(--soft);padding:4px 8px}
+.room-tags .tag.is-maker{color:var(--g);border-color:color-mix(in srgb,var(--g) 40%,transparent)}
+.room-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:0 0 25px;padding:18px 0 0;border-top:1px solid var(--line2)}
+.room-meta div{min-width:0}
+.room-meta dt{font:8.5px var(--mono);letter-spacing:.13em;color:var(--muted);margin-bottom:5px}
+.room-meta dd{margin:0;font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:auto}
+.room-actions .btn{min-height:40px;padding:9px 15px;font-size:11.5px}
+.room-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:19px;padding-top:15px;border-top:1px solid var(--line2)}
+.room-nav button{background:none;border:0;padding:4px 0;font:10px var(--sans);color:var(--muted);transition:color .22s}
+.room-nav button:hover{color:var(--g)}
+
+.toast{position:fixed;left:50%;bottom:28px;z-index:80;transform:translate(-50%,14px);background:rgba(242,238,227,.96);color:#080b11;padding:11px 17px;border-radius:99px;font-size:12px;font-weight:600;box-shadow:0 16px 45px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.28s var(--ease);max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1180px){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(330px,.7fr);gap:36px}
+  .world-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .world-card.is-wide{grid-column:span 2}
+  .galaxy-rail{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .float-tag{display:none}
+}
+@media(max-width:940px){
+  .shell{width:min(100% - 36px,860px)}
+  .main-nav{display:none}
+  .hero{grid-template-columns:1fr;min-height:0;padding:56px 0 66px;gap:40px}
+  .hero-copy{max-width:700px}
+  .hero-title{font-size:clamp(80px,17vw,150px)}
+  .hero-visual{min-height:490px;order:2}
+  .portal-wrap{width:min(430px,82vw)}
+  .section-head{grid-template-columns:1fr;gap:22px;align-items:start}
+  .sec-lead{max-width:600px}
+  .about-grid{grid-template-columns:1fr;gap:28px}
+  .about-text{padding-top:0}
+  .world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .world-card.is-wide{grid-column:span 2}
+  .room-dialog{width:calc(100vw - 20px);height:calc(100dvh - 20px)}
+  .room-shell{grid-template-columns:1fr;grid-template-rows:minmax(270px,45dvh) minmax(0,1fr)}
+  .room-info{border-left:0;border-top:1px solid var(--line2);padding:24px 22px 24px}
+  .stage-bar{padding:0 13px}
+  .stage-id{font-size:8.5px}
+}
+@media(max-width:640px){
+  .shell{width:calc(100% - 26px)}
+  .site-header .head-in{height:62px;gap:10px}
+  .brand-mark{width:30px;height:30px}
+  .brand-text strong{font-size:15px}
+  .brand-text small{font-size:8px}
+  .progress-chip{display:none}
+  .head-btn{padding:7px 11px;font-size:10px}
+  .hero{padding-top:42px;gap:28px}
+  .kicker{font-size:8.5px;gap:8px;margin-bottom:24px}
+  .kicker span:nth-of-type(3),.kicker i:nth-of-type(2){display:none}
+  .hero-title{font-size:clamp(72px,24vw,124px);letter-spacing:-.08em}
+  .hero-en{font-size:9px;letter-spacing:.12em;margin-top:20px}
+  .lede{font-size:14px;line-height:1.85;margin-top:19px}
+  .hero-actions{margin-top:24px}.hero-actions .btn{flex:1;min-width:132px}
+  .hero-stats{margin-top:32px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-stats div{padding:14px 10px 13px 0;border-bottom:1px solid var(--line)}
+  .hero-stats div:nth-child(2n){border-right:0;padding-left:14px}
+  .hero-stats div:nth-child(3),.hero-stats div:nth-child(4){border-bottom:0}
+  .hero-stats div:nth-child(3){padding-left:0}
+  .hero-stats dt{font-size:8.5px}.hero-stats dd{font-size:29px}
+  .hero-visual{min-height:410px}
+  .orbit-1{width:330px}.orbit-2{width:270px}.orbit-3{width:205px}
+  .portal-wrap{width:min(350px,88vw)}
+  .portal-title{font-size:25px}.portal-body{padding:16px 16px 14px}
+  .ticker{height:40px}.ticker-track{font-size:9px}
+  .atlas{padding-top:78px}
+  .sec-title{font-size:clamp(44px,12.5vw,68px)}
+  .galaxy-rail{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:145px;overflow-x:auto;padding-bottom:8px;margin-top:30px;scrollbar-width:thin}
+  .galaxy-tab{min-height:116px}
+  .toolbar{display:block;margin-top:24px}
+  .search-box{width:100%}
+  .toolbar-right{margin-top:10px;gap:8px}
+  .sort-box{flex:1;justify-content:space-between}
+  .grid-meta{flex-direction:column;align-items:flex-start;gap:6px}
+  .world-grid{grid-template-columns:1fr;gap:29px;padding-top:17px}
+  .world-card.is-wide{grid-column:auto}
+  .world-card.is-wide .world-cover{aspect-ratio:16/10}
+  .world-card.is-wide .world-title{font-size:27px}
+  .hover-arrow{opacity:1;transform:none;width:38px;height:38px}
+  .daily{margin-top:70px;padding:74px 0 78px}
+  .daily-track{grid-auto-columns:118px;gap:4px}
+  .d-cover{width:82px;height:82px}
+  .d-title{font-size:14px}
+  .daily-note{font-size:8.5px;gap:9px}
+  .daily-side .daily-nav{justify-content:flex-start;margin-top:13px}
+  .about{padding:78px 0 64px}
+  .about-text p{font-size:13.5px}
+  .principles{grid-template-columns:1fr;margin-top:46px}
+  .principles article,.principles article:not(:first-child){padding:19px 0;border-right:0;border-bottom:1px solid var(--line)}
+  .principles article:last-child{border-bottom:0}
+  .site-footer{padding-bottom:30px}
+  .footer-in{flex-direction:column;align-items:flex-start;gap:7px}
+  .room-dialog{width:100vw;height:100dvh;max-height:none;margin:0;border-radius:0}
+  .room-shell{border:0;border-radius:0;grid-template-rows:minmax(250px,43dvh) minmax(0,1fr)}
+  .stage-bar{height:43px}
+  .stage-tools button,.stage-tools a{padding:4px 8px;font-size:9px}
+  .room-info{padding:21px 18px 22px}
+  .room-close{right:10px;top:9px;width:34px;height:34px}
+  .room-title{font-size:33px;margin-top:12px}
+  .room-desc{font-size:13px}
+  .room-meta{gap:12px}
+  .room-nav{margin-top:17px}
+  .btn{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+  .ticker-track{animation:none;flex-wrap:nowrap;overflow:hidden}
+  .hero-portal{transform:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#atlas">跳到星图</a>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="ambient" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="shell head-in">
+    <a class="brand" href="#top" aria-label="一页一世界 首页">
+      <span class="brand-mark" aria-hidden="true"><i></i></span>
+      <span class="brand-text"><strong>一页一世界</strong><small>ONE PAGE, ONE WORLD</small></span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="#atlas">星图</a>
+      <a href="#daily">星轨</a>
+      <a href="#about">关于</a>
+    </nav>
+    <div class="head-tools">
+      <div class="progress-chip" title="打开过的世界会记在本机浏览器里"><i></i>已探索 <b id="exploredTop">0</b><span>/ 57</span></div>
+      <button class="head-btn" type="button" id="randomTop">随机跃迁 <span>↗</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero shell" aria-labelledby="heroTitle">
+    <div class="hero-copy">
+      <div class="kicker"><span>VOL. 01</span><i></i><span>2026.12 — 2027.01</span><i></i><span>OPEN WEB MUSEUM</span></div>
+      <h1 class="hero-title" id="heroTitle">
+        <span class="title-line">一页</span>
+        <span class="title-line title-accent">一世界</span>
+      </h1>
+      <div class="hero-en">ONE PAGE, ONE WORLD <span>—</span> 57 个可运行的网页宇宙</div>
+      <p class="lede">把每日一页、游戏、光影与商业页面，收进同一张可以走进去的星图。<strong>每个世界都是一个单文件 HTML</strong>，不用安装、不用联网，点开就能运行。</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#atlas">进入星图 <span>↓</span></a>
+        <button class="btn ghost" type="button" id="heroRandom">随机跃迁 <span>↗</span></button>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>世界</dt><dd id="statWorlds">57</dd></div>
+        <div><dt>星域</dt><dd id="statGalaxies">5</dd></div>
+        <div><dt>每日一页</dt><dd id="statDaily">17</dd></div>
+        <div><dt>源码体量</dt><dd id="statSize">11.6<small>MB</small></dd></div>
+      </dl>
+    </div>
+    <div class="hero-visual">
+      <div class="orbit orbit-1" aria-hidden="true"></div>
+      <div class="orbit orbit-2" aria-hidden="true"></div>
+      <div class="orbit orbit-3" aria-hidden="true"></div>
+      <div class="float-tag ft-1" aria-hidden="true">57 WORLDS<small>5 GALAXIES</small></div>
+      <div class="portal-wrap">
+        <button class="hero-portal" id="heroPortal" type="button" aria-label="打开推荐世界">
+          <span class="portal-shot">
+            <img id="heroImg" src="assets/covers/d006.jpg" alt="推荐作品封面">
+            <span class="portal-badge" id="heroBadge">NOW SHOWING</span>
+            <span class="portal-no" id="heroNo">NO. 017</span>
+          </span>
+          <span class="portal-body">
+            <span class="portal-galaxy" id="heroGalaxy">日更星轨 · EVERYDAY</span>
+            <strong class="portal-title" id="heroTitleText">第一道晨光</strong>
+            <span class="portal-desc" id="heroDesc"></span>
+            <span class="portal-foot"><em id="heroDate">2027.01.01</em><b>进入世界 ↗</b></span>
+          </span>
+        </button>
+        <div class="spot-dots" id="spotDots" aria-label="切换推荐作品"></div>
+        <div class="float-tag ft-2" aria-hidden="true">OFFLINE<small>READY TO OPEN</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>ONE PAGE, ONE WORLD</span><i>✦</i><span>单文件 · 零依赖 · 离线可开</span><i>✦</i><span>HTML / CSS / VANILLA JS</span><i>✦</i><span>每日一页持续生长</span><i>✦</i><span>57 WORLDS · 5 GALAXIES</span><i>✦</i><span>ONE PAGE, ONE WORLD</span><i>✦</i><span>单文件 · 零依赖 · 离线可开</span><i>✦</i><span>HTML / CSS / VANILLA JS</span><i>✦</i><span>每日一页持续生长</span><i>✦</i><span>57 WORLDS · 5 GALAXIES</span><i>✦</i>
+    </div>
+  </div>
+
+  <section class="atlas shell" id="atlas" aria-labelledby="atlasTitle">
+    <header class="section-head">
+      <div>
+        <div class="sec-marker"><b>01</b><span>THE ATLAS</span><i></i></div>
+        <h2 class="sec-title" id="atlasTitle">五座星域，<br><em>一张星图。</em></h2>
+      </div>
+      <p class="sec-lead">不是把项目排成一面标签墙，而是按它们的气质分成五座星域。点开任意世界，传送门会在页内直接打开——你可以真的走进去玩。</p>
+    </header>
+    <div class="galaxy-rail" id="galaxyRail" aria-label="按星域筛选"></div>
+    <div class="toolbar">
+      <label class="search-box" for="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索世界、技术或创作工具…" autocomplete="off"><kbd>/</kbd></label>
+      <div class="toolbar-right">
+        <button class="toggle-chip" id="visitedOnly" type="button" aria-pressed="false"><span>✦</span> 只看已抵达</button>
+        <label class="sort-box" for="sort"><span>排序</span><select id="sort"><option value="curated">策展顺序</option><option value="new">最新创作</option><option value="size">源码体量</option><option value="title">标题排序</option></select></label>
+        <button class="reset-btn" id="resetFilter" type="button" hidden>重置筛选</button>
+      </div>
+    </div>
+    <div class="grid-meta"><span id="resultCount">正在显示 57 / 57 个世界</span><span class="legend"><i></i> 已抵达会记在本机浏览器</span></div>
+    <div class="world-grid" id="worldGrid"></div>
+  </section>
+
+  <section class="daily" id="daily" aria-labelledby="dailyTitle">
+    <div class="shell">
+      <header class="section-head">
+        <div>
+          <div class="sec-marker"><b>02</b><span>DAILY CONSTELLATION</span><i></i></div>
+          <h2 class="sec-title" id="dailyTitle">十六天，<br><em>一条星轨。</em></h2>
+        </div>
+        <div class="daily-side">
+          <p class="sec-lead">从 2026 年 12 月 17 日的《冬夜极光邮局》，到 2027 年元旦的《第一道晨光》。连续 16 天，留下 17 个每日一页；左右滑动或点箭头，沿着时间走一遍。</p>
+          <div class="daily-nav" aria-label="每日星轨翻页">
+            <button class="daily-arrow" id="dailyPrev" type="button" aria-label="上一段每日星轨">←</button>
+            <button class="daily-arrow" id="dailyNext" type="button" aria-label="下一段每日星轨">→</button>
+          </div>
+        </div>
+      </header>
+      <div class="daily-rail-wrap"><div class="daily-track" id="dailyTrack"></div></div>
+      <div class="daily-note"><span>2026.12.17</span><i></i><span>16 天 · 17 个世界</span><i></i><span>2027.01.01</span></div>
+    </div>
+  </section>
+
+  <section class="about shell" id="about" aria-labelledby="aboutTitle">
+    <div class="about-grid">
+      <div>
+        <div class="sec-marker"><b>03</b><span>ABOUT THIS UNIVERSE</span><i></i></div>
+        <h2 class="sec-title" id="aboutTitle">不是作品集，<br><em>是一张星图。</em></h2>
+      </div>
+      <div class="about-text">
+        <p>《一页一世界》是加菲的开源网页博物馆：把和 AI 一起做过的 57 个单文件网页作品集中展出，也把“每天做一页”的练习留成一条看得见的时间线。</p>
+        <p>这个站点本身也是项目的一部分：<strong>零框架、零依赖、无后端</strong>，一份作品数据驱动整张星图。它会长大——新的世界会被继续放进来。</p>
+        <div class="about-links">
+          <a class="btn primary" href="https://github.com/inkcodercell/one-page-one-world" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a class="btn ghost" href="https://github.com/inkcodercell" target="_blank" rel="noopener">作者主页 ↗</a>
+          <span class="version">v0.1.0 · 2027.01.01 · MIT</span>
+        </div>
+      </div>
+    </div>
+    <div class="principles">
+      <article><span>01</span><h3>单文件</h3><p>每个世界只有一个 HTML，CSS 与 JavaScript 全部内联，双击就能运行。</p></article>
+      <article><span>02</span><h3>可离线</h3><p>不依赖任何外部网络资源，不装依赖、不起服务，断网也能逛完整座博物馆。</p></article>
+      <article><span>03</span><h3>会生长</h3><p>作品清单集中管理，每次新增一页，只需要把它放进 worlds 并登记一次。</p></article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-in">
+    <span>© 2027 <b>加菲 / 鱼鱼搞AI</b> · 一页一世界</span>
+    <span>57 WORLDS · 5 GALAXIES · <b>HANDCRAFTED WITH HTML / CSS / JS</b></span>
+  </div>
+</footer>
+
+<dialog class="room-dialog" id="room" aria-labelledby="roomTitle">
+  <div class="room-shell">
+    <section class="room-stage" aria-label="世界预览区">
+      <header class="stage-bar">
+        <div class="stage-id"><span id="roomNo">WORLD 057</span><i></i><span id="roomGalaxy">日更星轨</span></div>
+        <div class="stage-tools">
+          <button type="button" id="roomToggle">查看封面</button>
+          <a id="roomOpen" href="#" target="_blank" rel="noopener">新窗口 ↗</a>
+        </div>
+      </header>
+      <div class="stage-view" id="stageView">
+        <img id="roomCoverImg" src="assets/covers/d006.jpg" alt="">
+        <iframe id="roomFrame" title="作品实时预览" src="about:blank"></iframe>
+        <div class="stage-loading" id="stageLoading"><span class="spinner"></span><small>正在打开传送门…</small></div>
+        <span class="stage-tip" id="stageTip">LIVE · 可直接在预览中互动</span>
+      </div>
+    </section>
+    <aside class="room-info" id="roomInfo">
+      <button class="room-close" id="roomClose" type="button" aria-label="关闭预览">×</button>
+      <div class="room-kicker" id="roomKicker">日更星轨 / EVERYDAY</div>
+      <h2 class="room-title" id="roomTitle">第一道晨光</h2>
+      <p class="room-desc" id="roomDesc"></p>
+      <div class="room-note"><span>创作手记</span><p id="roomDesign"></p></div>
+      <div class="room-tags" id="roomTags"></div>
+      <dl class="room-meta">
+        <div><dt>WORLD</dt><dd id="roomMetaNo">NO. 057 / 57</dd></div>
+        <div><dt>日期</dt><dd id="roomMetaDate">2027.01.01</dd></div>
+        <div><dt>源码大小</dt><dd id="roomMetaSize">63 KB</dd></div>
+        <div><dt>创作工具</dt><dd id="roomMetaMaker">豆包</dd></div>
+      </dl>
+      <div class="room-actions">
+        <button class="btn primary" id="roomPlayBtn" type="button">全屏试玩 ⤢</button>
+        <a class="btn ghost" id="roomDownload" href="#" download>下载 HTML</a>
+      </div>
+      <div class="room-nav">
+        <button type="button" id="roomPrev">← 上一个世界</button>
+        <button type="button" id="roomNext">下一个世界 →</button>
+      </div>
+    </aside>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="worldData" type="application/json">[{"id":"p031","galaxy":"daily","title":"每日一页 · 冬夜极光邮局 | 2026.12.17","date":"2026-12-17","cover":"assets/covers/p031.jpg","path":"worlds/daily/2026-12-17.html","bytes":41388,"maker":"豆包","tech":["Canvas","本地存储","动画循环","响应式","触摸交互","粒子系统","主题切换","日期/计时"],"desc":"“冬夜极光邮局”主题的单页交互练习，重点训练主题视觉与原生 JavaScript 交互。","design":"采用深色背景与局部高亮光效，用前后景层次和缓慢动效营造夜间氛围。","featured":false,"hero":false,"no":1},{"id":"p032","galaxy":"daily","title":"每日一页 · 纸上飞行 | 2026.12.18","date":"2026-12-18","cover":"assets/covers/p032.jpg","path":"worlds/daily/2026-12-18.html","bytes":32831,"maker":"豆包","tech":["Canvas","Web Audio","本地存储","动画循环","响应式","键盘交互","触摸交互","粒子系统","主题切换"],"desc":"“纸上飞行”主题的单页交互练习，重点训练主题视觉与原生 JavaScript 交互。","design":"通过统一的色彩、字体和动效语言组织页面，让主题表达与浏览或交互路径相互配合。","featured":false,"hero":false,"no":2},{"id":"p033","galaxy":"daily","title":"每日一页 · 星屑圣诞树 | 2026.12.19","date":"2026-12-19","cover":"assets/covers/p033.jpg","path":"worlds/daily/2026-12-19.html","bytes":141889,"maker":"豆包","tech":["Canvas","动画循环","CSS 3D","响应式","键盘交互","触摸交互","粒子系统","日期/计时"],"desc":"“星屑圣诞树”主题的单页交互练习，重点训练主题视觉与原生 JavaScript 交互。","design":"采用深色背景与局部高亮光效，用前后景层次和缓慢动效营造夜间氛围。","featured":false,"hero":false,"no":3},{"id":"p041","galaxy":"daily","title":"星夜圣诞树 · Starry Night Christmas","date":"2026-12-19","cover":"assets/covers/p041.jpg","path":"worlds/daily/星夜圣诞树.html","bytes":57076,"maker":"豆包","tech":["Canvas","动画循环","响应式","键盘交互","触摸交互","粒子系统","日期/计时"],"desc":"“星夜圣诞树 · Starry Night Christmas”主题的单页交互练习，重点训练主题视觉与原生 JavaScript 交互。","design":"采用深色背景与局部高亮光效，用前后景层次和缓慢动效营造夜间氛围。","featured":false,"hero":false,"no":4},{"id":"p034","galaxy":"daily","title":"每日一页 · 数九消寒图 | 2026.12.20","date":"2026-12-20","cover":"assets/covers/p034.jpg","path":"worlds/daily/2026-12-20.html","bytes":59443,"maker":"豆包","tech":["Canvas","本地存储","动画循环","响应式","键盘交互","鼠标交互","粒子系统","主题切换","日期/计时","SVG"],"desc":"“数九消寒图”主题的单页交互练习，重点训练主题视觉与原生 JavaScript 交互。","design":"通过统一的色彩、字体和动效语言组织页面，让主题表达与浏览或交互路径相互配合。","featured":false,"hero":false,"no":5},{"id":"p035","galaxy":"daily","title":"长夜将尽 · 冬至前夜 | 每日一页 · 2026.12.21","date":"2026-12-21","cover":"assets/covers/p035.jpg","path":"worlds/daily/2026-12-21.html","bytes":55040,"maker":"豆包","tech":["Canvas","动画循环","响应式","表单","主题切换","SVG"],"desc":"“长夜将尽 · 冬至前夜”主题的单页交互练习，重点训练主题视觉与原生 JavaScript 交互。","design":"采用深色背景与局部高亮光效，用前后景层次和缓慢动效营造夜间氛围。","featured":false,"hero":false,"no":6},{"id":"p036","galaxy":"daily","title":"慢拍磁带机 · 星期二电台 | 每日一页 · 2026.12.22","date":"2026-12-22","cover":"assets/covers/p036.jpg","path":"worlds/daily/2026-12-22.html","bytes":64137,"maker":"豆包","tech":["Web Audio","动画循环","响应式","键盘交互","表单","日期/计时","SVG"],"desc":"“慢拍磁带机 · 星期二电台”主题的单页交互练习，重点训练主题视觉与原生 JavaScript 交互。","design":"采用深色背景与局部高亮光效，用前后景层次和缓慢动效营造夜间氛围。","featured":false,"hero":false,"no":7},{"id":"p037","galaxy":"daily","title":"每日一页 · 一席茶事 | 2026.12.23","date":"2026-12-23","cover":"assets/covers/p037.jpg","path":"worlds/daily/2026-12-23.html","bytes":42600,"maker":"豆包","tech":["Canvas","Web Audio","动画循环","响应式","粒子系统","表单","主题切换","日期/计时","SVG"],"desc":"“一席茶事”主题的单页交互练习，重点训练主题视觉与原生 JavaScript 交互。","design":"以东方留白、纸色与克制排版组织内容，让视觉主题与交互动作保持一致。","featured":false,"hero":false,"no":8},{"id":"p038","galaxy":"daily","title":"光织机 · 经纬实验室 | 每日一页 · 2026.12.24","date":"2026-12-24","cover":"assets/covers/p038.jpg","path":"worlds/daily/2026-12-24.html","bytes":32753,"maker":"豆包","tech":["Canvas","动画循环","响应式","键盘交互","触摸交互","鼠标交互","表单","主题切换","日期/计时"],"desc":"通过经纬线与色彩交织生成图案的交互实验页。","design":"把织机逻辑转成可操作的参数面板，让生成结果可重复、可调整。","featured":true,"hero":false,"no":9},{"id":"p039","galaxy":"daily","title":"色谱练习簿 · 配色实验室 | 每日一页 · 2026.12.25","date":"2026-12-25","cover":"assets/covers/p039.jpg","path":"worlds/daily/2026-12-25.html","bytes":27510,"maker":"豆包","tech":["Canvas","响应式","键盘交互","触摸交互","鼠标交互","表单","日期/计时"],"desc":"包含配色、对比度检查和色板实验的学习工具。","design":"将抽象色彩规则放进可即时验证的工作台，兼顾学习与实用。","featured":true,"hero":false,"no":10},{"id":"p040","galaxy":"daily","title":"翻牌时刻 · 翻页板工坊 | 每日一页 · 2026.12.26","date":"2026-12-26","cover":"assets/covers/p040.jpg","path":"worlds/daily/2026-12-26.html","bytes":25225,"maker":"豆包","tech":["Web Audio","CSS 3D","响应式","键盘交互","表单","主题切换","日期/计时","全屏"],"desc":"机场翻页牌风格的实时时钟与留言翻牌工具。","design":"以金属、螺孔、琥珀字和机械翻页动画还原 Split-flap 的触感。","featured":true,"hero":true,"no":11},{"id":"d001","galaxy":"daily","title":"蓝息 · 水母观察缸 | 每日一页 · 2026.12.27","date":"2026-12-27","cover":"assets/covers/d001.jpg","path":"worlds/daily/2026-12-27.html","maker":"豆包","tech":["Canvas","动画循环","鼠标交互","响应式","SVG"],"desc":"深蓝海洋观测站 × 水族馆档案风。把一缸会呼吸的水母装进浏览器，安静看光在伞盖上起伏。","design":"以观测档案的版式记录水母状态，深蓝底色与浮游光点让页面像一间夜间水族馆。","featured":false,"hero":false,"bytes":53701,"no":12},{"id":"d002","galaxy":"daily","title":"琉璃万花筒 · 镜廊工坊 | 每日一页 · 2026.12.28","date":"2026-12-28","cover":"assets/covers/d002.jpg","path":"worlds/daily/2026-12-28.html","maker":"豆包","tech":["Canvas","动画循环","键盘交互","鼠标交互","响应式","SVG"],"desc":"深墨绿、黄铜金与象牙白的博物馆暗色风。拖动镜筒，把光与碎玻璃折成不会重复的花。","design":"把万花筒的机械动作（旋转、撒碎光、切换镜片）做成可玩的手工台，还能导出收藏明信片。","featured":true,"hero":false,"bytes":64404,"no":13},{"id":"d003","galaxy":"daily","title":"每日一页 · 风刻峡谷 | 2026.12.29","date":"2026-12-29","cover":"assets/covers/d003.jpg","path":"worlds/daily/2026-12-29.html","maker":"豆包","tech":["Canvas","动画循环","鼠标交互","响应式","SVG"],"desc":"暖赭与砂岩橙的白天地质剖面风，把一堵岩壁交给风和时间。","design":"通过地层切片、风刻层理和实验台式控件，把地质时间变成可拖动、可观察的剖面。","featured":false,"hero":false,"bytes":40290,"no":14},{"id":"d004","galaxy":"daily","title":"星夜琴房 · 宫水三叶的 3D 钢琴 · 2026-12-30 每日一页","date":"2026-12-30","cover":"assets/covers/d004.jpg","path":"worlds/daily/2026-12-30.html","maker":"豆包","tech":["Web Audio","动画循环","键盘交互","触摸交互","响应式","SVG"],"desc":"可自由弹奏的 3D 钢琴，可选下落落键提示与 4 首曲目；宫水三叶在星夜里随节拍呼吸、眨眼、摇摆。","design":"钢琴优先的沉浸舞台：8 白键 5 黑键、合成钢琴音色、3D 星空与矢量角色动态，下落提示只作引路、不计分不淘汰。","featured":true,"hero":true,"bytes":1311160,"no":15},{"id":"d005","galaxy":"daily","title":"零点钟楼 · 2026 最后一夜 · 每日一页 2026.12.31","date":"2026-12-31","cover":"assets/covers/d005.jpg","path":"worlds/daily/2026-12-31.html","maker":"豆包","tech":["Canvas","Web Audio","本地存储","动画循环","键盘交互","响应式","SVG"],"desc":"装饰艺术风跨年钟楼：星空、雪、烟花、实时钟面与 12 扇月窗，给 2027 留一句话。","design":"把跨年的仪式感拆成可触发的时刻：敲钟、看烟花、翻月签，再把留言装进本地时光瓶。","featured":true,"hero":false,"bytes":63914,"no":16},{"id":"d006","galaxy":"daily","title":"第一道晨光 · 晨刊 2027 元旦号 | 每日一页 2027.01.01","date":"2027-01-01","cover":"assets/covers/d006.jpg","path":"worlds/daily/2027-01-01.html","maker":"豆包","tech":["Canvas","本地存储","动画循环","键盘交互","鼠标交互","响应式","SVG"],"desc":"暖米色复古晨报 × 网点印刷风。拖动太阳，接住 2027 的第一道晨光。","design":"把新年第一页做成一份能动的晨刊：三层山脊剪影、太阳拖拽、晨光签与盖章回填。","featured":true,"hero":true,"bytes":64361,"no":17},{"id":"p001","galaxy":"games","title":"凡人合修录 · 凡人修仙传同人合成游戏","date":"2026-12-22","cover":"assets/covers/p001.jpg","path":"worlds/games/凡人合修录.html","bytes":96453,"maker":"豆包","tech":["Web Audio","本地存储","动画循环","响应式","键盘交互","触摸交互","拖放","日期/计时","SVG"],"desc":"以凡人合修录为主题的离线网页游戏/互动实验，包含实时状态与操作反馈。","design":"围绕即时反馈设计交互，以状态面板、动画和音效强化操作结果与成长感。","featured":false,"hero":false,"no":18},{"id":"p002","galaxy":"games","title":"凡人修仙传 · 玩法试玩菜单","date":"2026-12-22","cover":"assets/covers/p002.jpg","path":"worlds/games/凡人玩法试玩.html","bytes":72656,"maker":"豆包","tech":["Canvas","本地存储","动画循环","响应式","键盘交互","触摸交互","鼠标交互","日期/计时"],"desc":"以凡人修仙传为主题的离线网页游戏/互动实验，包含实时状态与操作反馈。","design":"围绕即时反馈设计交互，以状态面板、动画和音效强化操作结果与成长感。","featured":false,"hero":false,"no":19},{"id":"p003","galaxy":"games","title":"凡人问道 · 凡人修仙传同人卡牌","date":"2026-12-22","cover":"assets/covers/p003.jpg","path":"worlds/games/凡人问道.html","bytes":108133,"maker":"豆包","tech":["Canvas","Web Audio","本地存储","动画循环","响应式","键盘交互","鼠标交互","粒子系统","日期/计时"],"desc":"以凡人问道为主题的离线网页游戏/互动实验，包含实时状态与操作反馈。","design":"围绕即时反馈设计交互，以状态面板、动画和音效强化操作结果与成长感。","featured":false,"hero":false,"no":20},{"id":"p004","galaxy":"games","title":"浮岛仙府 · 凡人修仙传同人合修守山游戏","date":"2026-12-22","cover":"assets/covers/p004.jpg","path":"worlds/games/浮岛仙府.html","bytes":135735,"maker":"豆包","tech":["Web Audio","本地存储","动画循环","响应式","键盘交互","触摸交互","拖放","日期/计时","SVG"],"desc":"以浮岛仙府为主题的离线网页游戏/互动实验，包含实时状态与操作反馈。","design":"围绕即时反馈设计交互，以状态面板、动画和音效强化操作结果与成长感。","featured":false,"hero":false,"no":21},{"id":"p005","galaxy":"games","title":"墨潮 · 一笔为刃","date":"2026-12-20","cover":"assets/covers/p005.jpg","path":"worlds/games/墨潮.html","bytes":150145,"maker":"豆包","tech":["Canvas","Web Audio","本地存储","动画循环","响应式","键盘交互","触摸交互","拖放","粒子系统","日期/计时"],"desc":"以墨潮为主题的离线网页游戏/互动实验，包含实时状态与操作反馈。","design":"以东方留白、纸色与克制排版组织内容，让视觉主题与交互动作保持一致。","featured":false,"hero":false,"no":22},{"id":"p006","galaxy":"games","title":"墨潮·长夜 ｜ 一笔为刃","date":"2026-12-20","cover":"assets/covers/p006.jpg","path":"worlds/games/墨潮·长夜.html","bytes":179660,"maker":"豆包","tech":["Canvas","Web Audio","本地存储","动画循环","响应式","键盘交互","触摸交互","拖放","粒子系统","日期/计时"],"desc":"“一笔为刃”的动作交互游戏，是《墨潮》的长夜扩展版本。","design":"用水墨笔触替代传统武器光效，黑白对比与少量亮色突出打击节奏。","featured":true,"hero":false,"no":23},{"id":"p007","galaxy":"games","title":"仙路争霸 · 凡人修仙传同人割草小游戏","date":"2026-12-22","cover":"assets/covers/p007.jpg","path":"worlds/games/仙路争霸.html","bytes":154687,"maker":"豆包","tech":["Canvas","Web Audio","本地存储","动画循环","响应式","键盘交互","触摸交互","粒子系统","日期/计时","SVG"],"desc":"以仙路争霸为主题的离线网页游戏/互动实验，包含实时状态与操作反馈。","design":"围绕即时反馈设计交互，以状态面板、动画和音效强化操作结果与成长感。","featured":false,"hero":false,"no":24},{"id":"p008","galaxy":"games","title":"造化仙府 · 第99关 云顶天宫 | 2026-12-23","date":"2026-12-23","cover":"assets/covers/p008.jpg","path":"worlds/games/造化仙府.html","bytes":3023373,"maker":"豆包","tech":["Canvas","动画循环","响应式","触摸交互","拖放","主题切换","日期/计时"],"desc":"以洞府扩张、境界成长与关卡推进为核心的长篇单页游戏。","design":"把修仙题材做成一张可持续游玩的浮岛地图，用层级光效、粒子和状态面板强化成长反馈。","featured":true,"hero":true,"no":25},{"id":"p009","galaxy":"games","title":"长明 ｜ 五行灯阵 · 守夜驱邪","date":"2026-12-20","cover":"assets/covers/p009.jpg","path":"worlds/games/长明.html","bytes":170105,"maker":"豆包","tech":["Canvas","Web Audio","本地存储","动画循环","响应式","键盘交互","触摸交互","粒子系统"],"desc":"以五行灯阵和守夜驱邪为主题的策略互动游戏。","design":"用灯火色彩区分五行状态，以明暗变化表达攻守与资源消耗。","featured":true,"hero":false,"no":26},{"id":"p010","galaxy":"games","title":"长夜观星台 · 守夜修行","date":"2026-12-23","cover":"assets/covers/p010.jpg","path":"worlds/games/长夜观星台.html","bytes":377552,"maker":"豆包","tech":["Canvas","本地存储","动画循环","响应式","触摸交互","鼠标交互","粒子系统","日期/计时","SVG"],"desc":"面向长时间停留的守夜修行游戏，融合观星、挂机与夜间氛围。","design":"以低亮度星野和缓慢动效减轻视觉疲劳，让等待过程也有持续反馈。","featured":true,"hero":false,"no":27},{"id":"p011","galaxy":"spectra","title":"浮光七境 · 生成光影艺术","date":"2026-12-20","cover":"assets/covers/p011.jpg","path":"worlds/visuals/浮光七境.html","bytes":82040,"maker":"豆包","tech":["Canvas","动画循环","响应式","键盘交互","触摸交互","粒子系统","主题切换","日期/计时"],"desc":"可切换多种光影场景的生成艺术实验页。","design":"将同一套粒子与色彩规则组织成七种“境界”，强调探索而非通关。","featured":true,"hero":false,"no":28},{"id":"p012","galaxy":"spectra","title":"洄光 · 流体星潮 | 2026.12.25","date":"2026-12-25","cover":"assets/covers/p012.jpg","path":"worlds/visuals/洄光.html","bytes":24191,"maker":"豆包","tech":["Canvas","动画循环","响应式","键盘交互","触摸交互","鼠标交互","表单","日期/计时"],"desc":"以流体、星潮和指针交互为核心的生成视觉作品。","design":"用流体轨迹和冷暖渐变制造回流感，兼顾动态表现与设备负载。","featured":true,"hero":false,"no":29},{"id":"p013","galaxy":"spectra","title":"山月集 · 东方生活选物","date":"2026-12-19","cover":"assets/covers/p013.jpg","path":"worlds/visuals/山月集.html","bytes":97372,"maker":"豆包","tech":["本地存储","响应式","键盘交互","表单","日期/计时","SVG"],"desc":"东方生活选物主题的静态商业展示页。","design":"以留白、竖排和纸色层次呈现器物内容，练习非游戏类版式。","featured":true,"hero":false,"no":30},{"id":"p014","galaxy":"spectra","title":"霜窗 · 擦开一窗冬夜灯火 | 2026.12.20","date":"2026-12-20","cover":"assets/covers/p014.jpg","path":"worlds/visuals/霜窗.html","bytes":166433,"maker":"豆包","tech":["Canvas","Web Audio","本地存储","动画循环","响应式","键盘交互","触摸交互","鼠标交互","日期/计时","SVG"],"desc":"通过擦除霜层逐步露出冬夜灯火的互动视觉页。","design":"把“擦窗”这一自然动作变成探索叙事，利用蒙版与粒子建立前后景。","featured":true,"hero":false,"no":31},{"id":"p050","galaxy":"spectra","title":"AETHER · 声光引力星云","date":"2026-12-26","cover":"assets/covers/p050.jpg","path":"worlds/street/AETHER.html","bytes":45502,"maker":"Gemini","tech":["Canvas","Web Audio","动画循环","响应式","键盘交互","触摸交互","鼠标交互","粒子系统","表单","日期/计时","SVG"],"desc":"融合声音、光线与引力反馈的星云交互实验。","design":"以声光联动营造空间感，突出沉浸式氛围与实时输入反馈。","featured":true,"hero":false,"no":32},{"id":"p042","galaxy":"street","title":"慢一点 · A little slower","date":"2026-12-15","cover":"assets/covers/p042.jpg","path":"worlds/street/慢一点.html","bytes":7113,"maker":"Codex","tech":["响应式"],"desc":"以慢一点为主题的商业展示页面，训练内容组织、视觉设计和响应式布局。","design":"围绕商品和内容陈列组织卡片、导航与行动按钮，在商业信息密度和视觉识别之间取平衡。","featured":false,"hero":false,"no":33},{"id":"p043","galaxy":"street","title":"日常商店 · little day","date":"2026-12-15","cover":"assets/covers/p043.jpg","path":"worlds/street/日常商店.html","bytes":7891,"maker":"Codex","tech":["响应式"],"desc":"以日常商店为主题的商业展示页面，训练内容组织、视觉设计和响应式布局。","design":"围绕商品和内容陈列组织卡片、导航与行动按钮，在商业信息密度和视觉识别之间取平衡。","featured":false,"hero":false,"no":34},{"id":"p044","galaxy":"street","title":"大肥鱼 · 我的形象","date":"2026-12-18","cover":"assets/covers/p044.jpg","path":"worlds/street/大肥鱼/avatar.html","bytes":9177,"maker":"DeepSeek Harness","tech":["Canvas"],"desc":"以大肥鱼为主题的商业展示页面，训练内容组织、视觉设计和响应式布局。","design":"围绕商品和内容陈列组织卡片、导航与行动按钮，在商业信息密度和视觉识别之间取平衡。","featured":false,"hero":false,"no":35},{"id":"p045","galaxy":"street","title":"你好，我是大肥鱼","date":"2026-12-18","cover":"assets/covers/p045.jpg","path":"worlds/street/大肥鱼/index.html","bytes":4156,"maker":"DeepSeek Harness","tech":[],"desc":"以你好，我是大肥鱼为主题的商业展示页面，训练内容组织、视觉设计和响应式布局。","design":"围绕商品和内容陈列组织卡片、导航与行动按钮，在商业信息密度和视觉识别之间取平衡。","featured":false,"hero":false,"no":36},{"id":"p046","galaxy":"street","title":"前进百货商店 · 发展经济 保障供给","date":"2026-12-23","cover":"assets/covers/p046.jpg","path":"worlds/street/前进百货/index.html","bytes":46158,"maker":"DeepSeek Harness","tech":["本地存储","响应式","键盘交互","表单","日期/计时","SVG"],"desc":"以前进百货商店为主题的商业展示页面，训练内容组织、视觉设计和响应式布局。","design":"围绕商品和内容陈列组织卡片、导航与行动按钮，在商业信息密度和视觉识别之间取平衡。","featured":true,"hero":false,"no":37},{"id":"p047","galaxy":"street","title":"山雾 SHANWU · 茶与器物小铺","date":"2026-12-23","cover":"assets/covers/p047.jpg","path":"worlds/street/山雾/index.html","bytes":42882,"maker":"DeepSeek Harness","tech":["本地存储","响应式","键盘交互","表单","日期/计时"],"desc":"以山雾 SHANWU为主题的商业展示页面，训练内容组织、视觉设计和响应式布局。","design":"以东方留白、纸色与克制排版组织内容，让视觉主题与交互动作保持一致。","featured":true,"hero":false,"no":38},{"id":"p048","galaxy":"street","title":"✨ 星澜商城 · STARLANE","date":"2026-12-19","cover":"assets/covers/p048.jpg","path":"worlds/street/星澜商城.html","bytes":59490,"maker":"DeepSeek Harness","tech":["本地存储","响应式","鼠标交互","表单","日期/计时"],"desc":"以✨ 星澜商城为主题的商业展示页面，训练内容组织、视觉设计和响应式布局。","design":"采用深色背景与局部高亮光效，用前后景层次和缓慢动效营造夜间氛围。","featured":false,"hero":false,"no":39},{"id":"p049","galaxy":"street","title":"深夜便利店 · MIDNIGHT MART — 城市睡了，灯还亮着","date":"2026-12-22","cover":"assets/covers/p049.jpg","path":"worlds/street/深夜便利店/index.html","bytes":55128,"maker":"DeepSeek Harness","tech":["本地存储","响应式","键盘交互","表单","日期/计时","SVG"],"desc":"以深夜便利店为主题的商业展示页面，训练内容组织、视觉设计和响应式布局。","design":"采用深色背景与局部高亮光效，用前后景层次和缓慢动效营造夜间氛围。","featured":true,"hero":true,"no":40},{"id":"p051","galaxy":"street","title":"NOVA 霓虹集市 · 商城","date":"2026-12-24","cover":"assets/covers/p051.jpg","path":"worlds/street/NOVA霓虹集市.html","bytes":4534926,"maker":"Muse","tech":["Canvas","动画循环","CSS 3D","响应式","键盘交互","触摸交互","表单","日期/计时","SVG"],"desc":"NOVA 霓虹集市主题的大型商城展示与交互页面。","design":"用霓虹商业视觉组织商品、活动与导航信息，练习高密度页面层级。","featured":true,"hero":false,"no":41},{"id":"p015","galaxy":"origins","title":"山水一册 Ultra · 墨雨卷","date":"2026-12-15","cover":"assets/covers/p015.jpg","path":"worlds/origins/《山水一册 Ultra・墨雨卷》.html","bytes":33664,"maker":"豆包","tech":["Canvas","Web Audio","动画循环","CSS 3D","响应式","键盘交互","触摸交互","鼠标交互","拖放","日期/计时"],"desc":"可翻页的立体线装书，包含水墨雨景与多幅山水页面。","design":"用 CSS 3D 书页、朱批和墨雨叠加传统阅读动作，形成完整翻书体验。","featured":true,"hero":true,"no":42},{"id":"p016","galaxy":"origins","title":"光影画廊 · Light Gallery","date":"2026-12-15","cover":"assets/covers/p016.jpg","path":"worlds/origins/安静画廊.html","bytes":7355,"maker":"豆包","tech":["响应式"],"desc":"以光影画廊为主题的网页作品，结合视觉表现与浏览器交互。","design":"通过统一的色彩、字体和动效语言组织页面，让主题表达与浏览或交互路径相互配合。","featured":false,"hero":false,"no":43},{"id":"p017","galaxy":"origins","title":"Lumen Atelier · 流明工坊","date":"2026-12-15","cover":"assets/covers/p017.jpg","path":"worlds/origins/流明工坊.html","bytes":9452,"maker":"豆包","tech":["响应式","鼠标交互"],"desc":"以Lumen Atelier为主题的网页作品，结合视觉表现与浏览器交互。","design":"通过统一的色彩、字体和动效语言组织页面，让主题表达与浏览或交互路径相互配合。","featured":false,"hero":false,"no":44},{"id":"p018","galaxy":"origins","title":"山水一册 · A Book of Mountains","date":"2026-12-15","cover":"assets/covers/p018.jpg","path":"worlds/origins/山水一册.html","bytes":14618,"maker":"豆包","tech":["CSS 3D","响应式","键盘交互","触摸交互"],"desc":"以山水一册为主题的网页作品，结合视觉表现与浏览器交互。","design":"以东方留白、纸色与克制排版组织内容，让视觉主题与交互动作保持一致。","featured":false,"hero":false,"no":45},{"id":"p019","galaxy":"origins","title":"山水一册 · A Book of Mountains","date":"2026-12-15","cover":"assets/covers/p019.jpg","path":"worlds/origins/山水一册max版.html","bytes":27936,"maker":"豆包","tech":["Canvas","Web Audio","动画循环","CSS 3D","响应式","键盘交互","触摸交互","拖放","日期/计时"],"desc":"以山水一册为主题的网页作品，结合视觉表现与浏览器交互。","design":"以东方留白、纸色与克制排版组织内容，让视觉主题与交互动作保持一致。","featured":false,"hero":false,"no":46},{"id":"p020","galaxy":"origins","title":"山水一册 · A Book of Mountains","date":"2026-12-15","cover":"assets/covers/p020.jpg","path":"worlds/origins/山水一册plus版.html","bytes":22233,"maker":"豆包","tech":["Web Audio","CSS 3D","响应式","键盘交互","触摸交互","日期/计时"],"desc":"以山水一册为主题的网页作品，结合视觉表现与浏览器交互。","design":"以东方留白、纸色与克制排版组织内容，让视觉主题与交互动作保持一致。","featured":false,"hero":false,"no":47},{"id":"p021","galaxy":"origins","title":"山水一册 · A Book of Mountains","date":"2026-12-15","cover":"assets/covers/p021.jpg","path":"worlds/origins/山水一册pro版.html","bytes":25458,"maker":"豆包","tech":["Web Audio","CSS 3D","响应式","键盘交互","触摸交互","日期/计时"],"desc":"以山水一册为主题的网页作品，结合视觉表现与浏览器交互。","design":"以东方留白、纸色与克制排版组织内容，让视觉主题与交互动作保持一致。","featured":false,"hero":false,"no":48},{"id":"p022","galaxy":"origins","title":"我的小主页","date":"2026-12-12","cover":"assets/covers/p022.jpg","path":"worlds/origins/我的小主页.html","bytes":814,"maker":"豆包","tech":["Canvas"],"desc":"以我的小主页为主题的网页作品，结合视觉表现与浏览器交互。","design":"通过统一的色彩、字体和动效语言组织页面，让主题表达与浏览或交互路径相互配合。","featured":false,"hero":false,"no":49},{"id":"p023","galaxy":"origins","title":"风吹过的时候 · 白龙少女与加菲","date":"2026-12-16","cover":"assets/covers/p023.jpg","path":"worlds/origins/breeze-hug.html","bytes":23948,"maker":"豆包","tech":["Canvas","动画循环","响应式","触摸交互","拖放","粒子系统","日期/计时"],"desc":"以风吹过的时候为主题的网页作品，结合视觉表现与浏览器交互。","design":"通过统一的色彩、字体和动效语言组织页面，让主题表达与浏览或交互路径相互配合。","featured":false,"hero":false,"no":50},{"id":"p024","galaxy":"origins","title":"圣诞快乐 · 白龙少女与加菲的平安夜","date":"2026-12-16","cover":"assets/covers/p024.jpg","path":"worlds/origins/christmas-night.html","bytes":28595,"maker":"豆包","tech":["Canvas","Web Audio","动画循环","CSS 3D","响应式","触摸交互","拖放","粒子系统","日期/计时"],"desc":"以圣诞快乐为主题的网页作品，结合视觉表现与浏览器交互。","design":"采用深色背景与局部高亮光效，用前后景层次和缓慢动效营造夜间氛围。","featured":false,"hero":false,"no":51},{"id":"p025","galaxy":"origins","title":"豆包JavaScript练习","date":"2026-12-16","cover":"assets/covers/p025.jpg","path":"worlds/origins/JavaScript练习(豆包版).html","bytes":546,"maker":"豆包","tech":[],"desc":"以豆包JavaScript练习为主题的网页作品，结合视觉表现与浏览器交互。","design":"以工作台结构集中展示状态、参数和操作反馈，让学习或实验过程可视化。","featured":false,"hero":false,"no":52},{"id":"p026","galaxy":"origins","title":"流星夜空","date":"2026-12-16","cover":"assets/covers/p026.jpg","path":"worlds/origins/meteor-sky.html","bytes":15698,"maker":"豆包","tech":["Canvas","动画循环","响应式","日期/计时"],"desc":"以流星夜空为主题的网页作品，结合视觉表现与浏览器交互。","design":"采用深色背景与局部高亮光效，用前后景层次和缓慢动效营造夜间氛围。","featured":false,"hero":false,"no":53},{"id":"p027","galaxy":"origins","title":"NEON FLUX · 霓虹粒子引力场","date":"2026-12-16","cover":"assets/covers/p027.jpg","path":"worlds/origins/neon-flux.html","bytes":17195,"maker":"豆包","tech":["Canvas","动画循环","响应式","键盘交互","触摸交互","粒子系统","日期/计时"],"desc":"以NEON FLUX为主题的网页作品，结合视觉表现与浏览器交互。","design":"通过统一的色彩、字体和动效语言组织页面，让主题表达与浏览或交互路径相互配合。","featured":false,"hero":false,"no":54},{"id":"p028","galaxy":"origins","title":"一起看星星 · 白龙少女与加菲的星夜","date":"2026-12-16","cover":"assets/covers/p028.jpg","path":"worlds/origins/starry-night.html","bytes":44817,"maker":"豆包","tech":["Canvas","动画循环","响应式","触摸交互","拖放","粒子系统","日期/计时"],"desc":"以一起看星星为主题的网页作品，结合视觉表现与浏览器交互。","design":"采用深色背景与局部高亮光效，用前后景层次和缓慢动效营造夜间氛围。","featured":false,"hero":false,"no":55},{"id":"p029","galaxy":"origins","title":"风起时 · Where the Wind Passes","date":"2026-12-16","cover":"assets/covers/p029.jpg","path":"worlds/origins/windfield.html","bytes":20117,"maker":"豆包","tech":["Canvas","动画循环","响应式","触摸交互","拖放","日期/计时"],"desc":"以风起时为主题的网页作品，结合视觉表现与浏览器交互。","design":"通过统一的色彩、字体和动效语言组织页面，让主题表达与浏览或交互路径相互配合。","featured":false,"hero":false,"no":56},{"id":"p030","galaxy":"origins","title":"你的名字。· 黄昏之时","date":"2026-12-16","cover":"assets/covers/p030.jpg","path":"worlds/origins/your-name.html","bytes":21152,"maker":"豆包","tech":["Canvas","动画循环","响应式","触摸交互","拖放","日期/计时"],"desc":"以你的名字。为主题的网页作品，结合视觉表现与浏览器交互。","design":"通过统一的色彩、字体和动效语言组织页面，让主题表达与浏览或交互路径相互配合。","featured":false,"hero":false,"no":57}]</script>
+<script>
+(() => {
+  'use strict';
+
+  const worlds = JSON.parse(document.getElementById('worldData').textContent);
+  const GALAXIES = {
+    all:     { name: '全部星域', en: 'ALL WORLDS', no: '00', color: '#f2eee3', line: '57 个世界，全部在这里。' },
+    daily:   { name: '日更星轨', en: 'EVERYDAY',   no: '01', color: '#d7f16b', line: '每天一个能打开的新世界。' },
+    games:   { name: '游戏星域', en: 'PLAYGROUND', no: '02', color: '#ff805f', line: '修仙、守夜、割草与合成。' },
+    spectra: { name: '光影星云', en: 'SPECTRA',    no: '03', color: '#6ddef2', line: '粒子、流体与声音的实验场。' },
+    street:  { name: '烟火街区', en: 'STREET',     no: '04', color: '#ffbf69', line: '能逛、能买、能停留的界面。' },
+    origins: { name: '旧日群岛', en: 'ORIGINS',    no: '05', color: '#b8a7ff', line: '最早留下的一批网页足迹。' }
+  };
+  const GALAXY_ORDER = ['all', 'daily', 'games', 'spectra', 'street', 'origins'];
+  const HERO_IDS = ['d006', 'd004', 'd005', 'p008', 'p049', 'p040', 'p015'];
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pad = (n, len = 3) => String(n).padStart(len, '0');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const formatDate = s => String(s || '').replace(/-/g, '.');
+  const formatSize = n => n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+
+  function shortTitle(raw) {
+    let s = String(raw || '').split(/\s*[|｜]\s*/)[0].trim();
+    s = s.replace(/^每日一页\s*·\s*/i, '').replace(/^✨\s*/, '');
+    s = s.split(/\s+·\s+/)[0].trim();
+    s = s.replace(/\s*—\s*.*$/, '').trim();
+    return s || String(raw || '未命名世界');
+  }
+
+  function readVisited() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('opw-visited-v1') || '[]');
+      return new Set(Array.isArray(raw) ? raw.filter(id => worlds.some(w => w.id === id)) : []);
+    } catch (e) { return new Set(); }
+  }
+  function writeVisited() {
+    try { localStorage.setItem('opw-visited-v1', JSON.stringify([...state.visited])); } catch (e) {}
+  }
+
+  const state = {
+    galaxy: 'all',
+    q: '',
+    sort: 'curated',
+    visitedOnly: false,
+    visited: readVisited(),
+    heroIndex: 0,
+    currentId: null,
+    live: true,
+    heroHover: false,
+    loadToken: 0
+  };
+
+  const heroWorlds = HERO_IDS.map(id => worlds.find(w => w.id === id)).filter(Boolean);
+  const grid = $('#worldGrid');
+  const room = $('#room');
+  const stageView = $('#stageView');
+  const frame = $('#roomFrame');
+  const toastEl = $('#toast');
+  let toastTimer = 0;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  function updateProgress() {
+    const count = worlds.filter(w => state.visited.has(w.id)).length;
+    $('#exploredTop').textContent = count;
+  }
+
+  function markVisited(id) {
+    if (state.visited.has(id)) return false;
+    state.visited.add(id);
+    writeVisited();
+    updateProgress();
+    const card = document.querySelector(`.world-card[data-id="${id}"]`);
+    if (card) card.classList.add('is-visited');
+    const item = document.querySelector(`.daily-item[data-id="${id}"]`);
+    if (item) item.classList.add('is-visited');
+    return true;
+  }
+
+  function filteredWorlds() {
+    let list = worlds.filter(w => {
+      if (state.galaxy !== 'all' && w.galaxy !== state.galaxy) return false;
+      if (state.visitedOnly && !state.visited.has(w.id)) return false;
+      if (!state.q) return true;
+      const g = GALAXIES[w.galaxy];
+      const hay = [w.title, shortTitle(w.title), w.desc, w.design, w.maker, g.name, g.en, ...(w.tech || [])].join(' ').toLowerCase();
+      return hay.includes(state.q.toLowerCase());
+    });
+    if (state.sort === 'new') list = list.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.no - b.no);
+    else if (state.sort === 'size') list = list.slice().sort((a, b) => b.bytes - a.bytes);
+    else if (state.sort === 'title') list = list.slice().sort((a, b) => shortTitle(a.title).localeCompare(shortTitle(b.title), 'zh-CN'));
+    else list = list.slice().sort((a, b) => a.no - b.no);
+    return list;
+  }
+
+  function renderStats() {
+    const daily = worlds.filter(w => w.galaxy === 'daily');
+    const totalMB = worlds.reduce((sum, w) => sum + w.bytes, 0) / 1048576;
+    $('#statWorlds').textContent = worlds.length;
+    $('#statGalaxies').textContent = GALAXY_ORDER.length - 1;
+    $('#statDaily').textContent = daily.length;
+    $('#statSize').innerHTML = totalMB.toFixed(1) + '<small>MB</small>';
+  }
+
+  function renderGalaxies() {
+    const rail = $('#galaxyRail');
+    rail.innerHTML = GALAXY_ORDER.map(g => {
+      const meta = GALAXIES[g];
+      const count = g === 'all' ? worlds.length : worlds.filter(w => w.galaxy === g).length;
+      const active = state.galaxy === g;
+      return `<button type="button" class="galaxy-tab ${active ? 'active' : ''}" data-galaxy="${g}" style="--g:${meta.color}" aria-pressed="${active}">
+        <span class="g-top"><span class="g-no">${meta.no}</span><span class="g-en">${esc(meta.en)}</span></span>
+        <span class="g-name">${esc(meta.name)}</span>
+        <span class="g-foot"><span class="g-count">${pad(count, 2)}</span><span class="g-unit">WORLDS</span></span>
+      </button>`;
+    }).join('');
+    $$('.galaxy-tab', rail).forEach(btn => btn.addEventListener('click', () => {
+      state.galaxy = btn.dataset.galaxy;
+      renderGalaxies();
+      renderGrid();
+    }));
+  }
+
+  function renderGrid() {
+    const list = filteredWorlds();
+    const active = state.galaxy !== 'all' || !!state.q || state.visitedOnly;
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty"><b>这里暂时没有世界</b><p>换一个关键词，或者回到全部星域看看。</p><button class="btn ghost" type="button" id="emptyReset">清空筛选</button></div>`;
+    } else {
+      grid.innerHTML = list.map((w, i) => {
+        const g = GALAXIES[w.galaxy];
+        const wide = HERO_IDS.includes(w.id) && state.sort === 'curated';
+        const visited = state.visited.has(w.id);
+        return `<article class="world-card ${wide ? 'is-wide' : ''} ${visited ? 'is-visited' : ''}" data-id="${w.id}" tabindex="0" role="button" aria-label="打开世界：${esc(shortTitle(w.title))}" style="--g:${g.color};animation-delay:${Math.min(i, 10) * 24}ms">
+          <div class="world-cover">
+            <img src="${esc(w.cover)}" alt="${esc(shortTitle(w.title))} 真实封面" loading="lazy">
+            <span class="world-index">NO. ${pad(w.no)}</span>
+            <span class="visited-mark">✦ 已抵达</span>
+            <span class="hover-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="world-body">
+            <div class="world-meta"><span class="g-name">${esc(g.name)}</span><span>${formatDate(w.date)}</span></div>
+            <h3 class="world-title">${esc(shortTitle(w.title))}</h3>
+            <p class="world-desc">${esc(w.desc)}</p>
+            <div class="world-tags">${(w.tech || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join('')}<span class="tag tag-maker">${esc(w.maker)}</span></div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+    $('#resultCount').textContent = `正在显示 ${list.length} / ${worlds.length} 个世界${state.galaxy !== 'all' ? ' · ' + GALAXIES[state.galaxy].name : ''}`;
+    $('#resetFilter').hidden = !active;
+    const emptyBtn = $('#emptyReset');
+    if (emptyBtn) emptyBtn.addEventListener('click', resetFilters);
+  }
+
+  function renderDaily() {
+    const daily = worlds.filter(w => w.galaxy === 'daily').sort((a, b) => a.date.localeCompare(b.date) || a.no - b.no);
+    const track = $('#dailyTrack');
+    track.innerHTML = daily.map((w, i) => {
+      const g = GALAXIES[w.galaxy];
+      return `<button type="button" class="daily-item ${state.visited.has(w.id) ? 'is-visited' : ''}" data-id="${w.id}" style="--g:${g.color}" aria-label="打开每日一页：${esc(shortTitle(w.title))}">
+        <span class="d-date">${formatDate(w.date)}</span>
+        <span class="d-dot" aria-hidden="true"></span>
+        <span class="d-cover"><img src="${esc(w.cover)}" alt="" loading="lazy"></span>
+        <span class="d-day">DAY ${pad(i + 1, 2)}</span>
+        <span class="d-title">${esc(shortTitle(w.title))}</span>
+      </button>`;
+    }).join('');
+    requestAnimationFrame(updateDailyNav);
+  }
+
+  let dailyWrap = null;
+  function updateDailyNav() {
+    if (!dailyWrap) return;
+    const max = Math.max(0, dailyWrap.scrollWidth - dailyWrap.clientWidth);
+    $('#dailyPrev').disabled = dailyWrap.scrollLeft <= 2;
+    $('#dailyNext').disabled = dailyWrap.scrollLeft >= max - 2;
+  }
+
+  function initDailyNav() {
+    dailyWrap = $('#dailyTrack').parentElement;
+    const scrollByStep = dir => {
+      dailyWrap.scrollBy({ left: dir * Math.max(240, dailyWrap.clientWidth * .72), behavior: reduceMotion ? 'auto' : 'smooth' });
+    };
+    $('#dailyPrev').addEventListener('click', () => scrollByStep(-1));
+    $('#dailyNext').addEventListener('click', () => scrollByStep(1));
+    dailyWrap.addEventListener('scroll', updateDailyNav, { passive: true });
+    window.addEventListener('resize', updateDailyNav, { passive: true });
+    updateDailyNav();
+  }
+
+  function resetFilters() {
+    state.galaxy = 'all';
+    state.q = '';
+    state.visitedOnly = false;
+    state.sort = 'curated';
+    $('#search').value = '';
+    $('#sort').value = 'curated';
+    $('#visitedOnly').setAttribute('aria-pressed', 'false');
+    renderGalaxies();
+    renderGrid();
+  }
+
+  function setHero(index) {
+    if (!heroWorlds.length) return;
+    const n = heroWorlds.length;
+    state.heroIndex = (index % n + n) % n;
+    const w = heroWorlds[state.heroIndex];
+    const g = GALAXIES[w.galaxy];
+    const portal = $('#heroPortal');
+    portal.style.setProperty('--g', g.color);
+    portal.dataset.id = w.id;
+    portal.setAttribute('aria-label', `打开推荐世界：${shortTitle(w.title)}`);
+    $('#heroImg').src = w.cover;
+    $('#heroImg').alt = shortTitle(w.title) + ' 真实封面';
+    $('#heroBadge').textContent = 'NOW SHOWING · ' + pad(state.heroIndex + 1, 2) + '/' + pad(n, 2);
+    $('#heroNo').textContent = 'NO. ' + pad(w.no);
+    $('#heroGalaxy').textContent = g.name + ' · ' + g.en;
+    $('#heroTitleText').textContent = shortTitle(w.title);
+    $('#heroDesc').textContent = w.desc;
+    $('#heroDate').textContent = formatDate(w.date);
+    $$('#spotDots button').forEach((dot, i) => {
+      dot.classList.toggle('active', i === state.heroIndex);
+      dot.setAttribute('aria-selected', i === state.heroIndex ? 'true' : 'false');
+    });
+  }
+
+  function initHero() {
+    const dots = $('#spotDots');
+    dots.innerHTML = heroWorlds.map((w, i) => `<button type="button" role="tab" aria-selected="${i === 0}" aria-label="切换到 ${esc(shortTitle(w.title))}" data-i="${i}"></button>`).join('');
+    $$('button', dots).forEach(btn => btn.addEventListener('click', () => setHero(Number(btn.dataset.i))));
+    const portal = $('#heroPortal');
+    portal.addEventListener('click', () => { const id = portal.dataset.id; if (id) openRoom(id); });
+    portal.addEventListener('pointermove', e => {
+      if (reduceMotion || e.pointerType === 'touch') return;
+      const r = portal.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - .5;
+      const py = (e.clientY - r.top) / r.height - .5;
+      portal.style.setProperty('--ry', (px * 5).toFixed(2) + 'deg');
+      portal.style.setProperty('--rx', (-py * 5).toFixed(2) + 'deg');
+    });
+    portal.addEventListener('pointerleave', () => {
+      portal.style.setProperty('--ry', '0deg');
+      portal.style.setProperty('--rx', '0deg');
+    });
+    portal.addEventListener('mouseenter', () => { state.heroHover = true; });
+    portal.addEventListener('mouseleave', () => { state.heroHover = false; });
+    portal.addEventListener('focusin', () => { state.heroHover = true; });
+    portal.addEventListener('focusout', () => { state.heroHover = false; });
+    setHero(0);
+    if (!reduceMotion) {
+      setInterval(() => {
+        if (!document.hidden && !state.heroHover && !room.open) setHero(state.heroIndex + 1);
+      }, 6200);
+    }
+  }
+
+  function currentIndex() {
+    return worlds.findIndex(w => w.id === state.currentId);
+  }
+
+  function updateRoomToggle() {
+    const btn = $('#roomToggle');
+    btn.textContent = state.live ? '查看封面' : '回到预览';
+    btn.setAttribute('aria-pressed', state.live ? 'true' : 'false');
+  }
+
+  function setStageLive(live) {
+    state.live = !!live;
+    stageView.classList.toggle('show-cover', !state.live);
+    updateRoomToggle();
+  }
+
+  function openRoom(id) {
+    const w = worlds.find(x => x.id === id);
+    if (!w) return;
+    const g = GALAXIES[w.galaxy];
+    state.currentId = id;
+    stageView.classList.remove('is-live', 'is-loading', 'show-cover');
+    state.live = true;
+    updateRoomToggle();
+    room.style.setProperty('--g', g.color);
+    $('.room-shell', room).style.setProperty('--g', g.color);
+    $('#roomNo').textContent = 'WORLD ' + pad(w.no);
+    $('#roomGalaxy').textContent = g.name + ' · ' + g.en;
+    $('#roomKicker').textContent = g.name + ' / ' + g.en;
+    $('#roomKicker').style.color = g.color;
+    $('#roomTitle').textContent = shortTitle(w.title);
+    $('#roomDesc').textContent = w.desc;
+    $('#roomDesign').textContent = w.design;
+    $('#roomTags').innerHTML = (w.tech || []).map(t => `<span class="tag">${esc(t)}</span>`).join('') + `<span class="tag is-maker">${esc(w.maker)}</span>`;
+    $('#roomMetaNo').textContent = 'NO. ' + pad(w.no) + ' / ' + worlds.length;
+    $('#roomMetaDate').textContent = formatDate(w.date);
+    $('#roomMetaSize').textContent = formatSize(w.bytes);
+    $('#roomMetaMaker').textContent = w.maker;
+    $('#roomCoverImg').src = w.cover;
+    $('#roomCoverImg').alt = shortTitle(w.title) + ' 封面';
+    $('#roomOpen').href = encodeURI(w.path);
+    $('#roomDownload').href = encodeURI(w.path);
+    $('#roomDownload').setAttribute('download', w.path.split('/').pop());
+    $('#roomInfo').scrollTop = 0;
+    const newly = markVisited(id);
+    if (newly) toast(`✦ 已点亮「${shortTitle(w.title)}」 · 探索 ${worlds.filter(x => state.visited.has(x.id)).length} / ${worlds.length}`);
+    if (!room.open) room.showModal();
+    const token = ++state.loadToken;
+    frame.src = 'about:blank';
+    stageView.classList.add('is-loading');
+    requestAnimationFrame(() => {
+      if (state.loadToken !== token) return;
+      frame.src = encodeURI(w.path);
+    });
+  }
+
+  function toggleRoomLive() {
+    setStageLive(!state.live);
+  }
+
+  function openRandom() {
+    if (!worlds.length) return;
+    const w = worlds[Math.floor(Math.random() * worlds.length)];
+    openRoom(w.id);
+  }
+
+  function stepRoom(dir) {
+    const idx = currentIndex();
+    if (idx < 0) return;
+    const next = (idx + dir + worlds.length) % worlds.length;
+    openRoom(worlds[next].id);
+  }
+
+  function initRoom() {
+    frame.addEventListener('load', () => {
+      if (!state.currentId || !frame.src || frame.src === 'about:blank') return;
+      stageView.classList.remove('is-loading');
+      stageView.classList.add('is-live');
+      setStageLive(true);
+    });
+    $('#roomClose').addEventListener('click', () => room.close());
+    $('#roomToggle').addEventListener('click', toggleRoomLive);
+    $('#roomPrev').addEventListener('click', () => stepRoom(-1));
+    $('#roomNext').addEventListener('click', () => stepRoom(1));
+    $('#roomPlayBtn').addEventListener('click', () => {
+      if (!state.live) setStageLive(true);
+      const w = worlds.find(x => x.id === state.currentId);
+      if (stageView.requestFullscreen) {
+        stageView.requestFullscreen().catch(() => { if (w) window.open(encodeURI(w.path), '_blank', 'noopener'); });
+      } else if (w) window.open(encodeURI(w.path), '_blank', 'noopener');
+    });
+    room.addEventListener('click', e => { if (e.target === room) room.close(); });
+    room.addEventListener('close', () => {
+      state.currentId = null;
+      state.loadToken++;
+      frame.src = 'about:blank';
+      stageView.classList.remove('is-live', 'is-loading', 'show-cover');
+      renderGrid();
+      renderDaily();
+    });
+    room.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepRoom(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); stepRoom(1); }
+    });
+  }
+
+  function initControls() {
+    $('#search').addEventListener('input', e => { state.q = e.target.value.trim(); renderGrid(); });
+    $('#sort').addEventListener('change', e => { state.sort = e.target.value; renderGrid(); });
+    $('#visitedOnly').addEventListener('click', () => {
+      state.visitedOnly = !state.visitedOnly;
+      $('#visitedOnly').setAttribute('aria-pressed', state.visitedOnly ? 'true' : 'false');
+      renderGrid();
+    });
+    $('#resetFilter').addEventListener('click', resetFilters);
+    $('#randomTop').addEventListener('click', openRandom);
+    $('#heroRandom').addEventListener('click', openRandom);
+    grid.addEventListener('click', e => {
+      const card = e.target.closest('.world-card');
+      if (card) openRoom(card.dataset.id);
+    });
+    grid.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target.closest('.world-card');
+      if (card) { e.preventDefault(); openRoom(card.dataset.id); }
+    });
+    $('#dailyTrack').addEventListener('click', e => {
+      const item = e.target.closest('.daily-item');
+      if (item) openRoom(item.dataset.id);
+    });
+    document.addEventListener('keydown', e => {
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      if (e.key === '/' && tag !== 'input' && tag !== 'textarea' && !room.open) {
+        e.preventDefault();
+        $('#atlas').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+        setTimeout(() => $('#search').focus(), reduceMotion ? 0 : 350);
+      }
+    });
+  }
+
+  function initSky() {
+    const canvas = $('#sky');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    let W = 0, H = 0, stars = [], shooting = null, nextShoot = 0;
+    const colors = ['#f2eee3', '#d7f16b', '#6ddef2', '#ffbf69', '#b8a7ff'];
+
+    function makeStars() {
+      const count = Math.max(55, Math.min(140, Math.round(W * H / 15500)));
+      stars = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.25 + .3,
+        a: Math.random() * .42 + .18,
+        ph: Math.random() * Math.PI * 2,
+        sp: Math.random() * .9 + .25,
+        vy: Math.random() * .05 + .012,
+        color: i % 9 === 0 ? colors[2] : i % 11 === 0 ? colors[1] : i % 13 === 0 ? colors[4] : colors[0]
+      }));
+    }
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      makeStars();
+      if (reduceMotion) draw(0);
+    }
+
+    function draw(t) {
+      ctx.clearRect(0, 0, W, H);
+      const time = t / 1000;
+      for (const s of stars) {
+        if (!reduceMotion) {
+          s.y += s.vy;
+          if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; }
+        }
+        const a = reduceMotion ? s.a : s.a * (.72 + .28 * Math.sin(time * s.sp + s.ph));
+        ctx.globalAlpha = Math.max(.05, a);
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (!reduceMotion) {
+        if (!shooting && t > nextShoot) {
+          shooting = {
+            x: W * (.18 + Math.random() * .72), y: H * Math.random() * .34,
+            vx: -(5 + Math.random() * 4), vy: 3 + Math.random() * 2.4,
+            len: 90 + Math.random() * 80, life: 0, max: .9
+          };
+          nextShoot = t + 5200 + Math.random() * 4800;
+        }
+        if (shooting) {
+          shooting.life += 1 / 60;
+          shooting.x += shooting.vx;
+          shooting.y += shooting.vy;
+          const k = 1 - shooting.life / shooting.max;
+          if (k <= 0) shooting = null;
+          else {
+            const ex = shooting.x, ey = shooting.y;
+            const sx = ex - shooting.vx / 7.2 * (shooting.len / 30);
+            const sy = ey - shooting.vy / 7.2 * (shooting.len / 30);
+            const grad = ctx.createLinearGradient(sx, sy, ex, ey);
+            grad.addColorStop(0, 'rgba(242,238,227,0)');
+            grad.addColorStop(.7, `rgba(215,241,107,${.42 * k})`);
+            grad.addColorStop(1, `rgba(242,238,227,${.85 * k})`);
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function frameLoop(t) {
+      if (!reduceMotion) draw(t);
+      requestAnimationFrame(frameLoop);
+    }
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    if (!reduceMotion) {
+      nextShoot = performance.now() + 2600;
+      requestAnimationFrame(frameLoop);
+    }
+  }
+
+  renderStats();
+  renderGalaxies();
+  renderGrid();
+  renderDaily();
+  updateProgress();
+  initHero();
+  initRoom();
+  initDailyNav();
+  initControls();
+  initSky();
+})();
+</script>
+</body>
+</html>

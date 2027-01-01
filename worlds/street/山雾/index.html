@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山雾 SHANWU · 茶与器物小铺</title>
+<style>
+:root{
+  --paper:#f4f3ee; --paper2:#eceee6; --ink:#262b28; --mist:#8a9088;
+  --line:#d8d9cf; --cinnabar:#b5432c; --cel:#9db8ad; --cel-deep:#7d9c8e;
+  --serif:'Noto Serif SC','Songti SC','SimSun',serif;
+  --sans:-apple-system,'PingFang SC','Microsoft YaHei','Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+::selection{background:var(--cel);color:var(--ink)}
+button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
+input,select{font-family:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--cinnabar);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+.en{font-size:11px;letter-spacing:.32em;color:var(--mist);text-transform:uppercase}
+
+/* ── 顶栏 ─────────────────────────── */
+.top{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:36px;height:76px}
+.brand{display:flex;align-items:center;gap:14px}
+.seal{width:40px;height:40px;background:var(--cinnabar);color:#f7f2ea;font-family:var(--serif);font-size:14px;line-height:1.15;display:grid;place-items:center;text-align:center;border-radius:2px;writing-mode:vertical-rl;letter-spacing:2px;padding:3px 0}
+.brand-name{font-family:var(--serif);font-size:21px;letter-spacing:.14em}
+.brand-sub{display:block;font-size:10px;letter-spacing:.3em;color:var(--mist)}
+.nav{display:flex;gap:26px;font-size:14px}
+.nav a{color:var(--mist);padding:4px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.nav a:hover,.nav a.on{color:var(--ink);border-color:var(--cinnabar)}
+.top-tools{margin-left:auto;display:flex;align-items:center;gap:22px}
+.search{border-bottom:1px solid var(--line);padding:4px 2px;width:170px;transition:border-color .2s}
+.search:focus-within{border-color:var(--ink)}
+.search input{border:none;background:none;outline:none;width:100%;font-size:13px}
+.search input::placeholder{color:var(--mist)}
+.tool-btn{font-size:14px;color:var(--mist);transition:color .2s;position:relative}
+.tool-btn:hover{color:var(--ink)}
+.tool-btn .n{color:var(--cinnabar);font-family:var(--serif)}
+.tool-btn.on{color:var(--cinnabar)}
+
+/* ── 首屏 ─────────────────────────── */
+.hero{padding:96px 0 88px;border-bottom:1px solid var(--line)}
+.hero-in{display:grid;grid-template-columns:1fr 400px;gap:72px;align-items:center}
+.hero-kicker{margin-bottom:26px}
+.hero h1{font-family:var(--serif);font-size:96px;font-weight:600;letter-spacing:.08em;line-height:1.1}
+.hero-tag{font-family:var(--serif);font-size:22px;color:var(--cel-deep);letter-spacing:.2em;margin:18px 0 26px}
+.hero-copy{color:var(--mist);max-width:430px;margin-bottom:40px}
+.cta{display:inline-block;background:var(--ink);color:var(--paper);padding:13px 34px;font-size:14px;letter-spacing:.18em;border-radius:2px;transition:background .2s}
+.cta:hover{background:var(--cinnabar)}
+.hero-meta{margin-top:26px;font-size:12.5px;color:var(--mist)}
+.hero-meta b{color:var(--cinnabar);font-weight:normal}
+.hero-side{display:flex;gap:26px;align-items:stretch}
+.v-strip{writing-mode:vertical-rl;font-family:var(--serif);font-size:15px;letter-spacing:.5em;color:var(--mist);border-left:1px solid var(--line);padding-left:18px}
+.hero-art{position:relative;flex:1;aspect-ratio:4/5;background:var(--paper2);border:1px solid var(--line);overflow:hidden}
+.sun{position:absolute;top:14%;right:18%;width:52px;height:52px;border-radius:50%;background:#e9e4d2;border:1px solid var(--line)}
+.m{position:absolute;left:-6%;right:-6%;bottom:0}
+.m1{height:62%;background:#c3cec5;clip-path:polygon(0 78%,14% 44%,30% 66%,46% 30%,62% 58%,78% 38%,100% 70%,100% 100%,0 100%)}
+.m2{height:48%;background:#a9bcae;clip-path:polygon(0 66%,18% 38%,36% 62%,55% 34%,72% 60%,88% 42%,100% 64%,100% 100%,0 100%)}
+.m3{height:32%;background:#8ba79a;clip-path:polygon(0 60%,22% 34%,42% 58%,64% 30%,84% 56%,100% 40%,100% 100%,0 100%)}
+.mist-band{position:absolute;left:0;right:0;bottom:26%;height:34px;background:linear-gradient(180deg,transparent,rgba(244,243,238,.85),transparent)}
+.hero-art .seal-mini{position:absolute;left:16px;bottom:16px;width:30px;height:30px;background:var(--cinnabar);color:#f7f2ea;font-family:var(--serif);font-size:10px;display:grid;place-items:center;writing-mode:vertical-rl;border-radius:2px;letter-spacing:1px}
+
+/* ── 货架 ─────────────────────────── */
+.shop{padding:88px 0 40px}
+.sec-head{display:flex;align-items:flex-end;gap:28px;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:44px}
+.sec-mark{writing-mode:vertical-rl;font-family:var(--serif);font-size:17px;letter-spacing:.34em;color:var(--cel-deep);height:74px}
+.sec-title{font-family:var(--serif);font-size:30px;letter-spacing:.12em}
+.sec-count{margin-left:auto;font-size:12px;color:var(--mist);letter-spacing:.2em}
+.filters{display:flex;align-items:center;gap:30px;flex-wrap:wrap;margin-bottom:48px}
+.chip{font-size:14.5px;color:var(--mist);padding:5px 2px;border-bottom:1px solid transparent;letter-spacing:.08em;transition:color .2s,border-color .2s}
+.chip:hover{color:var(--ink)}
+.chip.on{color:var(--ink);border-color:var(--cinnabar)}
+.sort{margin-left:auto;border:1px solid var(--line);background:var(--paper);padding:7px 12px;font-size:13px;border-radius:2px;color:var(--mist)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:56px 36px}
+.card{position:relative}
+.card-art{position:relative;aspect-ratio:4/3;background:var(--paper2);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;transition:transform .25s ease}
+.card:hover .card-art{transform:translateY(-4px)}
+.card-tag{position:absolute;top:12px;left:14px;font-size:11px;letter-spacing:.24em;color:var(--cel-deep)}
+.wish{position:absolute;top:9px;right:10px;font-size:15px;color:var(--mist);padding:4px;transition:color .2s,transform .2s}
+.wish:hover{color:var(--cinnabar);transform:scale(1.15)}
+.wish.on{color:var(--cinnabar)}
+.card-body{padding:18px 2px 0}
+.card-name{font-family:var(--serif);font-size:17.5px;letter-spacing:.06em}
+.card-en{font-size:10px;letter-spacing:.26em;color:var(--mist);text-transform:uppercase;margin:3px 0 8px}
+.card-spec{font-size:12.5px;color:var(--mist);margin-bottom:12px}
+.card-foot{display:flex;align-items:baseline;gap:14px}
+.price{font-family:var(--serif);font-size:17px;color:var(--cinnabar)}
+.add{margin-left:auto;font-size:13px;color:var(--mist);letter-spacing:.1em;opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .2s,color .2s}
+.card:hover .add,.add:focus-visible{opacity:1;transform:none}
+.add:hover{color:var(--cinnabar)}
+.empty{text-align:center;padding:80px 0;color:var(--mist)}
+.empty button{margin-top:18px;color:var(--cinnabar);border-bottom:1px solid var(--cinnabar);font-size:14px}
+
+/* ── 器物插画（纯 CSS）────────────── */
+.art{position:relative;width:150px;height:112px}
+.art i,.art div{position:absolute}
+.a-zhan .bowl{left:29px;bottom:26px;width:92px;height:44px;background:#cfdcd4;border:1.5px solid var(--ink);border-radius:0 0 46px 46px}
+.a-zhan .foot{left:62px;bottom:16px;width:26px;height:10px;border:1.5px solid var(--ink);border-top:none;background:#cfdcd4}
+.a-zhan .steam{width:12px;height:26px;border-left:1.5px solid var(--mist);border-radius:50%;bottom:76px}
+.a-zhan .s1{left:58px}.a-zhan .s2{left:80px;height:20px}
+.a-cup .body{left:43px;bottom:18px;width:64px;height:74px;background:#cfdcd4;border:1.5px solid var(--ink);border-radius:3px 3px 10px 10px}
+.a-cup .body::before,.a-cup .body::after{content:'';position:absolute;width:1.5px;height:30px;background:rgba(38,43,40,.35)}
+.a-cup .body::before{left:18px;top:12px;transform:rotate(24deg)}
+.a-cup .body::after{left:40px;top:30px;transform:rotate(-18deg)}
+.a-cake .disc{left:27px;bottom:8px;width:96px;height:96px;border-radius:50%;background:#efe9da;border:1.5px solid var(--ink)}
+.a-cake .disc::before{content:'';position:absolute;inset:14px;border:1px dashed rgba(38,43,40,.4);border-radius:50%}
+.a-cake .band{left:66px;bottom:8px;width:18px;height:96px;background:rgba(244,243,238,.7);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.a-incense .stick{width:1.5px;height:62px;background:var(--ink);bottom:22px}
+.a-incense .k1{left:64px;transform:rotate(-4deg)}.a-incense .k2{left:74px}.a-incense .k3{left:84px;transform:rotate(4deg)}
+.a-incense .holder{left:53px;bottom:10px;width:44px;height:12px;background:#c9b28a;border:1.5px solid var(--ink);border-radius:2px}
+.a-incense .smoke{left:70px;bottom:86px;width:12px;height:22px;border-left:1.5px solid var(--mist);border-radius:50%}
+.a-holder .disc{left:47px;bottom:22px;width:56px;height:14px;background:#c9a86a;border:1.5px solid var(--ink);border-radius:50%}
+.a-holder .stick{left:74px;bottom:32px;width:1.5px;height:46px;background:var(--ink)}
+.a-holder .smoke{left:70px;bottom:80px;width:12px;height:20px;border-left:1.5px solid var(--mist);border-radius:50%}
+.a-cloth .rect{left:15px;bottom:26px;width:120px;height:62px;background:#e3ddca;border:1.5px solid var(--ink);background-image:repeating-linear-gradient(0deg,transparent 0 6px,rgba(38,43,40,.06) 6px 7px),repeating-linear-gradient(90deg,transparent 0 6px,rgba(38,43,40,.06) 6px 7px)}
+.a-cloth .rect::after{content:'';position:absolute;left:2px;right:2px;bottom:-9px;height:8px;background:repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px 8px)}
+.a-scoop .bamboo{left:20px;bottom:44px;width:110px;height:22px;background:#d9cfae;border:1.5px solid var(--ink);border-radius:12px;transform:rotate(-16deg)}
+.a-scoop .bamboo::before,.a-scoop .bamboo::after{content:'';position:absolute;top:1px;bottom:1px;width:1.5px;background:rgba(38,43,40,.45)}
+.a-scoop .bamboo::before{left:34px}.a-scoop .bamboo::after{left:72px}
+.a-caddy .lid{left:41px;bottom:92px;width:68px;height:12px;background:#d9d9d2;border:1.5px solid var(--ink);border-radius:3px}
+.a-caddy .body{left:45px;bottom:16px;width:60px;height:78px;background:#d9d9d2;border:1.5px solid var(--ink);border-radius:6px}
+.a-caddy .label{left:64px;bottom:40px;width:22px;height:28px;background:var(--paper);border:1px solid var(--ink)}
+.a-cushion .sq{left:31px;bottom:12px;width:88px;height:88px;background:#e6e0cf;border:1.5px solid var(--ink);border-radius:16px}
+.a-cushion .sq::before{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--ink)}
+.a-cushion .t1,.a-cushion .t2{width:1.5px;height:12px;background:var(--ink)}
+.a-cushion .t1{left:33px;bottom:4px;transform:rotate(20deg)}.a-cushion .t2{left:115px;bottom:4px;transform:rotate(-20deg)}
+.a-bookmark .bar{left:65px;bottom:26px;width:20px;height:84px;background:#c9a86a;border:1.5px solid var(--ink);border-radius:3px}
+.a-bookmark .bar::before{content:'';position:absolute;left:6px;top:6px;width:5px;height:5px;border:1.5px solid var(--ink);border-radius:50%}
+.a-bookmark .tassel{left:74px;bottom:0;width:1.5px;height:26px;background:var(--cinnabar)}
+.a-vase .body{left:53px;bottom:12px;width:44px;height:66px;background:#cfdcd4;border:1.5px solid var(--ink);border-radius:8px 8px 20px 20px}
+.a-vase .neck{left:67px;bottom:76px;width:16px;height:16px;background:#cfdcd4;border:1.5px solid var(--ink);border-bottom:none}
+.a-vase .branch{left:78px;bottom:88px;width:1.5px;height:46px;background:var(--ink);transform:rotate(14deg)}
+.a-vase .leaf{width:14px;height:7px;background:var(--cel-deep);border-radius:50%}
+.a-vase .l1{left:84px;bottom:112px;transform:rotate(-24deg)}.a-vase .l2{left:70px;bottom:122px;transform:rotate(18deg)}
+.a-lamp .body{left:42px;bottom:14px;width:66px;height:86px;background:radial-gradient(circle at 50% 45%,#f3e6c8,#e8d9b8);border:1.5px solid var(--ink);border-radius:33px}
+.a-lamp .body::before{content:'';position:absolute;inset:6px 4px;background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(38,43,40,.12) 9px 10px);border-radius:28px}
+.a-lamp .cap{left:62px;width:26px;height:6px;background:var(--ink);border-radius:2px}
+.a-lamp .c1{bottom:98px}.a-lamp .c2{bottom:10px}
+
+/* ── 铺规 ─────────────────────────── */
+.notes{padding:72px 0 88px}
+.notes-in{display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
+.note{border-top:1px solid var(--line);padding-top:24px}
+.note h3{font-family:var(--serif);font-size:18px;letter-spacing:.14em;margin-bottom:12px}
+.note h3 span{color:var(--cinnabar);margin-right:10px}
+.note p{font-size:13.5px;color:var(--mist)}
+
+/* ── 页脚 ─────────────────────────── */
+footer{border-top:1px solid var(--line);padding:36px 0 44px}
+.foot-in{display:flex;align-items:baseline;gap:24px;flex-wrap:wrap}
+.foot-brand{font-family:var(--serif);font-size:16px;letter-spacing:.16em}
+.foot-note{font-size:12px;color:var(--mist)}
+.foot-en{margin-left:auto}
+
+/* ── 弹层 ─────────────────────────── */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(38,43,40,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.open{opacity:1;pointer-events:auto}
+.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);width:min(860px,92vw);max-height:86vh;overflow:auto;background:var(--paper);border:1px solid var(--line);padding:48px;opacity:0;transition:opacity .25s,transform .25s}
+.overlay.open .modal{opacity:1;transform:translate(-50%,-50%)}
+.modal-grid{display:grid;grid-template-columns:300px 1fr;gap:44px}
+.modal-art{aspect-ratio:1;background:var(--paper2);border:1px solid var(--line);display:grid;place-items:center}
+.modal-art .art{transform:scale(1.5)}
+.modal h2{font-family:var(--serif);font-size:27px;letter-spacing:.08em}
+.modal .card-en{margin:6px 0 16px}
+.modal-desc{color:var(--mist);font-size:14px;margin-bottom:22px}
+.spec{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:26px}
+.spec td{border-top:1px solid var(--line);padding:9px 2px}
+.spec td:first-child{color:var(--mist);width:76px}
+.modal-buy{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:2px}
+.stepper button{width:36px;height:38px;font-size:16px;color:var(--mist)}
+.stepper button:hover{color:var(--cinnabar)}
+.stepper input{width:44px;text-align:center;border:none;background:none;outline:none;font-size:14px}
+.btn-ink{background:var(--ink);color:var(--paper);padding:11px 30px;font-size:14px;letter-spacing:.14em;border-radius:2px;transition:background .2s}
+.btn-ink:hover{background:var(--cinnabar)}
+.modal-price{font-family:var(--serif);font-size:22px;color:var(--cinnabar);margin-left:auto}
+.x{position:absolute;top:18px;right:20px;font-size:18px;color:var(--mist);padding:6px}
+.x:hover{color:var(--cinnabar)}
+.modal .wish-line{margin-top:18px;font-size:13px;color:var(--mist)}
+.modal .wish-line button{color:var(--cinnabar);border-bottom:1px solid transparent}
+.modal .wish-line button:hover{border-color:var(--cinnabar)}
+
+/* 行囊抽屉 */
+.drawer{position:absolute;top:0;right:0;height:100%;width:min(430px,94vw);background:var(--paper);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(24px);opacity:0;transition:transform .28s ease,opacity .28s}
+.overlay.open .drawer{transform:none;opacity:1}
+.drawer-head{padding:28px 32px 20px;border-bottom:1px solid var(--line)}
+.drawer-head h2{font-family:var(--serif);font-size:24px;letter-spacing:.14em}
+.drawer-body{flex:1;overflow:auto;padding:8px 32px}
+.cart-row{border-bottom:1px solid var(--line);padding:20px 0}
+.cart-row-top{display:flex;align-items:baseline;gap:12px}
+.cart-name{font-family:var(--serif);font-size:15.5px}
+.cart-remove{margin-left:auto;color:var(--mist);font-size:13px}
+.cart-remove:hover{color:var(--cinnabar)}
+.cart-row-mid{font-size:12.5px;color:var(--mist);margin:6px 0 12px}
+.cart-row-bot{display:flex;align-items:center}
+.cart-row-bot .stepper button{width:30px;height:30px}
+.cart-row-bot .stepper input{width:36px}
+.cart-line-total{margin-left:auto;font-family:var(--serif);color:var(--cinnabar)}
+.cart-empty{text-align:center;color:var(--mist);padding:70px 0}
+.drawer-foot{border-top:1px solid var(--line);padding:22px 32px 28px}
+.coupon{display:flex;gap:10px;margin-bottom:16px}
+.coupon input{flex:1;border:1px solid var(--line);background:none;padding:9px 12px;font-size:13px;border-radius:2px;outline:none}
+.coupon input:focus{border-color:var(--ink)}
+.coupon button{border:1px solid var(--ink);padding:9px 18px;font-size:13px;border-radius:2px;letter-spacing:.1em}
+.coupon button:hover{background:var(--ink);color:var(--paper)}
+.coupon-msg{font-size:12.5px;margin:-8px 0 14px;color:var(--cel-deep)}
+.coupon-msg.bad{color:var(--cinnabar)}
+.coupon-msg button{color:var(--mist);border-bottom:1px solid var(--mist);margin-left:10px;font-size:12px}
+.totals{font-size:13.5px;color:var(--mist)}
+.totals div{display:flex;justify-content:space-between;padding:4px 0}
+.totals .grand{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;color:var(--ink);font-size:15px}
+.totals .grand b{font-family:var(--serif);font-size:21px;color:var(--cinnabar);font-weight:600}
+.ship-hint{font-size:12px;color:var(--cel-deep);margin:6px 0 14px}
+.drawer-foot .btn-ink{width:100%;text-align:center}
+
+/* 寄件单 */
+.slip{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);width:min(400px,92vw);background:#faf8f1;border:1px solid var(--line);padding:44px 40px 36px;text-align:center;opacity:0;transition:opacity .25s,transform .25s}
+.overlay.open .slip{opacity:1;transform:translate(-50%,-50%)}
+.slip-seal{width:64px;height:64px;margin:0 auto 22px;border:2.5px solid var(--cinnabar);color:var(--cinnabar);font-family:var(--serif);font-size:19px;display:grid;place-items:center;writing-mode:vertical-rl;letter-spacing:4px;border-radius:4px;transform:rotate(-6deg)}
+.slip h2{font-family:var(--serif);font-size:22px;letter-spacing:.2em;margin-bottom:6px}
+.slip-no{font-size:12px;color:var(--mist);letter-spacing:.12em;margin-bottom:24px}
+.slip-total{font-family:var(--serif);font-size:34px;color:var(--ink)}
+.slip-cap{font-size:12px;color:var(--mist);margin:6px 0 26px}
+.slip-v{writing-mode:vertical-rl;font-family:var(--serif);font-size:13px;letter-spacing:.4em;color:var(--cel-deep);margin:0 auto 26px;height:88px}
+.slip-note{font-size:12px;color:var(--mist);border-top:1px dashed var(--line);padding-top:18px;margin-bottom:24px}
+.slip .btn-ink{width:100%}
+
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--paper);font-size:13px;letter-spacing:.08em;padding:11px 26px;border-radius:2px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:80}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:1000px){
+  .hero-in{grid-template-columns:1fr;gap:48px}
+  .hero-side{max-width:420px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:44px 26px}
+  .notes-in{grid-template-columns:1fr;gap:32px}
+  .modal-grid{grid-template-columns:1fr}
+  .modal-art{max-width:300px}
+  .nav{display:none}
+}
+@media (max-width:760px){
+  .wrap{padding:0 22px}
+  .hero{padding:64px 0 56px}
+  .hero h1{font-size:64px}
+  .search{width:110px}
+  .top-in{gap:18px}
+  .modal{padding:32px 24px}
+  .sec-mark{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="山雾 首页">
+      <span class="seal">山雾</span>
+      <span><span class="brand-name">山雾</span><span class="brand-sub">SHANWU · 茶与器物</span></span>
+    </a>
+    <nav class="nav" aria-label="分类导航">
+      <a href="#shop" data-nav="tea-ware">茶器</a>
+      <a href="#shop" data-nav="tea-incense">茶与香</a>
+      <a href="#shop" data-nav="textile">织物</a>
+      <a href="#shop" data-nav="stationery">文房</a>
+    </nav>
+    <div class="top-tools">
+      <label class="search"><input id="searchInput" type="search" placeholder="寻一件器物…" aria-label="搜索商品"></label>
+      <button class="tool-btn" id="wishBtn" aria-pressed="false">藏 <span class="n" id="wishCount">0</span></button>
+      <button class="tool-btn" id="cartBtn">行囊 <span class="n" id="cartCount">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <p class="en hero-kicker">Tea &amp; Objects · Est. in the Mountains</p>
+        <h1>山雾</h1>
+        <p class="hero-tag">山间的雾，器物的光。</p>
+        <p class="hero-copy">我们只卖两类东西：让茶好喝的，让日子安静的。器物不求多，一件是一件；包装不求华，牛皮纸与棉绳，附一张手写签。</p>
+        <a class="cta" href="#shop">入铺看看 →</a>
+        <p class="hero-meta">满 <b>¥199</b> 包邮 · 口令「<b>山雾</b>」九折 · 七日无理由</p>
+      </div>
+      <div class="hero-side">
+        <div class="hero-art" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="m m1"></div><div class="m m2"></div><div class="m m3"></div>
+          <div class="mist-band"></div>
+          <div class="seal-mini">山雾</div>
+        </div>
+        <div class="v-strip">器以养静 · 茶以养和</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shop" id="shop">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-mark">货架</div>
+        <h2 class="sec-title">今日铺中</h2>
+        <span class="sec-count" id="secCount">十二件</span>
+      </div>
+      <div class="filters" id="filters" role="tablist" aria-label="商品分类"></div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden>
+        <p>雾太大了，没寻到这件器物。</p>
+        <button id="resetBtn">拂开雾，看全部 →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="wrap notes-in">
+      <div class="note"><h3><span>壹</span>包装</h3><p>牛皮纸与棉绳，附一张手写签。器物易碎，我们包三层；拆包时请慢一点，别伤着手。</p></div>
+      <div class="note"><h3><span>贰</span>发货</h3><p>每日申时前下单当日发出，顺丰陆运。山里路远，偏远地区请多留两日。</p></div>
+      <div class="note"><h3><span>叁</span>退换</h3><p>七日之内，不喜欢就退，无需理由。茶与香拆封后不退，望理解。</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <span class="foot-brand">山雾 · 茶与器物小铺</span>
+    <span class="foot-note">演示站点 · 结算为模拟流程 · 全部插画为 CSS 手绘，无外部依赖，可离线打开</span>
+    <span class="en foot-en">Shanwu · Quiet Objects</span>
+  </div>
+</footer>
+
+<!-- 详情 -->
+<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-label="商品详情">
+  <div class="modal">
+    <button class="x" id="detailClose" aria-label="关闭详情">✕</button>
+    <div class="modal-grid">
+      <div class="modal-art" id="detailArt"></div>
+      <div>
+        <h2 id="detailName"></h2>
+        <p class="card-en" id="detailEn"></p>
+        <p class="modal-desc" id="detailDesc"></p>
+        <table class="spec"><tbody id="detailSpec"></tbody></table>
+        <div class="modal-buy">
+          <div class="stepper">
+            <button id="dMinus" aria-label="减少数量">−</button>
+            <input id="dQty" value="1" inputmode="numeric" aria-label="数量">
+            <button id="dPlus" aria-label="增加数量">＋</button>
+          </div>
+          <button class="btn-ink" id="dAdd">入行囊</button>
+          <span class="modal-price" id="detailPrice"></span>
+        </div>
+        <p class="wish-line"><button id="dWish">藏进心里</button></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 行囊 -->
+<div class="overlay" id="cartOverlay" role="dialog" aria-modal="true" aria-label="行囊">
+  <aside class="drawer">
+    <div class="drawer-head">
+      <button class="x" id="cartClose" aria-label="关闭行囊">✕</button>
+      <h2>行囊</h2>
+      <p class="en">Your Bundle · 山雾</p>
+    </div>
+    <div class="drawer-body" id="cartBody"></div>
+    <div class="drawer-foot">
+      <div class="coupon">
+        <input id="couponInput" placeholder="有口令？写在这里" aria-label="优惠口令">
+        <button id="couponBtn">用</button>
+      </div>
+      <p class="coupon-msg" id="couponMsg" hidden></p>
+      <div class="totals" id="totals"></div>
+      <p class="ship-hint" id="shipHint"></p>
+      <button class="btn-ink" id="checkoutBtn">去结算 →</button>
+    </div>
+  </aside>
+</div>
+
+<!-- 寄件单 -->
+<div class="overlay" id="successOverlay" role="dialog" aria-modal="true" aria-label="寄件单">
+  <div class="slip">
+    <div class="slip-seal">已寄</div>
+    <h2>寄件单</h2>
+    <p class="slip-no" id="slipNo"></p>
+    <p class="slip-total" id="slipTotal"></p>
+    <p class="slip-cap">实收 · 含运费</p>
+    <div class="slip-v">山雾亲封 · 见字如面</div>
+    <p class="slip-note">模拟寄件单，不产生真实订单。<br>器物已在路上，请留意敲门声。</p>
+    <button class="btn-ink" id="slipClose">继续逛 →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ── 数据 ─────────────────────────── */
+const CATS=[
+  {id:'all',name:'全部'},
+  {id:'tea-ware',name:'茶器'},
+  {id:'tea-incense',name:'茶与香'},
+  {id:'textile',name:'织物'},
+  {id:'stationery',name:'文房'}
+];
+const PRODUCTS=[
+  {id:'zhan',name:'影青茶盏',en:'Yingqing Tea Bowl',cat:'tea-ware',price:128,tag:'',
+   desc:'景德镇影青釉，盏壁薄而透光，盛茶时釉色随汤色深浅变化。盏足修得利落，搁在席上稳。',
+   spec:[['材质','瓷'],['釉色','影青'],['容量','120ml'],['养护','手洗，勿骤冷骤热']]},
+  {id:'cup',name:'汝窑天青杯',en:'Ruyao Sky Cup',cat:'tea-ware',price:168,tag:'新',
+   desc:'雨过天青云破处。杯身有细密开片，用得越久，纹路越润，像器物自己的年轮。',
+   spec:[['材质','瓷'],['釉色','天青'],['容量','90ml'],['养护','可养开片，茶汁勿久留']]},
+  {id:'scoop',name:'竹茶则',en:'Bamboo Tea Scoop',cat:'tea-ware',price:52,tag:'',
+   desc:'三年生毛竹，手工剖制。则口弧度刚好贴合茶罐口，取茶不撒，闻香有竹气。',
+   spec:[['材质','毛竹'],['长度','18cm'],['工艺','手工剖制'],['养护','干布擦拭，忌浸泡']]},
+  {id:'caddy',name:'锡茶叶罐',en:'Tin Tea Caddy',cat:'tea-ware',price:118,tag:'',
+   desc:'锡性凉而密封，存茶不串味。罐身素面，只贴一枚小签，写茶名与日期。',
+   spec:[['材质','纯锡'],['容量','约 100g 茶'],['密封','双层盖'],['养护','软布擦拭即亮']]},
+  {id:'cake',name:'白牡丹茶饼',en:'White Peony Cake',cat:'tea-incense',price:88,tag:'新',
+   desc:'福鼎高山白牡丹，三年陈。饼面松紧适度，撬开有毫香；煮饮枣香显，闷泡亦甜。',
+   spec:[['产地','福鼎'],['年份','三年陈'],['净重','200g'],['冲泡','95℃，可煮']]},
+  {id:'incense',name:'松烟线香',en:'Pine-Soot Incense',cat:'tea-incense',price:46,tag:'',
+   desc:'松烟与少量崖柏，烟细而直，气味清苦，适合雨天与夜读。一炉两支，刚好一小时。',
+   spec:[['成分','松烟、崖柏'],['规格','21cm × 40 支'],['燃时','约 30 分钟/支'],['注意','通风处使用']]},
+  {id:'holder',name:'黄铜香插',en:'Brass Incense Holder',cat:'tea-incense',price:38,tag:'',
+   desc:'一枚小铜盘，中央立孔。铜会慢慢氧化出包浆，颜色从亮金走向沉褐，急不得。',
+   spec:[['材质','黄铜'],['直径','6cm'],['孔径','2mm'],['养护','铜油可擦回亮色']]},
+  {id:'cloth',name:'麻布茶席',en:'Linen Tea Cloth',cat:'textile',price:79,tag:'',
+   desc:'粗麻手织，边缘留穗。铺在桌上，器物落上去声音都软一点。越洗越服帖。',
+   spec:[['材质','亚麻'],['尺寸','30 × 120cm'],['工艺','手织留穗'],['养护','冷水手洗，阴干']]},
+  {id:'cushion',name:'棉麻抱枕',en:'Cotton-Linen Cushion',cat:'textile',price:96,tag:'',
+   desc:'填充饱满而不硬，靠在腰后刚好。四角各留一根短穗，是织娘的记号。',
+   spec:[['面料','棉麻'],['尺寸','45 × 45cm'],['填充','PP 棉'],['养护','外套可拆洗']]},
+  {id:'bookmark',name:'黄铜书签',en:'Brass Bookmark',cat:'stationery',price:36,tag:'',
+   desc:'薄铜一枚，系朱砂色棉穗。夹在书里不伤纸，露出穗子，像书自己长出的尾巴。',
+   spec:[['材质','黄铜'],['尺寸','2 × 9cm'],['穗','棉线，朱砂色'],['养护','指纹可软布擦去']]},
+  {id:'vase',name:'陶花器',en:'Clay Flower Vessel',cat:'stationery',price:142,tag:'限量',
+   desc:'粗陶小口，只插得下一枝。山里的习惯：花不在多，一枝有一枝的精神。',
+   spec:[['材质','粗陶'],['高度','16cm'],['口径','2.5cm'],['养护','可水养，勤换水']]},
+  {id:'lamp',name:'纸灯',en:'Paper Lantern Lamp',cat:'stationery',price:210,tag:'',
+   desc:'手工皮纸罩，光透出来是暖的、匀的。夜里开一盏，屋子像被雾轻轻抱住。',
+   spec:[['材质','皮纸、竹骨'],['尺寸','φ18 × 24cm'],['光源','E14 暖光（附）'],['养护','干布掸尘']]},
+];
+const COUPONS={'山雾':{rate:.10,label:'山雾 · 九折'},'听雨':{rate:.15,label:'听雨 · 八五折'}};
+const FREE_SHIP=199, SHIP_FEE=12;
+const LS_CART='shanwu_cart_v1', LS_WISH='shanwu_wish_v1';
+
+/* ── 状态 ─────────────────────────── */
+const state={cat:'all',q:'',sort:'featured',wishOnly:false};
+let cart={}, wishlist=new Set(), coupon=null, detailId=null, detailQty=1;
+try{cart=JSON.parse(localStorage.getItem(LS_CART)||'{}')}catch(e){cart={}}
+try{wishlist=new Set(JSON.parse(localStorage.getItem(LS_WISH)||'[]'))}catch(e){wishlist=new Set()}
+const $=id=>document.getElementById(id);
+const money=n=>'¥'+n.toFixed(2);
+const byId=id=>PRODUCTS.find(p=>p.id===id);
+const save=()=>{localStorage.setItem(LS_CART,JSON.stringify(cart));localStorage.setItem(LS_WISH,JSON.stringify([...wishlist]))};
+
+/* ── 插画 ─────────────────────────── */
+function art(id){
+  const A={
+    zhan:'<div class="art a-zhan"><i class="steam s1"></i><i class="steam s2"></i><div class="bowl"></div><div class="foot"></div></div>',
+    cup:'<div class="art a-cup"><div class="body"></div></div>',
+    cake:'<div class="art a-cake"><div class="disc"></div><div class="band"></div></div>',
+    incense:'<div class="art a-incense"><i class="stick k1"></i><i class="stick k2"></i><i class="stick k3"></i><div class="holder"></div><i class="smoke"></i></div>',
+    holder:'<div class="art a-holder"><div class="disc"></div><i class="stick"></i><i class="smoke"></i></div>',
+    cloth:'<div class="art a-cloth"><div class="rect"></div></div>',
+    scoop:'<div class="art a-scoop"><div class="bamboo"></div></div>',
+    caddy:'<div class="art a-caddy"><div class="lid"></div><div class="body"></div><div class="label"></div></div>',
+    cushion:'<div class="art a-cushion"><div class="sq"></div><i class="t1"></i><i class="t2"></i></div>',
+    bookmark:'<div class="art a-bookmark"><div class="bar"></div><i class="tassel"></i></div>',
+    vase:'<div class="art a-vase"><div class="body"></div><div class="neck"></div><i class="branch"></i><i class="leaf l1"></i><i class="leaf l2"></i></div>',
+    lamp:'<div class="art a-lamp"><div class="cap c1"></div><div class="body"></div><div class="cap c2"></div></div>'
+  };
+  return A[id]||'';
+}
+
+/* ── 筛选与渲染 ───────────────────── */
+function visibleProducts(){
+  let list=PRODUCTS.filter(p=>(state.cat==='all'||p.cat===state.cat)&&(!state.wishOnly||wishlist.has(p.id)));
+  if(state.q){const q=state.q.toLowerCase();list=list.filter(p=>(p.name+p.en+p.desc+CATS.find(c=>c.id===p.cat).name).toLowerCase().includes(q))}
+  if(state.sort==='price-asc')list=[...list].sort((a,b)=>a.price-b.price);
+  else if(state.sort==='price-desc')list=[...list].sort((a,b)=>b.price-a.price);
+  else if(state.sort==='newest')list=[...list].sort((a,b)=>(b.tag==='新')-(a.tag==='新'));
+  return list;
+}
+function renderFilters(){
+  const box=$('filters');box.innerHTML='';
+  CATS.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='chip'+(state.cat===c.id?' on':'');b.textContent=c.name;
+    b.setAttribute('role','tab');b.setAttribute('aria-selected',state.cat===c.id);
+    b.onclick=()=>{state.cat=c.id;state.wishOnly=false;syncWishBtn();renderFilters();renderGrid();syncNav()};
+    box.appendChild(b);
+  });
+  const sel=document.createElement('select');
+  sel.className='sort';sel.setAttribute('aria-label','排序');
+  [['featured','铺主推荐'],['price-asc','价格从低到高'],['price-desc','价格从高到低'],['newest','新到优先']].forEach(([v,t])=>{
+    const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o);
+  });
+  sel.value=state.sort;sel.onchange=()=>{state.sort=sel.value;renderGrid()};
+  box.appendChild(sel);
+}
+function renderGrid(){
+  const list=visibleProducts(),grid=$('grid');
+  grid.innerHTML='';
+  $('empty').hidden=list.length>0;
+  $('secCount').textContent=list.length+' 件';
+  list.forEach(p=>{
+    const card=document.createElement('article');card.className='card';
+    card.innerHTML=
+      '<div class="card-art">'+(p.tag?'<span class="card-tag">'+p.tag+'</span>':'')+
+      '<button class="wish'+(wishlist.has(p.id)?' on':'')+'" data-wish="'+p.id+'" aria-label="收藏 '+p.name+'" aria-pressed="'+wishlist.has(p.id)+'">'+(wishlist.has(p.id)?'♥':'♡')+'</button>'+
+      art(p.id)+'</div>'+
+      '<div class="card-body"><h3 class="card-name">'+p.name+'</h3><p class="card-en">'+p.en+'</p>'+
+      '<p class="card-spec">'+p.spec[0][1]+' · '+p.spec[1][1]+'</p>'+
+      '<div class="card-foot"><span class="price">'+money(p.price)+'</span>'+
+      '<button class="add" data-add="'+p.id+'">入行囊 →</button></div></div>';
+    card.querySelector('.card-art').addEventListener('click',e=>{if(!e.target.closest('button'))openDetail(p.id)});
+    grid.appendChild(card);
+  });
+}
+function syncNav(){
+  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===state.cat));
+}
+function syncWishBtn(){
+  $('wishBtn').classList.toggle('on',state.wishOnly);
+  $('wishBtn').setAttribute('aria-pressed',state.wishOnly);
+  $('wishCount').textContent=wishlist.size;
+}
+
+/* ── 行囊 ─────────────────────────── */
+function cartCount(){return Object.values(cart).reduce((s,n)=>s+n,0)}
+function totals(){
+  let sub=0;for(const[id,n]of Object.entries(cart))sub+=byId(id).price*n;
+  const disc=coupon?+(sub*COUPONS[coupon].rate).toFixed(2):0;
+  const after=sub-disc;
+  const ship=after===0?0:(after>=FREE_SHIP?0:SHIP_FEE);
+  return{sub,disc,ship,total:+(after+ship).toFixed(2)};
+}
+function updateCartUI(){
+  $('cartCount').textContent=cartCount();
+  const body=$('cartBody');body.innerHTML='';
+  const ids=Object.keys(cart);
+  if(!ids.length){body.innerHTML='<p class="cart-empty">行囊还空着。<br>去货架上挑一件吧。</p>'}
+  ids.forEach(id=>{
+    const p=byId(id),n=cart[id];
+    const row=document.createElement('div');row.className='cart-row';
+    row.innerHTML='<div class="cart-row-top"><span class="cart-name">'+p.name+'</span>'+
+      '<button class="cart-remove" data-remove="'+id+'">移除</button></div>'+
+      '<p class="cart-row-mid">'+money(p.price)+' × '+n+'</p>'+
+      '<div class="cart-row-bot"><div class="stepper">'+
+      '<button data-dec="'+id+'" aria-label="减少">−</button><input value="'+n+'" readonly aria-label="数量">'+
+      '<button data-inc="'+id+'" aria-label="增加">＋</button></div>'+
+      '<span class="cart-line-total">'+money(p.price*n)+'</span></div>';
+    body.appendChild(row);
+  });
+  const t=totals();
+  $('totals').innerHTML=
+    '<div><span>小计</span><span>'+money(t.sub)+'</span></div>'+
+    (t.disc?'<div><span>口令折扣</span><span>−'+money(t.disc)+'</span></div>':'')+
+    '<div><span>运费</span><span>'+(t.ship?money(t.ship):'免')+'</span></div>'+
+    '<div class="grand"><span>合计</span><b>'+money(t.total)+'</b></div>';
+  $('shipHint').textContent=t.sub===0?'':(t.sub-t.disc>=FREE_SHIP?'已包邮。山里的路，我们出脚力。':'还差 '+money(FREE_SHIP-(t.sub-t.disc))+' 包邮。');
+  $('checkoutBtn').disabled=!ids.length;
+  $('checkoutBtn').style.opacity=ids.length?1:.45;
+  const msg=$('couponMsg');
+  if(coupon){msg.hidden=false;msg.className='coupon-msg';msg.innerHTML='已用口令「'+coupon+'」· '+COUPONS[coupon].label+'<button id="couponOff">撤销</button>';$('couponOff').onclick=()=>{coupon=null;updateCartUI()}}
+  else if(msg.dataset.bad){msg.hidden=false;msg.className='coupon-msg bad';msg.textContent=msg.dataset.bad}
+  else msg.hidden=true;
+  save();
+}
+function addToCart(id,n=1){cart[id]=(cart[id]||0)+n;updateCartUI();toast('已入行囊 · '+byId(id).name)}
+function setQty(id,n){if(n<=0)delete cart[id];else cart[id]=Math.min(n,99);updateCartUI()}
+function applyCoupon(){
+  const v=$('couponInput').value.trim();
+  const msg=$('couponMsg');delete msg.dataset.bad;
+  if(COUPONS[v]){coupon=v;msg.hidden=false;updateCartUI()}
+  else{msg.dataset.bad=v?'口令「'+v+'」不对，再试试？':'先写一个口令。';updateCartUI()}
+}
+function checkout(){
+  if(!cartCount())return;
+  const t=totals();
+  const d=new Date(),pad=n=>String(n).padStart(2,'0');
+  const oid='SW'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+String(Math.floor(1000+Math.random()*9000));
+  $('slipNo').textContent='单号 '+oid+' · 山雾亲封';
+  $('slipTotal').textContent=money(t.total);
+  cart={};coupon=null;updateCartUI();
+  closeCart();$('successOverlay').classList.add('open');
+}
+
+/* ── 收藏 / 详情 ──────────────────── */
+function toggleWish(id){
+  wishlist.has(id)?wishlist.delete(id):wishlist.add(id);
+  syncWishBtn();renderGrid();
+  if(detailId===id)syncDetailWish();
+  save();
+}
+function syncDetailWish(){$('dWish').textContent=wishlist.has(detailId)?'已在心里 · 移出':'藏进心里'}
+function openDetail(id){
+  const p=byId(id);detailId=id;detailQty=1;
+  $('detailArt').innerHTML=art(id);
+  $('detailName').textContent=p.name;$('detailEn').textContent=p.en;
+  $('detailDesc').textContent=p.desc;
+  $('detailSpec').innerHTML=p.spec.map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join('');
+  $('detailPrice').textContent=money(p.price);
+  $('dQty').value=1;syncDetailWish();
+  $('detailOverlay').classList.add('open');
+}
+function closeDetail(){$('detailOverlay').classList.remove('open');detailId=null}
+
+/* ── 弹层 / 提示 ──────────────────── */
+function openCart(){updateCartUI();$('cartOverlay').classList.add('open')}
+function closeCart(){$('cartOverlay').classList.remove('open')}
+let toastTimer;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800)}
+
+/* ── 事件 ─────────────────────────── */
+document.addEventListener('click',e=>{
+  const add=e.target.closest('[data-add]');if(add){addToCart(add.dataset.add);return}
+  const wish=e.target.closest('[data-wish]');if(wish){toggleWish(wish.dataset.wish);return}
+  const inc=e.target.closest('[data-inc]');if(inc){setQty(inc.dataset.inc,(cart[inc.dataset.inc]||0)+1);return}
+  const dec=e.target.closest('[data-dec]');if(dec){setQty(dec.dataset.dec,(cart[dec.dataset.dec]||0)-1);return}
+  const rm=e.target.closest('[data-remove]');if(rm){setQty(rm.dataset.remove,0);return}
+});
+document.querySelectorAll('[data-nav]').forEach(a=>a.addEventListener('click',()=>{state.cat=a.dataset.nav;state.wishOnly=false;syncWishBtn();renderFilters();renderGrid();syncNav()}));
+let searchTimer;
+$('searchInput').addEventListener('input',e=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{state.q=e.target.value.trim();renderGrid()},200)});
+$('wishBtn').onclick=()=>{state.wishOnly=!state.wishOnly;syncWishBtn();renderGrid();if(state.wishOnly)$('shop').scrollIntoView()};
+$('cartBtn').onclick=openCart;
+$('cartClose').onclick=closeCart;
+$('detailClose').onclick=closeDetail;
+$('couponBtn').onclick=applyCoupon;
+$('couponInput').addEventListener('keydown',e=>{if(e.key==='Enter')applyCoupon()});
+$('checkoutBtn').onclick=checkout;
+$('slipClose').onclick=()=>$('successOverlay').classList.remove('open');
+$('resetBtn').onclick=()=>{state.cat='all';state.q='';state.wishOnly=false;$('searchInput').value='';syncWishBtn();renderFilters();renderGrid();syncNav()};
+$('dMinus').onclick=()=>{detailQty=Math.max(1,detailQty-1);$('dQty').value=detailQty};
+$('dPlus').onclick=()=>{detailQty=Math.min(99,detailQty+1);$('dQty').value=detailQty};
+$('dQty').addEventListener('change',e=>{detailQty=Math.max(1,Math.min(99,parseInt(e.target.value)||1));e.target.value=detailQty});
+$('dAdd').onclick=()=>{if(detailId){addToCart(detailId,detailQty);closeDetail()}};
+$('dWish').onclick=()=>{if(detailId)toggleWish(detailId)};
+[['detailOverlay',closeDetail],['cartOverlay',closeCart],['successOverlay',()=>$('successOverlay').classList.remove('open')]].forEach(([id,fn])=>{
+  $(id).addEventListener('click',e=>{if(e.target===$(id))fn()});
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if($('successOverlay').classList.contains('open'))$('successOverlay').classList.remove('open');
+  else if($('detailOverlay').classList.contains('open'))closeDetail();
+  else if($('cartOverlay').classList.contains('open'))closeCart();
+});
+
+/* ── 启动 ─────────────────────────── */
+renderFilters();renderGrid();syncWishBtn();updateCartUI();
+</script>
+</body>
+</html>

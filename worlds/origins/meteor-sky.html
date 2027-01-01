@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>流星夜空</title>
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: #010208;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     基础
+     ============================================================ */
+  var canvas = document.getElementById('sky');
+  var ctx = canvas.getContext('2d', { alpha: false });
+  var TAU = Math.PI * 2;
+
+  var W = 0, H = 0, DPR = 1;
+  var skyCanvas = null;
+  var stars = [];
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function gauss() {
+    var u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v);
+  }
+
+  /* ============================================================
+     星点贴图（柔和光晕核心，比逐帧画圆更省）
+     ============================================================ */
+  function makeStarSprite(c) {
+    var s = 48;
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = s;
+    var x = cv.getContext('2d');
+    var h = s / 2;
+    var g = x.createRadialGradient(h, h, 0, h, h, h);
+    g.addColorStop(0.00, 'rgba(255,255,255,1)');
+    g.addColorStop(0.09, 'rgba(255,255,255,0.96)');
+    g.addColorStop(0.20, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0.55)');
+    g.addColorStop(0.45, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0.10)');
+    g.addColorStop(1.00, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, s, s);
+    return cv;
+  }
+
+  // 恒星色温分布：蓝白为主，少量暖黄、橙红
+  var STAR_PALETTE = [
+    { c: [196, 218, 255], w: 0.42 }, // 蓝白（A/B 型）
+    { c: [255, 255, 255], w: 0.20 }, // 纯白
+    { c: [255, 238, 208], w: 0.18 }, // 暖白（G 型）
+    { c: [255, 206, 160], w: 0.08 }, // 橙（K 型）
+    { c: [168, 198, 255], w: 0.12 }  // 偏蓝
+  ];
+  STAR_PALETTE.forEach(function (p) {
+    p.sprite = makeStarSprite(p.c);
+    p.css = 'rgba(' + p.c[0] + ',' + p.c[1] + ',' + p.c[2] + ',1)';
+  });
+
+  function pickStarPalette() {
+    var r = Math.random(), acc = 0;
+    for (var i = 0; i < STAR_PALETTE.length; i++) {
+      acc += STAR_PALETTE[i].w;
+      if (r <= acc) return STAR_PALETTE[i];
+    }
+    return STAR_PALETTE[0];
+  }
+
+  /* ============================================================
+     天空底图：渐变夜空 + 银河 + 暗尘带 + 地平气辉 + 暗角
+     只在加载 / 改变窗口尺寸时绘制一次
+     ============================================================ */
+  var GALAXY = { cx: 0.52, cy: 0.42, theta: -0.52 };
+
+  function buildSky() {
+    skyCanvas = document.createElement('canvas');
+    skyCanvas.width = Math.max(1, Math.round(W * DPR));
+    skyCanvas.height = Math.max(1, Math.round(H * DPR));
+    var c = skyCanvas.getContext('2d');
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    // ① 夜空底色：天顶近黑，向地平线略微提亮偏蓝
+    var g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0.00, '#010208');
+    g.addColorStop(0.30, '#03071a');
+    g.addColorStop(0.62, '#06102a');
+    g.addColorStop(0.86, '#0a1734');
+    g.addColorStop(1.00, '#0e1d3e');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    // ② 银河：沿倾斜的带子撒柔光团，中心核球偏暖、外围偏蓝紫
+    var cx = W * GALAXY.cx;
+    var cy = H * GALAXY.cy;
+    var bandLen = Math.max(W, H) * 1.15;
+    var bandW = Math.min(W, H) * 0.085;
+
+    c.save();
+    c.translate(cx, cy);
+    c.rotate(GALAXY.theta);
+    c.globalCompositeOperation = 'lighter';
+
+    for (var i = 0; i < 460; i++) {
+      var u = (Math.random() * 2 - 1) * bandLen * 0.62;
+      var v = gauss() * bandW * 1.35;
+      var bulge = Math.exp(-Math.pow(u / (bandLen * 0.26), 2)); // 核球增强
+      var rad = rand(26, 110) + bulge * 70;
+
+      var cr, cg, cb, pick = Math.random();
+      if (pick < 0.28 + bulge * 0.35) { cr = 255; cg = 228; cb = 196; }       // 暖色核球
+      else if (pick < 0.58) { cr = 140; cg = 165; cb = 255; }                  // 蓝
+      else { cr = 170; cg = 140; cb = 255; }                                   // 蓝紫
+
+      var al = (0.011 + Math.random() * 0.020) * (0.6 + bulge * 0.9);
+      var rg = c.createRadialGradient(u, v, 0, u, v, rad);
+      rg.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + al.toFixed(4) + ')');
+      rg.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
+      c.fillStyle = rg;
+      c.fillRect(u - rad, v - rad, rad * 2, rad * 2);
+    }
+
+    // ③ 暗尘带：把银河切出裂纹，避免像一条均匀的光带
+    c.globalCompositeOperation = 'source-over';
+    for (var k = 0; k < 130; k++) {
+      var du = (Math.random() * 2 - 1) * bandLen * 0.5;
+      var center = Math.sin(du / bandLen * 4.2) * bandW * 0.35;
+      var dv = center + gauss() * bandW * 0.3;
+      var drad = rand(18, 70);
+      var dal = 0.05 + Math.random() * 0.1;
+      var dg = c.createRadialGradient(du, dv, 0, du, dv, drad);
+      dg.addColorStop(0, 'rgba(3,5,14,' + dal.toFixed(3) + ')');
+      dg.addColorStop(1, 'rgba(3,5,14,0)');
+      c.fillStyle = dg;
+      c.fillRect(du - drad, dv - drad, drad * 2, drad * 2);
+    }
+    c.restore();
+
+    // ④ 地平线气辉（极淡）
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    var hg = c.createLinearGradient(0, H * 0.72, 0, H);
+    hg.addColorStop(0, 'rgba(20,40,90,0)');
+    hg.addColorStop(1, 'rgba(30,58,110,0.20)');
+    c.fillStyle = hg;
+    c.fillRect(0, H * 0.72, W, H * 0.28);
+    c.restore();
+
+    // ⑤ 四周暗角
+    var vg = c.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.25,
+                                    W * 0.5, H * 0.45, Math.hypot(W, H) * 0.62);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+    c.fillStyle = vg;
+    c.fillRect(0, 0, W, H);
+  }
+
+  /* ============================================================
+     星星：亮度服从幂律（暗星远多于亮星），部分聚集在银河带
+     ============================================================ */
+  function buildStars() {
+    stars = [];
+    var count = Math.round(clamp(W * H / 900, 420, 1800));
+    var cx = W * GALAXY.cx;
+    var cy = H * GALAXY.cy;
+    var cosT = Math.cos(GALAXY.theta);
+    var sinT = Math.sin(GALAXY.theta);
+    var bandLen = Math.max(W, H) * 0.95;
+
+    for (var i = 0; i < count; i++) {
+      var x, y, inBand = false;
+
+      if (Math.random() < 0.34) {
+        // 在银河坐标系里撒点，再旋转回屏幕
+        var u = (Math.random() * 2 - 1) * bandLen;
+        var v = gauss() * Math.min(W, H) * 0.085;
+        x = cx + u * cosT - v * sinT;
+        y = cy + u * sinT + v * cosT;
+        inBand = true;
+      } else {
+        x = Math.random() * W;
+        y = Math.random() * H;
+      }
+      if (x < -4 || x > W + 4 || y < -4 || y > H + 4) continue;
+
+      // 星等分布：pow(rand, 3) 意味着绝大多数暗、极少极亮
+      var m = Math.pow(Math.random(), inBand ? 2.4 : 3.0);
+      var r = 0.38 + m * 2.0;
+
+      // 接近地平线的大气消光
+      var extinction = 0.55 + 0.45 * (1 - y / H);
+      var a = clamp((inBand ? 0.48 : 0.42) + r * 0.26, 0, 0.95) * extinction;
+
+      var pal = pickStarPalette();
+      var bright = clamp((r - 0.38) / 2.0, 0, 1);
+
+      stars.push({
+        x: x,
+        y: y,
+        r: r,
+        a: a,
+        sprite: pal.sprite,
+        css: pal.css,
+        ph: Math.random() * TAU,
+        sp: rand(1.4, 5.2),               // 闪烁角频率
+        amp: 0.12 + 0.34 * (1 - bright),  // 暗星眨眼更明显，亮星更稳
+        flare: r > 1.72 && Math.random() < 0.7
+      });
+    }
+  }
+
+  /* ============================================================
+     流星
+     ============================================================ */
+  function makeGlowSprite(c) {
+    var s = 64;
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = s;
+    var x = cv.getContext('2d');
+    var h = s / 2;
+    var g = x.createRadialGradient(h, h, 0, h, h, h);
+    g.addColorStop(0.00, 'rgba(255,255,255,1)');
+    g.addColorStop(0.12, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0.9)');
+    g.addColorStop(0.35, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0.25)');
+    g.addColorStop(1.00, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, s, s);
+    return cv;
+  }
+
+  // 流星光谱色：多为蓝白，其次镁的翠绿，少量钠的暖橙
+  var METEOR_TINTS = [
+    { c: [205, 224, 255], w: 0.60 },
+    { c: [176, 255, 214], w: 0.20 },
+    { c: [255, 228, 188], w: 0.12 },
+    { c: [255, 180, 235], w: 0.08 }
+  ];
+  METEOR_TINTS.forEach(function (t) {
+    t.sprite = makeGlowSprite(t.c);
+    t.css = 'rgb(' + t.c[0] + ',' + t.c[1] + ',' + t.c[2] + ')';
+  });
+
+  function pickTint() {
+    var r = Math.random(), acc = 0;
+    for (var i = 0; i < METEOR_TINTS.length; i++) {
+      acc += METEOR_TINTS[i].w;
+      if (r <= acc) return METEOR_TINTS[i];
+    }
+    return METEOR_TINTS[0];
+  }
+
+  function Meteor() {
+    var scale = clamp(Math.hypot(W, H) / Math.hypot(1440, 900), 0.6, 1.7);
+
+    // 亮度档位：7% 火流星，9% 暗弱流星，其余普通
+    var r = Math.random();
+    var b;
+    if (r < 0.07) { b = rand(1.5, 2.15); this.fireball = true; }
+    else if (r < 0.16) { b = rand(0.32, 0.5); this.fireball = false; }
+    else { b = rand(0.62, 1.05); this.fireball = false; }
+
+    // 方向：斜向下，左右随机
+    var down = rand(0.30, 1.02);            // 与水平线的夹角（弧度）
+    var side = Math.random() < 0.5 ? -1 : 1;
+    this.dx = side * Math.cos(down);
+    this.dy = Math.sin(down);
+
+    // 起点：从上半屏进入，保证轨迹尽量完整可见
+    this.x = side > 0 ? rand(-0.08 * W, 0.72 * W) : rand(0.28 * W, 1.08 * W);
+    this.y = rand(-0.06 * H, 0.46 * H);
+
+    this.speed = (620 + Math.random() * 820) * scale * (this.fireball ? 1.15 : 1);
+    this.dur = (0.34 + Math.random() * 0.62) * (this.fireball ? 1.35 : 1);
+    this.travel = this.speed * this.dur;
+    this.tailLen = this.travel * (this.fireball ? 0.72 : rand(0.5, 0.72));
+    this.width = 1.0 + b * 1.05;
+    this.b = b;
+    this.after = this.fireball ? rand(0.7, 1.25) : 0.10;  // 余迹停留时间
+    this.ghost = this.fireball ? 1.0 : 0.4;
+    this.tint = pickTint();
+    this.t = 0;
+  }
+
+  // 返回 false 表示生命周期结束
+  Meteor.prototype.draw = function (dt) {
+    this.t += dt;
+    if (this.t > this.dur + this.after) return false;
+
+    var tt = Math.min(this.t, this.dur);
+    var s = tt * this.speed;
+    var headX = this.x + this.dx * s;
+    var headY = this.y + this.dy * s;
+    var tl = Math.min(s, this.tailLen);
+    var tailX = headX - this.dx * tl;
+    var tailY = headY - this.dy * tl;
+
+    // 亮度包络：快速亮相 → 缓慢衰减 → 熄灭后余迹渐隐
+    var env;
+    if (this.t < this.dur) {
+      var rampIn = Math.min(1, this.t / 0.06);
+      var u = this.t / this.dur;
+      var fade = 1 - 0.5 * Math.pow(u, 2.0);
+      env = rampIn * fade;
+    } else {
+      var k = (this.t - this.dur) / this.after;
+      env = 0.5 * this.ghost * Math.max(0, 1 - k) * (1 - k);
+    }
+    env *= clamp(0.45 + this.b * 0.55, 0.3, 1.25);
+
+    var c = this.tint.c;
+    var rgb = c[0] + ',' + c[1] + ',' + c[2];
+
+    // 沿尾巴到头部建立渐变：尾端全透明，头部亮白
+    var grad = ctx.createLinearGradient(tailX, tailY, headX, headY);
+    grad.addColorStop(0.00, 'rgba(' + rgb + ',0)');
+    grad.addColorStop(0.45, 'rgba(' + rgb + ',0.16)');
+    grad.addColorStop(0.82, 'rgba(' + rgb + ',0.62)');
+    grad.addColorStop(1.00, 'rgba(255,255,255,0.98)');
+
+    ctx.strokeStyle = grad;
+    ctx.lineCap = 'round';
+
+    // 三层描边：外层辉光 / 中层光晕 / 内层亮核
+    var passes = [
+      { w: 5.2, a: 0.14 },
+      { w: 2.1, a: 0.42 },
+      { w: 0.85, a: 0.92 }
+    ];
+    for (var i = 0; i < passes.length; i++) {
+      ctx.globalAlpha = clamp(env * passes[i].a, 0, 1);
+      ctx.lineWidth = this.width * passes[i].w;
+      ctx.beginPath();
+      ctx.moveTo(tailX, tailY);
+      ctx.lineTo(headX, headY);
+      ctx.stroke();
+    }
+
+    // 头部光斑
+    var hs = this.width * 15;
+    ctx.globalAlpha = clamp(env * 0.85, 0, 1);
+    ctx.drawImage(this.tint.sprite, headX - hs / 2, headY - hs / 2, hs, hs);
+
+    return true;
+  };
+
+  /* ============================================================
+     尺寸
+     ============================================================ */
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildSky();
+    buildStars();
+  }
+
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 120);
+  });
+
+  /* ============================================================
+     主循环
+     ============================================================ */
+  var meteors = [];
+  var spawnTimer = 0.5;
+  var burst = 0;
+  var clock = 0;
+  var last = 0;
+
+  function scheduleSpawn() {
+    // 偶尔来一小波“流星雨”：同一天区短时间内连发几颗
+    if (Math.random() < 0.16) {
+      burst = 1 + Math.floor(Math.random() * 4);
+      spawnTimer = 0.02;
+    } else {
+      spawnTimer = rand(0.8, 3.0);
+    }
+  }
+
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    clock += dt;
+
+    // 1. 夜空底图
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.drawImage(skyCanvas, 0, 0, W, H);
+
+    // 2. 星星（叠加发光 + 闪烁）
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      var osc = 0.5 + 0.5 * Math.sin(clock * st.sp + st.ph) *
+                (0.68 + 0.32 * Math.sin(clock * st.sp * 0.41 + st.ph * 2.3));
+      var a = st.a * ((1 - st.amp) + st.amp * osc);
+      var sz = st.r * 16;
+      ctx.globalAlpha = a;
+      ctx.drawImage(st.sprite, st.x - sz * 0.5, st.y - sz * 0.5, sz, sz);
+
+      // 极亮星加一点十字星芒
+      if (st.flare) {
+        var len = st.r * 12;
+        ctx.globalAlpha = a * 0.26;
+        ctx.strokeStyle = st.css;
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(st.x - len, st.y);
+        ctx.lineTo(st.x + len, st.y);
+        ctx.moveTo(st.x, st.y - len);
+        ctx.lineTo(st.x, st.y + len);
+        ctx.stroke();
+      }
+    }
+
+    // 3. 生成流星
+    spawnTimer -= dt;
+    if (spawnTimer <= 0 && meteors.length < 14) {
+      meteors.push(new Meteor());
+      if (burst > 0) {
+        burst--;
+        spawnTimer = rand(0.06, 0.28);
+      } else {
+        scheduleSpawn();
+      }
+    }
+
+    // 4. 更新并绘制流星（保持 lighter 叠加）
+    for (var m = meteors.length - 1; m >= 0; m--) {
+      if (!meteors[m].draw(dt)) meteors.splice(m, 1);
+    }
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  requestAnimationFrame(function (t) {
+    last = t;
+    requestAnimationFrame(frame);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日一页 · 风刻峡谷 | 2026.12.29</title>
+<style>
+  :root{
+    --paper:#f4e7d3;
+    --paper-2:#fbf3e6;
+    --ink:#3a1f16;
+    --ink-soft:#6f4838;
+    --rust:#b4502d;
+    --rust-deep:#7d2d1b;
+    --sand:#e8b77f;
+    --sun:#ffcf7d;
+    --line:rgba(92,46,28,.14);
+    --card:rgba(255,249,238,.78);
+    --shadow:0 24px 60px -34px rgba(78,32,18,.55);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 78% -10%, rgba(255,208,144,.58), transparent 62%),
+      radial-gradient(900px 620px at -5% 35%, rgba(255,236,206,.72), transparent 60%),
+      linear-gradient(180deg,#f8eddc 0%, #f2dfc6 55%, #edd2b2 100%);
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    opacity:.34;
+    background-image:radial-gradient(rgba(104,58,34,.13) .7px, transparent .8px);
+    background-size:5px 5px;
+    mix-blend-mode:multiply;
+  }
+  .page{position:relative; z-index:1; width:min(1320px, calc(100% - 48px)); margin:0 auto; padding:26px 0 34px;}
+
+  /* top bar */
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:20px; border-bottom:1px solid var(--line);}
+  .brand{display:flex; align-items:center; gap:10px; font-size:12px; letter-spacing:.16em; color:var(--ink-soft); text-transform:uppercase;}
+  .brand .mark{width:10px; height:10px; border-radius:50%; background:var(--rust); box-shadow:0 0 0 5px rgba(180,80,45,.12);}
+  .brand .slash{opacity:.35;}
+  .tag-pill{font-size:11px; letter-spacing:.12em; padding:7px 12px; border:1px solid var(--line); border-radius:999px; color:var(--ink-soft); background:rgba(255,250,242,.5); white-space:nowrap;}
+
+  /* hero */
+  .hero{display:flex; justify-content:space-between; align-items:flex-end; gap:32px; padding:28px 2px 24px;}
+  .eyebrow{margin:0 0 10px; font-family:Georgia, "Times New Roman", serif; font-size:11px; letter-spacing:.32em; color:var(--rust); font-weight:700;}
+  h1{
+    margin:0;
+    font-family:"STZhongsong","Songti SC","SimSun",Georgia,serif;
+    font-size:clamp(54px, 7vw, 96px);
+    line-height:.98;
+    letter-spacing:.06em;
+    font-weight:700;
+    color:#442116;
+    text-shadow:0 1px 0 rgba(255,255,255,.55);
+  }
+  .lede{margin:16px 0 0; max-width:540px; font-size:14px; line-height:1.85; color:var(--ink-soft);}
+  .lede b{color:var(--rust-deep); font-weight:600;}
+  .hero-meta{display:grid; grid-template-columns:repeat(3,minmax(110px,auto)); gap:22px; padding:0 4px 5px 24px; border-left:1px solid var(--line); flex-shrink:0;}
+  .meta-item span{display:block; font-size:10px; letter-spacing:.14em; color:rgba(111,72,56,.68); margin-bottom:6px;}
+  .meta-item strong{font-size:12px; font-weight:600; color:var(--ink); white-space:nowrap;}
+
+  /* workspace */
+  .workspace{display:grid; grid-template-columns:minmax(0,1fr) 312px; gap:20px; align-items:stretch;}
+  .stage-card{
+    background:var(--card);
+    border:1px solid rgba(92,46,28,.16);
+    border-radius:26px;
+    padding:14px;
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.68);
+    backdrop-filter:blur(8px);
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+  }
+  .stage-head{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:2px 6px 12px;}
+  .stage-title{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--ink); letter-spacing:.03em;}
+  .live-dot{width:7px; height:7px; border-radius:50%; background:#c55d32; box-shadow:0 0 0 0 rgba(197,93,50,.45); animation:pulse 2.4s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(197,93,50,.4);}70%{box-shadow:0 0 0 7px rgba(197,93,50,0);}100%{box-shadow:0 0 0 0 rgba(197,93,50,0);}}
+  .muted{color:rgba(111,72,56,.7); font-weight:400;}
+  .stage-badges{display:flex; gap:6px;}
+  .stage-badges span{font-size:10px; padding:4px 8px; border-radius:999px; background:rgba(180,80,45,.08); color:var(--rust-deep); border:1px solid rgba(180,80,45,.12); white-space:nowrap;}
+  .canvas-wrap{
+    position:relative;
+    width:100%;
+    aspect-ratio:16 / 10;
+    min-height:300px;
+    border-radius:18px;
+    overflow:hidden;
+    background:#f0c49b;
+    border:1px solid rgba(92,46,28,.2);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.35), inset 0 -20px 40px rgba(94,40,22,.08);
+    touch-action:none;
+    isolation:isolate;
+  }
+  #scene{display:block; width:100%; height:100%; cursor:none;}
+  .hint{
+    position:absolute; left:50%; bottom:18px; transform:translateX(-50%);
+    padding:9px 16px; border-radius:999px; font-size:12px; color:#fff7ea;
+    background:rgba(54,25,17,.62); border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(6px); white-space:nowrap; pointer-events:none;
+    transition:opacity .5s ease, transform .5s ease; box-shadow:0 8px 24px rgba(35,13,8,.25);
+  }
+  .hint.gone{opacity:0; transform:translate(-50%,10px);}
+  .corner-label{position:absolute; font-family:"Consolas","SFMono-Regular",monospace; font-size:9px; letter-spacing:.16em; color:rgba(60,29,18,.62); pointer-events:none; text-shadow:0 1px 0 rgba(255,249,235,.25);}
+  .corner-label.tl{left:14px; top:12px;}
+  .corner-label.br{right:14px; bottom:12px;}
+  .stage-foot{display:flex; align-items:center; gap:22px; padding:12px 8px 4px; flex-wrap:wrap;}
+  .metric{display:flex; align-items:center; gap:9px; font-size:11px; color:var(--ink-soft);}
+  .metric strong{font-size:12px; color:var(--ink); font-weight:700; font-variant-numeric:tabular-nums;}
+  .metric-k{letter-spacing:.06em; white-space:nowrap;}
+  .bar{width:108px; height:6px; border-radius:999px; background:rgba(109,58,36,.13); overflow:hidden;}
+  .bar i{display:block; width:0%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#d18355,#b4502d); transition:width .18s linear;}
+
+  /* side panel */
+  .panel{display:flex; flex-direction:column; gap:14px; min-width:0;}
+  .panel-card{
+    background:var(--card);
+    border:1px solid rgba(92,46,28,.15);
+    border-radius:22px;
+    padding:18px 18px 16px;
+    box-shadow:0 18px 40px -30px rgba(78,32,18,.5), inset 0 1px 0 rgba(255,255,255,.6);
+    backdrop-filter:blur(8px);
+  }
+  .panel-kicker{font-family:Georgia,serif; font-size:9px; font-weight:700; letter-spacing:.25em; color:var(--rust); margin-bottom:5px;}
+  .panel-card h2{margin:0 0 16px; font-family:"STZhongsong","Songti SC","SimSun",serif; font-size:20px; letter-spacing:.06em; font-weight:700; color:#482419;}
+  .control-label{display:flex; justify-content:space-between; align-items:baseline; font-size:11px; color:var(--ink-soft); margin:12px 0 2px; letter-spacing:.04em;}
+  .control-label output{font-family:"Consolas",monospace; font-size:12px; color:var(--rust-deep); font-weight:700;}
+  input[type=range]{-webkit-appearance:none; appearance:none; display:block; width:100%; height:24px; margin:0; background:transparent; accent-color:var(--rust); cursor:pointer;}
+  input[type=range]::-webkit-slider-runnable-track{height:4px; border-radius:999px; background:linear-gradient(90deg, rgba(180,80,45,.55), rgba(180,80,45,.16));}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:17px; height:17px; margin-top:-6.5px; border-radius:50%; background:#fff7ea; border:2px solid var(--rust); box-shadow:0 2px 6px rgba(90,36,18,.25);}
+  input[type=range]:focus-visible{outline:2px solid rgba(180,80,45,.55); outline-offset:4px; border-radius:8px;}
+  .switch-row{display:grid; grid-template-columns:1.15fr .85fr; gap:8px; margin-top:16px;}
+  .btn{
+    appearance:none; border:1px solid rgba(92,46,28,.22); border-radius:12px; padding:10px 8px;
+    background:rgba(255,251,243,.8); color:var(--ink); font:600 12px/1.2 "Microsoft YaHei","PingFang SC",sans-serif;
+    cursor:pointer; transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+    letter-spacing:.03em;
+  }
+  .btn:hover{background:#fffaf1; box-shadow:0 5px 14px rgba(90,36,18,.12); transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn:focus-visible{outline:2px solid rgba(180,80,45,.55); outline-offset:2px;}
+  .btn-primary{background:linear-gradient(135deg,#c25b34,#973d24); border-color:transparent; color:#fff8eb; box-shadow:0 6px 16px -5px rgba(125,45,27,.45);}
+  .btn-primary:hover{background:linear-gradient(135deg,#ce6540,#a34429);}
+  .tiny{margin:12px 0 0; font-size:10.5px; line-height:1.7; color:rgba(111,72,56,.78);}
+  .log{list-style:none; margin:0; padding:0; max-height:154px; overflow:auto; scrollbar-width:thin;}
+  .log li{position:relative; padding:0 0 10px 15px; margin-bottom:10px; font-size:11.5px; line-height:1.65; color:var(--ink-soft); border-bottom:1px dashed rgba(92,46,28,.13); animation:logIn .35s ease both;}
+  .log li:last-child{border-bottom:0; margin-bottom:0; padding-bottom:0;}
+  .log li::before{content:""; position:absolute; left:0; top:6px; width:5px; height:5px; border-radius:50%; background:var(--rust); opacity:.72;}
+  @keyframes logIn{from{opacity:0; transform:translateY(-4px);}to{opacity:1; transform:none;}}
+
+  /* field notes cards */
+  .notes{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:22px;}
+  .note-card{position:relative; padding:20px 20px 18px; background:rgba(255,249,238,.56); border:1px solid rgba(92,46,28,.13); border-radius:20px; overflow:hidden;}
+  .note-num{position:absolute; right:14px; top:9px; font-family:Georgia,serif; font-size:40px; font-style:italic; color:rgba(180,80,45,.13); line-height:1;}
+  .note-card h3{margin:0 0 8px; font-family:"STZhongsong","Songti SC","SimSun",serif; font-size:18px; letter-spacing:.08em; color:#482419;}
+  .note-card p{margin:0; font-size:11.5px; line-height:1.8; color:var(--ink-soft); position:relative; z-index:1;}
+  footer{display:flex; justify-content:space-between; gap:16px; padding-top:20px; margin-top:20px; border-top:1px solid var(--line); font-size:10px; letter-spacing:.1em; color:rgba(111,72,56,.68);}
+  footer .right{font-family:Georgia,serif; font-style:italic; letter-spacing:.06em;}
+
+  @media (max-width:1080px){
+    .hero{align-items:flex-start; flex-direction:column; gap:22px;}
+    .hero-meta{border-left:0; padding:0; border-top:1px solid var(--line); padding-top:16px; width:100%; justify-content:space-between;}
+    .workspace{grid-template-columns:1fr;}
+    .panel{display:grid; grid-template-columns:1fr 1fr; align-items:stretch;}
+    .log{max-height:120px;}
+  }
+  @media (max-width:700px){
+    .page{width:min(100% - 28px, 1320px); padding-top:16px;}
+    .topbar{padding-bottom:14px;}
+    .brand{font-size:10px; letter-spacing:.12em;}
+    .tag-pill{font-size:9px; padding:6px 9px; letter-spacing:.07em;}
+    .hero{padding:22px 0 18px; gap:18px;}
+    .eyebrow{font-size:9px; letter-spacing:.25em; margin-bottom:8px;}
+    h1{font-size:52px;}
+    .lede{font-size:12.5px; line-height:1.8; margin-top:12px;}
+    .hero-meta{gap:12px; padding-top:13px;}
+    .meta-item strong{font-size:11px; white-space:normal;}
+    .meta-item span{font-size:9px;}
+    .stage-card{padding:10px; border-radius:20px;}
+    .stage-head{padding:2px 3px 9px;}
+    .stage-title{font-size:10.5px; gap:6px;}
+    .stage-badges{display:none;}
+    .canvas-wrap{aspect-ratio:4 / 3; min-height:0; border-radius:14px;}
+    .corner-label{font-size:8px;}
+    .hint{font-size:10px; padding:7px 11px; bottom:12px;}
+    .stage-foot{gap:10px 16px; padding:10px 3px 2px;}
+    .metric-k{font-size:10px;}
+    .bar{width:80px;}
+    .panel{grid-template-columns:1fr;}
+    .panel-card{border-radius:18px; padding:16px;}
+    .panel-card h2{font-size:18px; margin-bottom:10px;}
+    .notes{grid-template-columns:1fr; gap:10px; margin-top:16px;}
+    .note-card{padding:16px; border-radius:16px;}
+    .note-card h3{font-size:16px;}
+    footer{flex-direction:column; gap:6px; font-size:9px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .live-dot{animation:none;}
+    *{scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span>每日一页</span>
+      <span class="slash">/</span>
+      <span>2026.12.29</span>
+    </div>
+    <div class="tag-pill">地质切片实验室 · No.13</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">WIND-CARVED CANYON</p>
+      <h1>风刻峡谷</h1>
+      <p class="lede">把一堵岩壁，交给风和时间。<br>按住拖动——像千万年的西北风一样，<b>亲手刻出属于你的拱门</b>。</p>
+    </div>
+    <div class="hero-meta" aria-label="观测信息">
+      <div class="meta-item"><span>地点</span><strong>北纬 38° · 干旱区</strong></div>
+      <div class="meta-item"><span>岩层</span><strong>第三纪 · 砂岩</strong></div>
+      <div class="meta-item"><span>今日风力</span><strong id="windReadout">6 级</strong></div>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div class="stage-title"><span class="live-dot" aria-hidden="true"></span>实时剖面 <span class="muted">/ 拖动岩壁开始风蚀</span></div>
+        <div class="stage-badges"><span>离线单文件</span><span>可触屏</span></div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="scene" aria-label="风蚀峡谷交互画布，拖动鼠标或手指在岩壁上刻出风蚀孔洞"></canvas>
+        <div class="hint" id="hint">按住拖动鼠标或手指 · 擦过岩壁</div>
+        <div class="corner-label tl">ELEV. 1,860 M</div>
+        <div class="corner-label br" id="shapeLabel">SECTION 03 / SANDSTONE</div>
+      </div>
+      <div class="stage-foot">
+        <div class="metric"><span class="metric-k">风蚀进度</span><div class="bar" aria-hidden="true"><i id="barFill"></i></div><strong id="erodePct">0%</strong></div>
+        <div class="metric"><span class="metric-k">风笔直径</span><strong id="brushReadout">46 px</strong></div>
+        <div class="metric"><span class="metric-k">剩余岩量</span><strong id="rockLeft">100%</strong></div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="panel-card control-card">
+        <div class="panel-kicker">WIND CONTROL</div>
+        <h2>风蚀控制器</h2>
+        <label class="control-label" for="brush"><span>风笔宽度</span><output id="brushVal" for="brush">46</output></label>
+        <input id="brush" type="range" min="24" max="88" step="1" value="46" aria-label="风笔宽度">
+        <label class="control-label" for="wind"><span>风速</span><output id="windVal" for="wind">6 级</output></label>
+        <input id="wind" type="range" min="1" max="10" step="1" value="6" aria-label="风速">
+        <div class="switch-row">
+          <button class="btn btn-primary" id="reset" type="button">重新沉积</button>
+          <button class="btn" id="preset" type="button">换个开口</button>
+        </div>
+        <p class="tiny">软泥岩先被风带走，铁质砂岩会留下凸棱；多拖几圈，窗口会自己长出来。</p>
+      </div>
+      <div class="panel-card log-card">
+        <div class="panel-kicker">FIELD NOTES</div>
+        <h2>今日地层笔记</h2>
+        <ol class="log" id="log" aria-live="polite">
+          <li>剖面生成：第三纪砂岩，累计风蚀 0%。</li>
+        </ol>
+      </div>
+    </aside>
+  </section>
+
+  <section class="notes" aria-label="风蚀地质知识">
+    <article class="note-card">
+      <span class="note-num">01</span>
+      <h3>吹蚀</h3>
+      <p>贴着地面走的沙尘像砂纸一样打磨岩壁，把松散的细颗粒先带走，留下更粗的砂砾。</p>
+    </article>
+    <article class="note-card">
+      <span class="note-num">02</span>
+      <h3>磨蚀</h3>
+      <p>风里的沙粒撞上岩石，底部磨损最快。久而久之，岩壁会被掏出一个个上窄下宽的凹槽。</p>
+    </article>
+    <article class="note-card">
+      <span class="note-num">03</span>
+      <h3>差异侵蚀</h3>
+      <p>同一阵风，软硬不同的岩层退让速度不一样：软的缩进去，硬的留下来，于是有了层理和凸棱。</p>
+    </article>
+  </section>
+
+  <footer>
+    <span>每日一页 · 2026.12.29 · 风刻峡谷 / 单文件离线作品</span>
+    <span class="right">native Canvas &amp; JS · no library</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- canvas setup ---------- */
+  var wrap = document.getElementById("canvasWrap");
+  var canvas = document.getElementById("scene");
+  var ctx = canvas.getContext("2d");
+  var COLS = 420, ROWS = 240, N = COLS * ROWS;
+
+  var gridCanvas = document.createElement("canvas");
+  gridCanvas.width = COLS; gridCanvas.height = ROWS;
+  var gctx = gridCanvas.getContext("2d");
+  var imgData = gctx.createImageData(COLS, ROWS);
+  var bgCanvas = document.createElement("canvas");
+  var bgCtx = bgCanvas.getContext("2d");
+
+  var viewW = 900, viewH = 562, dpr = 1;
+  var rock = new Uint8Array(N);
+  var hardness = new Float32Array(N);
+  var baseR = new Uint8ClampedArray(N);
+  var baseG = new Uint8ClampedArray(N);
+  var baseB = new Uint8ClampedArray(N);
+  var grain = new Float32Array(N);
+  var initialCount = 1, currentCount = 1, dirty = true;
+  var milestones = [10, 25, 50, 75, 90, 100];
+  var milestoneHit = {};
+  var shapeMode = 0;
+  var shapeNames = ["SECTION 03 / 天然拱门", "SECTION 04 / 风窗", "SECTION 05 / 风蚀柱"];
+  var shapeNotes = ["天然拱门：中间已经被风掏空了一部分。", "风窗：岩桥上下各开了一扇窗。", "风蚀柱：一条风道把岩壁劈成了两半。"];
+  var shapeLabel = document.getElementById("shapeLabel");
+  var seed = 20261229;
+
+  /* deterministic random */
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function hash2(x, y, s){
+    var v = Math.sin(x * 127.1 + y * 311.7 + s * 0.017) * 43758.5453;
+    return v - Math.floor(v);
+  }
+
+  /* ---------- palette / strata ---------- */
+  var PALETTE = [
+    [236, 194, 145, 0.28],
+    [212, 145, 98, 0.55],
+    [192, 108, 70, 0.76],
+    [242, 206, 158, 0.20],
+    [170, 86, 57, 0.88],
+    [224, 168, 113, 0.42],
+    [139, 69, 49, 0.93],
+    [245, 214, 171, 0.18],
+    [204, 128, 85, 0.63]
+  ];
+
+  function generateTerrain(newSeed, mode){
+    shapeMode = mode;
+    var rng = mulberry32(newSeed);
+    var i;
+    for (i = 0; i < N; i++){ rock[i] = 0; }
+    dirty = true;
+    milestoneHit = {};
+
+    /* build random strata bands */
+    var bands = [];
+    var py = 0;
+    var lastIdx = -1;
+    while (py < ROWS){
+      var bh = 7 + Math.floor(rng() * 14);
+      var pi = Math.floor(rng() * PALETTE.length);
+      if (pi === lastIdx) pi = (pi + 1 + Math.floor(rng() * 3)) % PALETTE.length;
+      lastIdx = pi;
+      var p = PALETTE[pi];
+      bands.push({ y0: py, y1: Math.min(ROWS, py + bh), c: p, h: p[3] + (rng() - 0.5) * 0.12 });
+      py += bh;
+    }
+
+    /* per-row band colors + roughness */
+    var rowBand = new Array(ROWS);
+    for (var ry = 0; ry < ROWS; ry++){
+      var b = bands[bands.length - 1];
+      for (var bi = 0; bi < bands.length; bi++){
+        if (ry >= bands[bi].y0 && ry < bands[bi].y1){ b = bands[bi]; break; }
+      }
+      rowBand[ry] = b;
+    }
+
+    var ph1 = rng() * 20, ph2 = rng() * 20, ph3 = rng() * 20;
+    var phL = rng() * 20, phR = rng() * 20;
+
+    for (var y = 0; y < ROWS; y++){
+      var ny = y / ROWS;
+      var band = rowBand[y];
+      for (var x = 0; x < COLS; x++){
+        var nx = x / COLS;
+        var idx = y * COLS + x;
+
+        /* strata color + grain */
+        var jitter = 0.95 + rng() * 0.1;
+        var gg = (rng() - 0.5) * 9;
+        grain[idx] = gg;
+        baseR[idx] = Math.min(255, Math.max(0, band.c[0] * jitter + gg));
+        baseG[idx] = Math.min(255, Math.max(0, band.c[1] * jitter + gg * 0.8));
+        baseB[idx] = Math.min(255, Math.max(0, band.c[2] * jitter + gg * 0.55));
+        hardness[idx] = Math.min(0.97, Math.max(0.12, band.h + (rng() - 0.5) * 0.18));
+
+        /* silhouette bounds */
+        var left = 0.095 + 0.016 * Math.sin(ny * 12.5 + phL) + 0.008 * Math.sin(ny * 29.0 + phL);
+        var right = 0.905 - 0.015 * Math.sin(ny * 11.0 + phR) - 0.009 * Math.sin(ny * 26.0 + phR);
+        var top = 0.268
+          + 0.022 * Math.sin(nx * 11.0 + ph1)
+          + 0.012 * Math.sin(nx * 27.0 + ph2)
+          + 0.006 * Math.sin(nx * 53.0 + ph3);
+        var bottom = 0.873 + 0.012 * Math.sin(nx * 14.0 + ph1);
+
+        var solid = (nx > left && nx < right && ny > top && ny < bottom);
+        if (!solid) continue;
+
+        /* crumbly boundary */
+        var edgeMin = Math.min(nx - left, right - nx, ny - top, bottom - ny);
+        if (edgeMin < 0.008){
+          var e = hash2(x, y, newSeed);
+          if (e < 0.28) continue;
+        }
+
+        /* carved shapes */
+        var wob = 0.015 * Math.sin(nx * 31 + ny * 17 + newSeed * 0.001);
+        var cut = false;
+
+        if (mode === 0){
+          var a1 = Math.pow((nx - 0.50) / 0.095, 2) + Math.pow((ny - 0.89) / 0.405, 2);
+          if (a1 < 1 + wob) cut = true;
+          var a2 = Math.pow((nx - 0.295) / 0.036, 2) + Math.pow((ny - 0.57) / 0.060, 2);
+          if (a2 < 1) cut = true;
+          var a3 = Math.pow((nx - 0.705) / 0.030, 2) + Math.pow((ny - 0.49) / 0.050, 2);
+          if (a3 < 1) cut = true;
+        } else if (mode === 1){
+          var w1 = Math.pow((nx - 0.50) / 0.075, 2) + Math.pow((ny - 0.545) / 0.125, 2);
+          if (w1 < 1 + wob) cut = true;
+          var w2 = Math.pow((nx - 0.50) / 0.055, 2) + Math.pow((ny - 0.90) / 0.255, 2);
+          if (w2 < 1 + wob) cut = true;
+          var w3 = Math.pow((nx - 0.275) / 0.028, 2) + Math.pow((ny - 0.67) / 0.046, 2);
+          if (w3 < 1) cut = true;
+        } else {
+          var cx = 0.415 + 0.034 * Math.sin(ny * 7.5 + ph1);
+          if (ny > 0.34 && Math.abs(nx - cx) < 0.038 + 0.008 * Math.sin(ny * 23)) cut = true;
+          var c2 = Math.pow((nx - 0.675) / 0.052, 2) + Math.pow((ny - 0.575) / 0.082, 2);
+          if (c2 < 1) cut = true;
+          var c3 = Math.pow((nx - 0.57) / 0.026, 2) + Math.pow((ny - 0.45) / 0.036, 2);
+          if (c3 < 1) cut = true;
+        }
+
+        if (!cut) rock[idx] = 1;
+      }
+    }
+
+    initialCount = 0;
+    for (i = 0; i < N; i++) if (rock[i]) initialCount++;
+    currentCount = initialCount;
+    shapeLabel.textContent = shapeNames[shapeMode];
+    cutLogged = false;
+    clearLog();
+    addLog("剖面生成：" + shapeNotePrefix(shapeMode) + "，风蚀量 0%。");
+    updateMetrics(true);
+  }
+
+  function shapeNotePrefix(mode){
+    if (mode === 0) return "天然拱门已成形";
+    if (mode === 1) return "风窗与岩桥已成形";
+    return "一条风道劈开了岩壁";
+  }
+
+  /* ---------- rendering the rock grid ---------- */
+  function renderRock(){
+    if (!dirty) return;
+    var d = imgData.data;
+    for (var y = 0; y < ROWS; y++){
+      for (var x = 0; x < COLS; x++){
+        var idx = y * COLS + x;
+        var p = idx * 4;
+        if (!rock[idx]){
+          d[p + 3] = 0;
+          continue;
+        }
+        var shade = 1;
+        var topFree = y === 0 || !rock[idx - COLS];
+        var botFree = y === ROWS - 1 || !rock[idx + COLS];
+        if (topFree) shade = 1.18;
+        else if (botFree) shade = 0.78;
+        d[p] = Math.min(255, baseR[idx] * shade);
+        d[p + 1] = Math.min(255, baseG[idx] * shade);
+        d[p + 2] = Math.min(255, baseB[idx] * shade);
+        d[p + 3] = 255;
+      }
+    }
+    gctx.putImageData(imgData, 0, 0);
+    dirty = false;
+  }
+
+  /* ---------- static background ---------- */
+  function drawBackground(c, w, h){
+    c.clearRect(0, 0, w, h);
+    var g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#fff6e6");
+    g.addColorStop(0.42, "#f7d9b6");
+    g.addColorStop(0.73, "#eab184");
+    g.addColorStop(1, "#d59064");
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+
+    /* sun glow */
+    var sx = w * 0.79, sy = h * 0.185;
+    var sr = Math.min(w, h) * 0.07;
+    var glow = c.createRadialGradient(sx, sy, sr * 0.4, sx, sy, sr * 6.6);
+    glow.addColorStop(0, "rgba(255,239,196,.98)");
+    glow.addColorStop(0.27, "rgba(255,220,158,.42)");
+    glow.addColorStop(0.62, "rgba(255,205,139,.13)");
+    glow.addColorStop(1, "rgba(255,205,139,0)");
+    c.fillStyle = glow; c.beginPath(); c.arc(sx, sy, sr * 6.6, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#ffe8b7"; c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "rgba(255,247,226,.64)"; c.lineWidth = 1.4; c.beginPath(); c.arc(sx, sy, sr + 5, 0, Math.PI * 2); c.stroke();
+
+    /* thin clouds */
+    function cloud(cx, cy, cw, ch, alpha){
+      c.save(); c.globalAlpha = alpha; c.fillStyle = "#fff7e8";
+      c.beginPath(); c.ellipse(cx, cy, cw, ch, -0.03, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(cx + cw * 0.55, cy + ch * 0.28, cw * 0.62, ch * 0.55, 0, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
+    cloud(w * 0.17, h * 0.16, w * 0.11, h * 0.016, 0.34);
+    cloud(w * 0.58, h * 0.10, w * 0.09, h * 0.012, 0.26);
+    cloud(w * 0.38, h * 0.25, w * 0.07, h * 0.01, 0.22);
+
+    /* sunbeam */
+    c.save();
+    var beam = c.createLinearGradient(sx, sy, w * 0.28, h * 0.9);
+    beam.addColorStop(0, "rgba(255,236,190,.18)");
+    beam.addColorStop(1, "rgba(255,236,190,0)");
+    c.fillStyle = beam;
+    c.beginPath();
+    c.moveTo(sx - sr * 1.2, sy + sr * 0.4);
+    c.lineTo(sx + sr * 2.4, sy + sr * 1.2);
+    c.lineTo(w * 0.47, h * 0.94);
+    c.lineTo(w * 0.17, h * 0.94);
+    c.closePath(); c.fill();
+    c.restore();
+
+    /* distant mesas */
+    function mesa(points, color, alpha){
+      c.save(); c.globalAlpha = alpha; c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(points[0][0] * w, points[0][1] * h);
+      for (var i = 1; i < points.length; i++){
+        var prev = points[i - 1], cur = points[i];
+        if (i === 1){ c.lineTo(cur[0] * w, cur[1] * h); }
+        else {
+          var mx = (prev[0] + cur[0]) * 0.5 * w;
+          var my = (prev[1] + cur[1]) * 0.5 * h;
+          c.quadraticCurveTo(prev[0] * w, prev[1] * h, mx, my);
+        }
+      }
+      var last = points[points.length - 1];
+      c.lineTo(last[0] * w, h);
+      c.lineTo(points[0][0] * w, h);
+      c.closePath(); c.fill(); c.restore();
+    }
+    mesa([[-0.06,0.70],[-0.03,0.61],[0.10,0.60],[0.13,0.63],[0.23,0.63],[0.26,0.69],[0.38,0.72],[0.45,0.78]], "#d49b79", 0.58);
+    mesa([[0.52,0.76],[0.56,0.67],[0.67,0.66],[0.70,0.69],[0.82,0.70],[0.86,0.74],[1.04,0.72]], "#c18161", 0.58);
+    mesa([[0.74,0.84],[0.77,0.74],[0.88,0.73],[0.91,0.77],[1.05,0.79]], "#ad684c", 0.42);
+    mesa([[-0.05,0.84],[-0.02,0.75],[0.08,0.75],[0.12,0.79],[0.24,0.82]], "#b26e51", 0.36);
+
+    /* ground */
+    var gg = c.createLinearGradient(0, h * 0.84, 0, h);
+    gg.addColorStop(0, "#d49062");
+    gg.addColorStop(0.45, "#b86c4a");
+    gg.addColorStop(1, "#7b3728");
+    c.fillStyle = gg; c.fillRect(0, h * 0.855, w, h * 0.145);
+
+    /* ground contour strokes */
+    c.save(); c.strokeStyle = "rgba(105,48,30,.16)"; c.lineWidth = 1;
+    for (var k = 0; k < 6; k++){
+      var yy = h * (0.875 + k * 0.018);
+      c.beginPath();
+      for (var xx = 0; xx <= w; xx += w / 18){
+        var y2 = yy + Math.sin(xx * 0.013 + k * 1.7) * h * 0.006;
+        if (xx === 0) c.moveTo(xx, y2); else c.lineTo(xx, y2);
+      }
+      c.stroke();
+    }
+    c.restore();
+
+    /* soft bottom shadow */
+    var sh = c.createLinearGradient(0, h * 0.9, 0, h);
+    sh.addColorStop(0, "rgba(62,24,15,0)");
+    sh.addColorStop(1, "rgba(46,17,11,.36)");
+    c.fillStyle = sh; c.fillRect(0, h * 0.9, w, h * 0.1);
+  }
+
+  function buildStatic(){
+    bgCanvas.width = Math.max(1, Math.round(viewW * dpr));
+    bgCanvas.height = Math.max(1, Math.round(viewH * dpr));
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawBackground(bgCtx, viewW, viewH);
+  }
+
+  /* ---------- wind, birds, dust ---------- */
+  var winds = [];
+  var dust = [];
+  var birds = [
+    { x: 0.18, y: 0.22, s: 0.75, sp: 0.016, ph: 0.4 },
+    { x: 0.23, y: 0.26, s: 0.55, sp: 0.019, ph: 2.1 },
+    { x: 0.62, y: 0.31, s: 0.48, sp: 0.012, ph: 4.2 }
+  ];
+  for (var wi = 0; wi < 62; wi++){
+    winds.push({
+      x: Math.random(), y: 0.06 + Math.random() * 0.74,
+      len: 0.025 + Math.random() * 0.07,
+      sp: 0.025 + Math.random() * 0.05,
+      amp: 2 + Math.random() * 8,
+      freq: 0.4 + Math.random() * 1.2,
+      ph: Math.random() * 6,
+      a: 0.08 + Math.random() * 0.2,
+      fg: Math.random() > 0.72
+    });
+  }
+
+  function spawnDust(x, y, brush, count){
+    for (var i = 0; i < count; i++){
+      var ang = Math.random() * Math.PI * 2;
+      var rad = Math.sqrt(Math.random()) * brush * 0.92;
+      var vx = 30 + Math.random() * 95;
+      var vy = -12 + Math.random() * 78;
+      var life = 0.55 + Math.random() * 1.15;
+      dust.push({
+        x: x + Math.cos(ang) * rad,
+        y: y + Math.sin(ang) * rad,
+        vx: vx, vy: vy,
+        life: life, max: life,
+        size: 0.9 + Math.random() * 2.4,
+        c: Math.random() > 0.42 ? "252,214,164" : "194,111,73"
+      });
+    }
+    if (dust.length > 280) dust.splice(0, dust.length - 280);
+  }
+
+  /* ---------- interaction state ---------- */
+  var pointer = { x: 0, y: 0, inside: false, down: false };
+  var brushPx = 46;
+  var windLevel = 6;
+  var hint = document.getElementById("hint");
+  var hintGone = false;
+  var barFill = document.getElementById("barFill");
+  var erodePctEl = document.getElementById("erodePct");
+  var rockLeftEl = document.getElementById("rockLeft");
+  var brushReadout = document.getElementById("brushReadout");
+  var logEl = document.getElementById("log");
+  var lastUiUpdate = 0;
+  var cutLogged = false;
+
+  function clearLog(){
+    logEl.innerHTML = "";
+  }
+  function addLog(text){
+    var li = document.createElement("li");
+    li.textContent = text;
+    logEl.insertBefore(li, logEl.firstChild);
+    while (logEl.children.length > 4) logEl.removeChild(logEl.lastChild);
+  }
+
+  function updateMetrics(force){
+    var pct = Math.max(0, Math.min(100, (1 - currentCount / initialCount) * 100));
+    barFill.style.width = pct.toFixed(1) + "%";
+    erodePctEl.textContent = Math.round(pct) + "%";
+    rockLeftEl.textContent = Math.round(100 - pct) + "%";
+    if (force) lastUiUpdate = 0;
+  }
+
+  function checkMilestones(){
+    var pct = (1 - currentCount / initialCount) * 100;
+    var msgs = {
+      10: "10%：浅色粉砂岩先成片剥落，岩壁开始起毛。",
+      25: "25%：拱顶出现第一道应力裂纹。",
+      50: "50%：岩桥变薄，风已经能穿堂而过。",
+      75: "75%：只剩最硬的铁质结核撑着门楣。",
+      90: "90%：整面岩壁接近被风掏空，这份剖面快成绝版。",
+      100: "100%：岩壁被风完整带走，只剩峡谷和地面。"
+    };
+    for (var i = 0; i < milestones.length; i++){
+      var m = milestones[i];
+      if (!milestoneHit[m] && pct >= m){
+        milestoneHit[m] = true;
+        addLog(msgs[m]);
+      }
+    }
+  }
+
+  function erodeAt(px, py, dt){
+    var gx = px / viewW * COLS;
+    var gy = py / viewH * ROWS;
+    var rx = brushPx / viewW * COLS;
+    var ry = brushPx / viewH * ROWS;
+    var x0 = Math.max(0, Math.floor(gx - rx));
+    var x1 = Math.min(COLS - 1, Math.ceil(gx + rx));
+    var y0 = Math.max(0, Math.floor(gy - ry));
+    var y1 = Math.min(ROWS - 1, Math.ceil(gy + ry));
+    var rate = 1.95 * (0.82 + windLevel * 0.035);
+    var removed = 0;
+    for (var y = y0; y <= y1; y++){
+      var dy = (y - gy) / Math.max(0.001, ry);
+      for (var x = x0; x <= x1; x++){
+        var dx = (x - gx) / Math.max(0.001, rx);
+        var d2 = dx * dx + dy * dy;
+        if (d2 > 1) continue;
+        var idx = y * COLS + x;
+        if (!rock[idx]) continue;
+        var falloff = 1 - d2 * 0.68;
+        var h = hardness[idx];
+        var chance = rate * falloff * (1 - h * 0.78) * dt;
+        if (Math.random() < chance){
+          rock[idx] = 0;
+          currentCount--;
+          removed++;
+        }
+      }
+    }
+    if (removed > 0){
+      dirty = true;
+      if (!cutLogged){
+        cutLogged = true;
+        addLog("风蚀开始：风从岩壁边缘切下第一道缺口。");
+      }
+      spawnDust(px, py, brushPx * 0.88, Math.min(3, 1 + Math.floor(removed / 3)));
+      checkMilestones();
+    }
+    return removed;
+  }
+
+  function pointerPos(e){
+    var r = canvas.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * viewW,
+      y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * viewH
+    };
+  }
+  function hideHint(){
+    if (hintGone) return;
+    hintGone = true;
+    hint.classList.add("gone");
+  }
+  canvas.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    var p = pointerPos(e);
+    pointer.x = p.x; pointer.y = p.y;
+    pointer.inside = true; pointer.down = true;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    hideHint();
+  });
+  canvas.addEventListener("pointermove", function(e){
+    var p = pointerPos(e);
+    pointer.x = p.x; pointer.y = p.y;
+    pointer.inside = true;
+    if (pointer.down) hideHint();
+  });
+  function endPointer(e){
+    pointer.down = false;
+    if (e && e.pointerType === "touch") pointer.inside = false;
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("pointerleave", function(){
+    if (!pointer.down) pointer.inside = false;
+  });
+
+  /* controls */
+  var brushInput = document.getElementById("brush");
+  var windInput = document.getElementById("wind");
+  var brushVal = document.getElementById("brushVal");
+  var windVal = document.getElementById("windVal");
+  var windReadout = document.getElementById("windReadout");
+  function syncBrush(){
+    brushPx = Number(brushInput.value);
+    brushVal.textContent = String(brushPx);
+    brushReadout.textContent = brushPx + " px";
+  }
+  function syncWind(){
+    windLevel = Number(windInput.value);
+    windVal.textContent = windLevel + " 级";
+    windReadout.textContent = windLevel + " 级";
+  }
+  brushInput.addEventListener("input", syncBrush);
+  windInput.addEventListener("input", syncWind);
+
+  document.getElementById("reset").addEventListener("click", function(){
+    seed = Math.floor(Math.random() * 1000000000);
+    generateTerrain(seed, shapeMode);
+    addLog("重新沉积：新的砂岩剖面生成，风蚀量归零。");
+  });
+  document.getElementById("preset").addEventListener("click", function(){
+    seed = Math.floor(Math.random() * 1000000000);
+    var next = (shapeMode + 1) % 3;
+    generateTerrain(seed, next);
+    addLog("换个开口：已切换到下一段风蚀剖面。");
+  });
+
+  /* ---------- resize ---------- */
+  function resize(){
+    var rect = wrap.getBoundingClientRect();
+    viewW = Math.max(300, rect.width);
+    viewH = Math.max(220, rect.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    canvas.style.width = viewW + "px";
+    canvas.style.height = viewH + "px";
+    buildStatic();
+  }
+  if (window.ResizeObserver){
+    new ResizeObserver(function(){ resize(); }).observe(wrap);
+  } else {
+    window.addEventListener("resize", resize);
+  }
+  window.addEventListener("resize", resize);
+
+  /* ---------- animation ---------- */
+  var running = true, lastTime = 0, rafId = 0;
+  function frame(now){
+    if (!running) return;
+    var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000 || 0.016));
+    lastTime = now;
+    var t = now / 1000;
+
+    if (pointer.down && pointer.inside){
+      var removed = erodeAt(pointer.x, pointer.y, dt);
+      if (removed > 0 && now - lastUiUpdate > 120){
+        updateMetrics(false);
+        lastUiUpdate = now;
+      }
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, viewW, viewH);
+    ctx.drawImage(bgCanvas, 0, 0, viewW, viewH);
+
+    /* wind lines behind rock */
+    ctx.save();
+    ctx.lineCap = "round";
+    for (var i = 0; i < winds.length; i++){
+      var wv = winds[i];
+      if (wv.fg) continue;
+      wv.x += wv.sp * (0.7 + windLevel * 0.09) * dt;
+      if (wv.x > 1.1){ wv.x = -0.15; wv.y = 0.06 + Math.random() * 0.74; }
+      var wx = wv.x * viewW;
+      var wy = wv.y * viewH + Math.sin(t * wv.freq + wv.ph) * wv.amp;
+      var wl = wv.len * viewW;
+      ctx.strokeStyle = "rgba(255,248,231," + wv.a + ")";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(wx, wy);
+      ctx.bezierCurveTo(wx + wl * 0.35, wy + Math.sin(t * 1.2 + wv.ph) * 8, wx + wl * 0.68, wy - 7, wx + wl, wy + Math.sin(t * 0.8 + wv.ph) * 4);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* birds */
+    ctx.save();
+    ctx.strokeStyle = "rgba(74,36,24,.52)";
+    ctx.lineWidth = 1.2;
+    for (var bi = 0; bi < birds.length; bi++){
+      var bd = birds[bi];
+      bd.x += bd.sp * dt;
+      if (bd.x > 1.12) bd.x = -0.12;
+      var bx = bd.x * viewW;
+      var by = bd.y * viewH + Math.sin(t * 0.6 + bd.ph) * 5;
+      var bs = 7 * bd.s;
+      var flap = Math.sin(t * 5 + bd.ph) * bs * 0.45;
+      ctx.beginPath();
+      ctx.moveTo(bx - bs, by + flap);
+      ctx.quadraticCurveTo(bx - bs * 0.35, by - 1, bx, by);
+      ctx.quadraticCurveTo(bx + bs * 0.35, by - 1, bx + bs, by + flap);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* rock with soft shadow */
+    renderRock();
+    ctx.save();
+    ctx.shadowColor = "rgba(66,27,16,.30)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetX = 5;
+    ctx.shadowOffsetY = 13;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(gridCanvas, 0, 0, COLS, ROWS, 0, 0, viewW, viewH);
+    ctx.restore();
+
+    /* foreground wind lines */
+    ctx.save();
+    ctx.lineCap = "round";
+    for (var fi = 0; fi < winds.length; fi++){
+      var fw = winds[fi];
+      if (!fw.fg) continue;
+      fw.x += fw.sp * (0.7 + windLevel * 0.09) * dt;
+      if (fw.x > 1.1){ fw.x = -0.15; fw.y = 0.18 + Math.random() * 0.66; }
+      var fx = fw.x * viewW;
+      var fy = fw.y * viewH + Math.sin(t * fw.freq + fw.ph) * fw.amp;
+      var fl = fw.len * viewW * 0.8;
+      ctx.strokeStyle = "rgba(255,241,214," + (fw.a * 0.7) + ")";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.quadraticCurveTo(fx + fl * 0.5, fy - 5, fx + fl, fy + 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* dust */
+    for (var di = dust.length - 1; di >= 0; di--){
+      var p = dust[di];
+      p.life -= dt;
+      if (p.life <= 0){ dust.splice(di, 1); continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 26 * dt;
+      p.vx *= (1 - 0.55 * dt);
+      var a = Math.max(0, p.life / p.max) * 0.68;
+      ctx.fillStyle = "rgba(" + p.c + "," + a.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* cursor ring */
+    if (pointer.inside){
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, brushPx, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,238,199,.085)";
+      ctx.fill();
+      ctx.setLineDash([4, 6]);
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = "rgba(255,248,230,.9)";
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,249,232,.95)";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden){
+      running = false;
+      cancelAnimationFrame(rafId);
+    } else if (!running){
+      running = true;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(frame);
+    }
+  });
+
+  /* ---------- boot ---------- */
+  resize();
+  syncBrush();
+  syncWind();
+  generateTerrain(seed, 0);
+  updateMetrics(true);
+  rafId = requestAnimationFrame(function(now){
+    lastTime = now;
+    frame(now);
+  });
+})();
+</script>
+</body>
+</html>

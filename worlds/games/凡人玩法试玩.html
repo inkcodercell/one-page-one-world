@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>凡人修仙传 · 玩法试玩菜单</title>
+<style>
+:root{
+  --bg:#071116; --panel:rgba(12,28,36,.88); --line:rgba(233,196,106,.22); --line2:rgba(140,200,210,.16);
+  --gold:#e9c46a; --gold2:#ffe4a8; --jade:#5fd3b0; --red:#e0654c; --blue:#5aa9ff; --purple:#c39be8;
+  --text:#e9f1ef; --dim:#8ea6ab; --ok:#7dffb0;
+  --kai:"STKaiti","KaiTi","FangSong","Songti SC","SimSun",serif;
+  --sans:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  --emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;min-height:100%;}
+body{font-family:var(--sans);color:var(--text);background:radial-gradient(1100px 700px at 50% 0%,#123240 0%,#0a1a21 46%,var(--bg) 100%);min-height:100vh;user-select:none;}
+button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0;}
+b{font-weight:700;}
+.dim{color:#6f8a8f;}
+.view{display:none;}
+.view.on{display:block;}
+
+/* ============ 菜单 ============ */
+#menu{padding:34px 18px 40px;max-width:1120px;margin:0 auto;}
+.m-head{text-align:center;margin-bottom:10px;}
+.m-tag{display:inline-block;font-size:12px;letter-spacing:4px;color:var(--gold);border:1px solid var(--line);padding:4px 16px;border-radius:30px;background:rgba(233,196,106,.07);}
+.m-title{font-family:var(--kai);font-size:clamp(34px,5.6vw,54px);letter-spacing:6px;margin:12px 0 4px;font-weight:700;background:linear-gradient(180deg,#fff7dd 8%,#ffd98f 42%,#c8933b 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 20px rgba(233,180,80,.3));}
+.m-sub{font-size:14px;line-height:1.9;color:#a9c0c2;max-width:680px;margin:4px auto 22px;}
+.m-sub b{color:var(--gold2);}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
+.pcard{position:relative;border-radius:18px;padding:20px 18px 16px;background:linear-gradient(170deg,rgba(24,48,56,.92),rgba(8,20,26,.96));border:1.5px solid var(--line2);transition:.18s;display:flex;flex-direction:column;text-align:left;}
+.pcard:hover{transform:translateY(-4px);border-color:rgba(233,196,106,.5);box-shadow:0 18px 36px rgba(0,0,0,.45);}
+.pcard.chosen{border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,220,150,.35),0 0 34px rgba(233,196,106,.28);}
+.pc-top{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.pc-no{font-family:var(--kai);font-size:15px;color:var(--dim);letter-spacing:2px;border:1px solid var(--line2);padding:2px 8px;border-radius:8px;}
+.pc-ico{font-size:36px;font-family:var(--emoji);line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));}
+.pcard h3{font-family:var(--kai);font-size:23px;letter-spacing:2px;margin:0 0 4px;color:#f5efe0;}
+.pc-genre{display:inline-block;font-size:11px;letter-spacing:1px;color:var(--gold2);border:1px solid var(--line);border-radius:20px;padding:1px 9px;margin-bottom:8px;align-self:flex-start;background:rgba(233,196,106,.08);}
+.pcard p{font-size:13px;line-height:1.75;color:#b6cbcc;margin:0 0 14px;flex:1;}
+.pc-btns{display:flex;align-items:center;gap:10px;}
+.pc-try{padding:8px 20px;border-radius:11px;font-weight:700;font-size:14px;letter-spacing:1px;color:#2a1a04;background:linear-gradient(180deg,#ffe4a8,#e0b155 55%,#c08c34);border:1px solid #fff0c8;box-shadow:0 6px 16px rgba(200,150,60,.3);transition:.15s;}
+.pc-try:hover{transform:translateY(-2px);}
+.pickbadge{display:none;font-size:12px;color:var(--gold2);font-weight:700;letter-spacing:1px;margin-left:auto;}
+.pcard.chosen .pickbadge{display:inline;}
+.m-note{margin-top:18px;text-align:center;font-size:13.5px;line-height:1.8;color:#b9d0d1;}
+.m-note b{color:var(--gold2);}
+.m-note2{margin-top:8px;font-size:12px;color:#7d969b;text-align:center;line-height:1.7;}
+
+/* ============ 通用原型外框 ============ */
+.proto{height:100vh;height:100dvh;display:none;flex-direction:column;}
+.proto.on{display:flex;}
+.pbar{flex:none;height:54px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line2);background:rgba(8,22,28,.9);}
+.pback{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:rgba(16,36,44,.7);font-size:13px;color:#cfe0de;white-space:nowrap;}
+.pback:hover{border-color:var(--line);color:var(--gold2);}
+.ptitle{font-family:var(--kai);font-size:20px;letter-spacing:2px;color:#f5efe0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;}
+.ptitle .pno{font-size:13px;color:var(--dim);letter-spacing:1px;margin-right:6px;font-family:var(--sans);}
+.ptitle em{font-style:normal;font-family:var(--sans);font-size:12px;color:var(--gold2);border:1px solid var(--line);border-radius:20px;padding:1px 9px;margin-left:8px;letter-spacing:1px;background:rgba(233,196,106,.08);}
+.ppick{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:rgba(16,36,44,.7);font-size:13px;color:#cfe0de;white-space:nowrap;transition:.15s;}
+.ppick:hover{border-color:var(--gold);color:var(--gold2);}
+.ppick.on{color:#2a1a04;font-weight:700;background:linear-gradient(180deg,#ffe4a8,#e0b155);border-color:#fff0c8;}
+.pbody{flex:1;min-height:0;overflow:auto;padding:16px;}
+.btn{padding:9px 22px;border-radius:12px;font-size:14px;letter-spacing:2px;border:1px solid var(--line2);background:rgba(16,36,44,.8);color:#cfe0de;}
+.btn:hover{border-color:var(--line);color:var(--gold2);}
+.btn.gold{color:#2a1a04;background:linear-gradient(180deg,#ffe4a8,#e0b155 55%,#c08c34);border:1px solid #fff0c8;font-weight:700;font-family:var(--kai);font-size:18px;letter-spacing:3px;padding:10px 28px;box-shadow:0 8px 20px rgba(200,150,60,.3);}
+.btn.small{padding:6px 15px;font-size:13px;letter-spacing:1px;}
+.ptoast{position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:99;padding:9px 20px;border-radius:22px;background:rgba(10,24,30,.95);border:1px solid var(--line);color:var(--gold2);font-size:14px;letter-spacing:1px;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:toastIn 2.2s ease forwards;white-space:nowrap;font-family:var(--kai);}
+@keyframes toastIn{0%{opacity:0;transform:translateX(-50%) translateY(-10px)}12%{opacity:1;transform:translateX(-50%) translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+
+/* ============ P1 修仙人生模拟 ============ */
+.life{max-width:900px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;}
+.life-stats{grid-column:1 / -1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.ls{padding:9px 8px;border-radius:12px;background:var(--panel);border:1px solid var(--line2);text-align:center;}
+.ls span{display:block;font-size:11px;letter-spacing:2px;color:var(--dim);}
+.ls b{font-family:var(--kai);font-size:22px;color:var(--gold2);}
+.life-panel{background:linear-gradient(175deg,rgba(22,46,54,.95),rgba(8,20,26,.97));border:1px solid var(--line);border-radius:18px;padding:24px 24px 20px;min-height:330px;display:flex;flex-direction:column;justify-content:center;text-align:left;box-shadow:0 20px 50px rgba(0,0,0,.4);}
+.lf-age{font-family:var(--kai);font-size:24px;letter-spacing:3px;color:var(--gold2);margin-bottom:10px;}
+.lf-text{font-size:15.5px;line-height:2;color:#d4e2e0;margin:0 0 18px;text-indent:2em;}
+.lf-choices{display:flex;flex-direction:column;gap:10px;}
+.lf-choice{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 16px;border-radius:12px;border:1px solid var(--line2);background:rgba(14,34,42,.72);transition:.15s;}
+.lf-choice:hover{border-color:var(--gold);background:rgba(30,56,62,.9);transform:translateX(5px);}
+.lf-choice b{font-family:var(--kai);font-size:18px;letter-spacing:1px;color:#f3ecd8;}
+.lf-choice small{font-size:12px;color:#93acb0;}
+.lf-result{font-size:15.5px;line-height:2;color:#e9f2e4;padding:16px 18px;border-radius:12px;background:rgba(95,211,176,.08);border:1px solid rgba(95,211,176,.3);margin:0 0 12px;}
+.lf-next{display:flex;justify-content:flex-end;}
+.lf-end{text-align:center;padding:8px 0;}
+.lf-end-tag{display:inline-block;font-size:11px;letter-spacing:5px;color:var(--dim);border:1px solid var(--line2);padding:2px 12px;border-radius:20px;margin-bottom:8px;}
+.lf-end h3{font-family:var(--kai);font-size:44px;letter-spacing:8px;margin:4px 0 10px;padding-left:8px;text-shadow:0 0 24px rgba(233,196,106,.3);}
+.lf-end p{font-size:14.5px;line-height:2;color:#c6d6d4;max-width:520px;margin:0 auto 12px;}
+.lf-score{font-size:12px;color:var(--dim);letter-spacing:1px;margin-bottom:16px;}
+.life-hist{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:14px 14px 10px;display:flex;flex-direction:column;min-height:0;max-height:520px;}
+.life-hist h4{margin:0 0 8px;font-family:var(--kai);font-size:16px;letter-spacing:3px;color:var(--gold2);font-weight:600;}
+#lfLog{overflow:auto;font-size:12px;line-height:1.7;color:#9fb6ba;display:flex;flex-direction:column;gap:6px;}
+#lfLog div{padding-bottom:5px;border-bottom:1px dashed rgba(140,200,210,.1);}
+
+/* ============ P2 1v1 斗法 ============ */
+#p2 .pbody{display:flex;align-items:center;justify-content:center;}
+.duel{width:100%;max-width:860px;margin:0 auto;position:relative;}
+.duel-top{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;}
+.fighter{position:relative;border-radius:18px;padding:16px 14px 14px;background:linear-gradient(175deg,rgba(22,48,56,.95),rgba(8,20,26,.97));border:1.5px solid var(--line2);text-align:center;overflow:hidden;}
+.fighter.enemy{border-color:rgba(255,130,100,.35);background:linear-gradient(175deg,rgba(52,30,34,.92),rgba(14,12,18,.97));}
+.fava{font-size:64px;font-family:var(--emoji);line-height:1.1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));animation:idleF 3s ease-in-out infinite;}
+@keyframes idleF{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.fname{font-family:var(--kai);font-size:22px;letter-spacing:2px;margin:4px 0 10px;}
+.fname span{font-family:var(--sans);font-size:11px;color:var(--dim);border:1px solid var(--line2);border-radius:20px;padding:1px 8px;margin-left:6px;letter-spacing:1px;}
+.fhp{position:relative;height:16px;border-radius:9px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);overflow:hidden;}
+.fhp i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;transition:width .3s ease;background:linear-gradient(90deg,#2fae7d,#6fe6b0);}
+.fighter.enemy .fhp i{background:linear-gradient(90deg,#a12c2c,#e0574a 60%,#ff8a70);}
+.fhp span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);}
+.fshield{display:inline-block;margin-top:7px;font-size:12px;font-weight:700;color:#0a2530;background:#9fe4ff;border-radius:8px;padding:1px 8px;min-width:10px;box-shadow:0 0 8px rgba(140,220,255,.5);visibility:hidden;}
+.fshield.on{visibility:visible;}
+.ffloat{position:absolute;left:50%;top:34%;font-weight:800;font-size:26px;transform:translate(-50%,-50%);pointer-events:none;opacity:0;text-shadow:0 2px 6px rgba(0,0,0,.8);}
+.ffloat.go{animation:ffUp .85s ease forwards;}
+.ffloat.dmg{color:#fff3ea;}
+.ffloat.blk{color:#9fdcff;font-size:19px;}
+@keyframes ffUp{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-150%) scale(.95)}}
+.vs{text-align:center;padding:0 4px;}
+.vs span{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;margin-bottom:4px;}
+.vs b{font-family:var(--kai);font-size:27px;letter-spacing:3px;color:var(--gold2);text-shadow:0 0 18px rgba(233,196,106,.4);}
+.intent-bar{margin:14px 0 10px;text-align:center;font-size:15px;font-weight:700;letter-spacing:1px;color:var(--gold2);padding:9px 12px;border-radius:12px;background:rgba(8,20,26,.75);border:1px solid rgba(233,196,106,.3);}
+.skills{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.skill{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px 10px;border-radius:13px;border:1px solid var(--line2);background:linear-gradient(170deg,rgba(24,50,58,.9),rgba(10,24,30,.95));transition:.15s;text-align:center;}
+.skill:hover{border-color:var(--gold);transform:translateY(-3px);background:rgba(32,60,66,.95);}
+.skill:disabled{opacity:.4;cursor:default;transform:none;filter:grayscale(.5);}
+.skill .si{font-size:24px;font-family:var(--emoji);line-height:1.1;}
+.skill b{font-family:var(--kai);font-size:17px;letter-spacing:1px;color:#f3ecd8;}
+.skill small{font-size:11px;color:#93acb0;line-height:1.4;}
+.duel-log{margin-top:12px;min-height:74px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.24);border:1px solid var(--line2);font-size:12.5px;line-height:1.75;color:#a9c0c2;display:flex;flex-direction:column-reverse;gap:2px;}
+.duel-result{position:absolute;inset:0;border-radius:18px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(4,12,16,.86);backdrop-filter:blur(4px);text-align:center;padding:20px;z-index:5;}
+.duel-result.on{display:flex;}
+.duel-result h3{font-family:var(--kai);font-size:40px;letter-spacing:6px;margin:0;color:var(--gold2);}
+.duel-result p{font-size:14px;color:#b9d0d1;line-height:1.8;margin:0 0 8px;max-width:460px;}
+
+/* ============ P3 放置挂机 ============ */
+.idle{max-width:640px;margin:0 auto;text-align:center;padding-top:6px;}
+.idle-aura{width:170px;height:170px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 45%,rgba(95,211,176,.28),rgba(12,34,42,.2) 62%,transparent 74%);}
+.idle-aura::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1px dashed rgba(233,196,106,.45);animation:spin 16s linear infinite;}
+.idle-aura::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(95,211,176,.22);animation:auraP 2.4s ease-in-out infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes auraP{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.05);opacity:1}}
+.idle-medit{font-size:78px;font-family:var(--emoji);animation:idleF 3s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(95,211,176,.4));}
+.idle-realm{font-family:var(--kai);font-size:38px;letter-spacing:6px;color:var(--gold2);text-shadow:0 0 24px rgba(233,196,106,.35);padding-left:6px;}
+.idle-bar{position:relative;height:20px;border-radius:11px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);overflow:hidden;margin:10px auto 14px;max-width:420px;}
+.idle-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:11px;background:linear-gradient(90deg,#2fae7d,#8fe8c2);transition:width .12s linear;}
+.idle-bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);}
+.idle-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.idle-stats div{padding:9px 4px;border-radius:12px;background:var(--panel);border:1px solid var(--line2);}
+.idle-stats span{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;}
+.idle-stats b{font-family:var(--kai);font-size:21px;color:#f3ecd8;}
+.idle-acts{display:flex;flex-direction:column;gap:9px;max-width:460px;margin:0 auto;}
+.iact{display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 10px;border-radius:13px;border:1px solid var(--line2);background:rgba(16,38,46,.82);transition:.15s;}
+.iact b{font-family:var(--kai);font-size:18px;letter-spacing:1px;color:#f3ecd8;}
+.iact small{font-size:12px;color:#93acb0;}
+.iact:hover:not(:disabled){border-color:var(--gold);background:rgba(30,58,64,.9);transform:translateY(-2px);}
+.iact:disabled{opacity:.45;cursor:default;}
+.iact.gold{border-color:rgba(233,196,106,.5);background:linear-gradient(180deg,rgba(233,196,106,.2),rgba(160,110,40,.16));}
+.iact.gold:hover:not(:disabled){background:linear-gradient(180deg,rgba(233,196,106,.32),rgba(160,110,40,.24));}
+.idle-log{margin:14px auto 0;max-width:460px;min-height:44px;font-size:12.5px;line-height:1.7;color:#9fb6ba;text-align:center;}
+
+/* ============ P4 横版御剑跑酷 ============ */
+.runner-body{display:flex;align-items:center;justify-content:center;}
+.runner-wrap{position:relative;width:100%;max-width:900px;border-radius:18px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 20px 50px rgba(0,0,0,.45);background:#071a21;}
+#runCv{display:block;width:100%;height:auto;touch-action:none;}
+.run-hud{position:absolute;left:14px;top:12px;display:flex;gap:16px;font-size:14px;font-weight:700;color:#eaf4f2;text-shadow:0 2px 4px rgba(0,0,0,.6);pointer-events:none;}
+.run-hud b{color:var(--gold2);font-size:17px;}
+.run-tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:12px;color:rgba(230,245,245,.75);letter-spacing:1px;pointer-events:none;white-space:nowrap;text-shadow:0 2px 4px rgba(0,0,0,.7);}
+.run-over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(4,12,16,.8);backdrop-filter:blur(4px);text-align:center;padding:16px;}
+.run-over.on{display:flex;}
+.run-over .ro-icon{font-size:44px;}
+.run-over h3{font-family:var(--kai);font-size:38px;letter-spacing:6px;margin:0;color:#ffb3a3;text-shadow:0 0 24px rgba(255,120,90,.35);}
+.run-over p{font-size:14px;color:#c6d6d4;margin:0 0 10px;line-height:1.7;}
+
+/* ============ P5 2D 地图探索 RPG ============ */
+.rpg-body{display:flex;flex-direction:column;align-items:center;}
+.rpg-wrap{position:relative;width:100%;max-width:780px;}
+.rpg-task{font-size:13px;color:#cfe0de;letter-spacing:.5px;margin-bottom:8px;padding:8px 14px;border-radius:11px;background:rgba(8,22,28,.8);border:1px solid var(--line2);text-align:center;line-height:1.6;}
+.rpg-task b{color:var(--gold2);}
+#rpgCv{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line2);box-shadow:0 16px 40px rgba(0,0,0,.45);touch-action:none;}
+.rpg-dialog{position:absolute;left:4%;right:4%;bottom:14px;display:none;padding:12px 16px 12px;border-radius:14px;background:rgba(8,20,26,.96);border:1px solid var(--gold);box-shadow:0 12px 30px rgba(0,0,0,.6);z-index:4;}
+.rpg-dialog.on{display:block;}
+.rd-name{font-family:var(--kai);font-size:17px;letter-spacing:2px;color:var(--gold2);margin-bottom:3px;}
+.rd-text{font-size:14px;line-height:1.75;color:#dcebe8;padding-right:74px;}
+#rpgDNext{position:absolute;right:12px;bottom:12px;}
+.rpg-battle{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:10px;padding:20px 22px;border-radius:16px;background:rgba(4,12,16,.9);backdrop-filter:blur(4px);z-index:5;}
+.rpg-battle.on{display:flex;}
+.rb-title{font-family:var(--kai);font-size:26px;letter-spacing:3px;color:#ffb3a3;text-align:center;}
+.rb-row{display:flex;align-items:center;gap:10px;font-size:13px;}
+.rb-row>span{width:40px;color:#cfe0de;flex:none;}
+.rb-hp{flex:1;height:14px;border-radius:8px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.14);overflow:hidden;position:relative;}
+.rb-hp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2fae7d,#6fe6b0);transition:width .25s;}
+.rb-hp.enemy i{background:linear-gradient(90deg,#a12c2c,#e0574a 60%,#ff8a70);}
+.rb-row b{width:56px;text-align:right;font-size:12px;color:#e8f1ef;flex:none;}
+.rb-log{min-height:48px;font-size:12.5px;line-height:1.7;color:#a9c0c2;background:rgba(0,0,0,.24);border-radius:10px;padding:8px 12px;border:1px solid var(--line2);}
+.rb-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.rpg-dpad{display:none;margin:10px auto 0;width:170px;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,44px);gap:4px;justify-content:center;}
+.rpg-dpad button{border-radius:11px;border:1px solid var(--line2);background:rgba(22,48,56,.9);font-size:16px;color:var(--gold2);}
+.rpg-dpad button:active{background:rgba(233,196,106,.25);}
+.rpg-dpad [data-dir="up"]{grid-column:2;grid-row:1;}
+.rpg-dpad [data-dir="left"]{grid-column:1;grid-row:2;}
+.rpg-dpad [data-dir="down"]{grid-column:2;grid-row:2;}
+.rpg-dpad [data-dir="right"]{grid-column:3;grid-row:2;}
+.rpg-end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;border-radius:16px;background:rgba(4,12,16,.9);backdrop-filter:blur(5px);z-index:6;}
+.rpg-end.on{display:flex;}
+.rpg-end h3{font-family:var(--kai);font-size:34px;letter-spacing:4px;margin:0;color:var(--gold2);text-shadow:0 0 22px rgba(233,196,106,.35);}
+.rpg-end p{font-size:14px;line-height:1.85;color:#c6d6d4;max-width:480px;margin:0 0 8px;}
+
+/* ============ 移动端 ============ */
+@media (max-width:760px){
+  #menu{padding:24px 14px 30px;}
+  .pbar{height:48px;padding:0 10px;gap:6px;}
+  .ptitle{font-size:16px;letter-spacing:1px;}
+  .ptitle .pno{display:none;}
+  .ptitle em{font-size:10px;padding:1px 6px;margin-left:4px;}
+  .pback,.ppick{height:30px;padding:0 9px;font-size:12px;}
+  .pbody{padding:10px;}
+  .life{grid-template-columns:1fr;}
+  .ls b{font-size:18px;}
+  .life-panel{padding:18px 14px 14px;min-height:300px;}
+  .life-hist{max-height:150px;}
+  .duel-top{gap:6px;}
+  .fava{font-size:46px;}
+  .fname{font-size:17px;letter-spacing:1px;}
+  .fname span{display:none;}
+  .vs b{font-size:20px;letter-spacing:1px;}
+  .skills{grid-template-columns:repeat(2,1fr);}
+  .intent-bar{font-size:13px;margin:10px 0 8px;}
+  .idle-stats{grid-template-columns:repeat(2,1fr);}
+  .idle-realm{font-size:30px;}
+  .rpg-dpad{display:grid;}
+  .runner-wrap{border-radius:14px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 菜单 ================= -->
+<div id="menu" class="view on">
+  <div class="m-head">
+    <div class="m-tag">《凡人修仙传》同人 · 玩法试玩菜单</div>
+    <h1 class="m-title">不知道想要哪种？先试手感</h1>
+    <p class="m-sub">不用费劲想类型名字。下面 5 个是<b>不同玩法</b>的 30 秒小原型，每个都点进去玩一下——哪个让你觉得「对，就是这个感觉」，就点它的 <b>「☆ 就选这个」</b>，然后告诉豆包就好（也可以直接回编号，比如「3号」）。</p>
+  </div>
+  <div class="cards">
+    <div class="pcard" data-id="p1">
+      <div class="pc-top"><span class="pc-no">01</span><span class="pc-ico">📜</span></div>
+      <h3>修仙人生模拟</h3><span class="pc-genre">文字抉择 · 像《人生重开模拟器》修仙版</span>
+      <p>从十岁灵根测试开始，一岁一岁做选择：拜不拜师、去不去秘境、冲不冲筑基……十次选择，决定你是凡人终老还是问鼎元婴，多结局。</p>
+      <div class="pc-btns"><button class="pc-try" data-open="p1">▶ 试玩一下</button><span class="pickbadge">★ 已选中</span></div>
+    </div>
+    <div class="pcard" data-id="p2">
+      <div class="pc-top"><span class="pc-no">02</span><span class="pc-ico">⚔️</span></div>
+      <h3>1v1 回合斗法</h3><span class="pc-genre">见招拆招 · 修仙版宝可梦对战</span>
+      <p>和碧鳞蛟一对一斗法：对手每回合先亮出意图，你从青元剑诀、火球符、金钟罩、天雷子里选一招应对，看破敌招、克敌制胜。</p>
+      <div class="pc-btns"><button class="pc-try" data-open="p2">▶ 试玩一下</button><span class="pickbadge">★ 已选中</span></div>
+    </div>
+    <div class="pcard" data-id="p3">
+      <div class="pc-top"><span class="pc-no">03</span><span class="pc-ico">🧘</span></div>
+      <h3>放置挂机修仙</h3><span class="pc-genre">挂机收菜 · 自动修炼自动涨</span>
+      <p>盘膝打坐，修为自己往上涨，灵草园自动产灵石。花灵石升级吐纳和灵草园，攒满就点「突破境界」——炼气、筑基、结丹、元婴一路飞升。</p>
+      <div class="pc-btns"><button class="pc-try" data-open="p3">▶ 试玩一下</button><span class="pickbadge">★ 已选中</span></div>
+    </div>
+    <div class="pcard" data-id="p4">
+      <div class="pc-top"><span class="pc-no">04</span><span class="pc-ico">🗡️</span></div>
+      <h3>横版御剑跑酷</h3><span class="pc-genre">动作闯关 · 手速反应</span>
+      <p>脚踩飞剑一路狂奔，空格 / 点击纵身跃起，跳过迎面而来的妖狼、石柱和剑峰，沿路收集灵石，速度会越来越快。</p>
+      <div class="pc-btns"><button class="pc-try" data-open="p4">▶ 试玩一下</button><span class="pickbadge">★ 已选中</span></div>
+    </div>
+    <div class="pcard" data-id="p5">
+      <div class="pc-top"><span class="pc-no">05</span><span class="pc-ico">🗺️</span></div>
+      <h3>2D 地图探索 RPG</h3><span class="pc-genre">走地图 · 对话 · 打怪 · 经典角色扮演</span>
+      <p>用方向键控制韩立走地图：找长老接任务、去草丛采灵草、撞上后山妖狼就打一场回合战斗——像简化版仙剑 / 宝可梦。</p>
+      <div class="pc-btns"><button class="pc-try" data-open="p5">▶ 试玩一下</button><span class="pickbadge">★ 已选中</span></div>
+    </div>
+  </div>
+  <div class="m-note" id="pickSummary"></div>
+  <div class="m-note2">这 5 个只是 30 秒的小样。选中哪个，豆包就把哪个类型做成完整版，像之前一样保存成单文件放到你电脑上。<br>如果全都不对劲：把你刷到的视频截图发给豆包，或者用一句话形容「里面那个人在干什么」也行。</div>
+</div>
+
+<!-- ================= P1 人生模拟 ================= -->
+<section class="view proto" id="p1">
+  <div class="pbar">
+    <button class="pback">← 返回菜单</button>
+    <div class="ptitle"><span class="pno">01</span>修仙人生模拟<em>文字抉择</em></div>
+    <button class="ppick" data-pick="p1">☆ 就选这个</button>
+  </div>
+  <div class="pbody">
+    <div class="life">
+      <div class="life-stats">
+        <div class="ls"><span>当前境界</span><b id="lfRealm">凡人</b></div>
+        <div class="ls"><span>修为</span><b id="lfCult">0</b></div>
+        <div class="ls"><span>机缘</span><b id="lfLuck">0</b></div>
+        <div class="ls"><span>人生进度</span><b id="lfStep">0 / 10</b></div>
+      </div>
+      <div class="life-panel" id="lfMain"></div>
+      <div class="life-hist"><h4>人生履历</h4><div id="lfLog"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= P2 斗法 ================= -->
+<section class="view proto" id="p2">
+  <div class="pbar">
+    <button class="pback">← 返回菜单</button>
+    <div class="ptitle"><span class="pno">02</span>1v1 回合斗法<em>见招拆招</em></div>
+    <button class="ppick" data-pick="p2">☆ 就选这个</button>
+  </div>
+  <div class="pbody">
+    <div class="duel" id="duelWrap">
+      <div class="duel-top">
+        <div class="fighter">
+          <div class="fava">🧙</div>
+          <div class="fname">韩立 <span>炼气九层</span></div>
+          <div class="fhp"><i id="dfHeroHp" style="width:100%"></i><span id="dfHeroHpT">60 / 60</span></div>
+          <div class="fshield" id="dfHeroShield">护体 0</div>
+          <div class="ffloat" id="dfHeroFloat"></div>
+        </div>
+        <div class="vs"><span id="dfTurn">第 1 回合</span><b>斗 法</b></div>
+        <div class="fighter enemy">
+          <div class="fava">🐉</div>
+          <div class="fname">碧鳞蛟 <span>海妖</span></div>
+          <div class="fhp"><i id="dfEnemyHp" style="width:100%"></i><span id="dfEnemyHpT">60 / 60</span></div>
+          <div class="fshield" id="dfEnemyShield">护体 0</div>
+          <div class="ffloat" id="dfEnemyFloat"></div>
+        </div>
+      </div>
+      <div class="intent-bar" id="dfIntent">对手意图：……</div>
+      <div class="skills" id="dfSkills">
+        <button class="skill" data-skill="sword"><span class="si">🗡️</span><b>青元剑诀</b><small>稳定伤害 9</small></button>
+        <button class="skill" data-skill="fire"><span class="si">🔥</span><b>火球符</b><small>伤害 8，无视护体</small></button>
+        <button class="skill" data-skill="shield"><span class="si">🛡️</span><b>金钟罩</b><small>护体 +10，挡下回合伤害</small></button>
+        <button class="skill" data-skill="thunder" id="dfThunder"><span class="si">🌩️</span><b>天雷子</b><small>伤害 16，冷却 2 回合</small></button>
+      </div>
+      <div class="duel-log" id="dfLog"></div>
+      <div class="duel-result" id="dfResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= P3 挂机 ================= -->
+<section class="view proto" id="p3">
+  <div class="pbar">
+    <button class="pback">← 返回菜单</button>
+    <div class="ptitle"><span class="pno">03</span>放置挂机修仙<em>自动修炼</em></div>
+    <button class="ppick" data-pick="p3">☆ 就选这个</button>
+  </div>
+  <div class="pbody">
+    <div class="idle">
+      <div class="idle-aura"><div class="idle-medit">🧘</div></div>
+      <div class="idle-realm" id="idRealm">炼气一层</div>
+      <div class="idle-bar"><i id="idBar"></i><span id="idBarT">0 / 15</span></div>
+      <div class="idle-stats">
+        <div><span>修为 / 秒</span><b id="idRate">1.0</b></div>
+        <div><span>灵石</span><b id="idStones">12</b></div>
+        <div><span>灵石 / 秒</span><b id="idStoneRate">1.0</b></div>
+        <div><span>打坐时长</span><b id="idTime">0 秒</b></div>
+      </div>
+      <div class="idle-acts">
+        <button class="iact" id="idUpCult"><b>吐纳 · 提升修为速度</b><small>消耗 <span id="idCostCult">15</span> 灵石　当前 +<span id="idLvCult">0</span> 级</small></button>
+        <button class="iact" id="idUpStone"><b>灵草园 · 提升灵石产出</b><small>消耗 <span id="idCostStone">20</span> 灵石　当前 +<span id="idLvStone">0</span> 级</small></button>
+        <button class="iact gold" id="idBreak"><b>突破境界</b><small id="idBreakSub">修为圆满即可突破</small></button>
+      </div>
+      <div class="idle-log" id="idLog"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= P4 跑酷 ================= -->
+<section class="view proto" id="p4">
+  <div class="pbar">
+    <button class="pback">← 返回菜单</button>
+    <div class="ptitle"><span class="pno">04</span>横版御剑跑酷<em>动作闯关</em></div>
+    <button class="ppick" data-pick="p4">☆ 就选这个</button>
+  </div>
+  <div class="pbody runner-body">
+    <div class="runner-wrap" id="runnerWrap">
+      <canvas id="runCv"></canvas>
+      <div class="run-hud"><span>🪙 灵石 <b id="runScore">0</b></span><span>距离 <b id="runDist">0</b> 丈</span></div>
+      <div class="run-tip">空格 / ↑ / 点击画面 = 纵身跃起</div>
+      <div class="run-over" id="runOver">
+        <div class="ro-icon">⚔️</div>
+        <h3 id="runOverT">坠剑！</h3>
+        <p id="runOverP"></p>
+        <button class="btn gold" id="runAgain">再来一次</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= P5 地图 RPG ================= -->
+<section class="view proto" id="p5">
+  <div class="pbar">
+    <button class="pback">← 返回菜单</button>
+    <div class="ptitle"><span class="pno">05</span>2D 地图探索 RPG<em>走图打怪</em></div>
+    <button class="ppick" data-pick="p5">☆ 就选这个</button>
+  </div>
+  <div class="pbody rpg-body">
+    <div class="rpg-wrap" id="rpgWrap">
+      <div class="rpg-task" id="rpgTask"></div>
+      <canvas id="rpgCv" width="720" height="420"></canvas>
+      <div class="rpg-dialog" id="rpgDialog">
+        <div class="rd-name" id="rpgDName">长老</div>
+        <div class="rd-text" id="rpgDText"></div>
+        <button class="btn small" id="rpgDNext">继续 ▸</button>
+      </div>
+      <div class="rpg-battle" id="rpgBattle">
+        <div class="rb-title">🐺 妖狼拦路！</div>
+        <div class="rb-row"><span>韩立</span><div class="rb-hp"><i id="rbPhp"></i></div><b id="rbPhpT">40 / 40</b></div>
+        <div class="rb-row"><span>妖狼</span><div class="rb-hp enemy"><i id="rbEhp"></i></div><b id="rbEhpT">14 / 14</b></div>
+        <div class="rb-log" id="rbLog"></div>
+        <div class="rb-acts">
+          <button class="skill" id="rbSlash"><b>🗡️ 青元剑诀</b><small>造成 6 点伤害</small></button>
+          <button class="skill" id="rbGuard"><b>🛡️ 土墙术</b><small>本回合挡下全部伤害</small></button>
+        </div>
+      </div>
+      <div class="rpg-end" id="rpgEnd">
+        <h3>🎉 原型试玩完成</h3>
+        <p>你走过了地图、和长老对了话、采了灵草、还打了一场回合制战斗——这就是「2D 地图探索 RPG」。</p>
+        <button class="btn gold" id="rpgAgain">再走一遍</button>
+      </div>
+    </div>
+    <div class="rpg-dpad">
+      <button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=()=>Math.random();
+
+/* =========================================================
+   框架：视图切换 / 选中记录
+   ========================================================= */
+const PROTO_NAMES={p1:'修仙人生模拟（文字抉择）',p2:'1v1 回合斗法对战',p3:'放置挂机修仙',p4:'横版御剑跑酷',p5:'2D 地图探索 RPG'};
+let chosen='';
+try{ chosen=localStorage.getItem('fr_proto_pick')||''; }catch(e){}
+let currentView='menu';
+
+function updatePickUI(){
+  $$('.ppick').forEach(b=>{ const on=b.dataset.pick===chosen; b.textContent=on?'★ 已选中 ✓':'☆ 就选这个'; b.classList.toggle('on',on); });
+  $$('.pcard').forEach(c=>c.classList.toggle('chosen',c.dataset.id===chosen));
+  const el=$('#pickSummary');
+  if(el) el.innerHTML=chosen?`你目前选中了：<b>${PROTO_NAMES[chosen]}</b> —— 直接回豆包「就要${PROTO_NAMES[chosen]}」就行。`:'还没选中 —— 试完直接回我编号也行（比如「3号」）。';
+}
+function toast(msg){
+  const t=document.createElement('div'); t.className='ptoast'; t.textContent=msg; document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2200);
+}
+function pickProto(id){
+  chosen=id; try{ localStorage.setItem('fr_proto_pick',id); }catch(e){}
+  updatePickUI(); toast('已记下：你喜欢「'+PROTO_NAMES[id]+'」');
+}
+function openProto(id){
+  stopProto(currentView);
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id===id));
+  currentView=id; updatePickUI();
+  if(id==='p1') lifeReset();
+  else if(id==='p2') duelReset();
+  else if(id==='p3') startIdle();
+  else if(id==='p4') startRunner();
+  else if(id==='p5') rpgReset();
+}
+function backToMenu(){
+  stopProto(currentView);
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  $('#menu').classList.add('on'); currentView='menu'; updatePickUI();
+}
+function stopProto(id){
+  if(id==='p3') stopIdle();
+  else if(id==='p4') stopRunner();
+  else if(id==='p5') stopRpgLoop();
+}
+document.addEventListener('click',e=>{
+  const op=e.target.closest('[data-open]'); if(op){ openProto(op.dataset.open); return; }
+  if(e.target.closest('.pback')){ backToMenu(); return; }
+  const pk=e.target.closest('.ppick'); if(pk){ pickProto(pk.dataset.pick); return; }
+});
+
+/* =========================================================
+   P1 修仙人生模拟
+   ========================================================= */
+const LIFE_EVENTS=[
+  {t:'十岁 · 灵根测试',text:'青牛镇大旱，村里来了个收徒的邋遢老道。他手指搭在你腕上片刻，眉头一挑：「四灵根……虽杂，倒也能修。」',choices:[
+    {label:'随他上山',hint:'拜入黄枫谷，修为 +2，机缘 +1',run(){ life.cult+=2; life.luck+=1; return '你给爹娘磕了三个头，跟着老道上了山，成了黄枫谷的一名外门弟子。'; }},
+    {label:'留在村里',hint:'凡人也有一生，机缘 +2',run(){ life.luck+=2; return '你留了下来，日出而作。可每当夜深，总会想起老道临走时那句「可惜」。'; }}
+  ]},
+  {t:'外门 · 薄田与残卷',text:'外门弟子每人一块灵田、一本《长春功》残卷。同屋的师兄说：想出头，要么苦修，要么会来事。',choices:[
+    {label:'日夜苦修长春功',hint:'修为 +3',run(){ life.cult+=3; return '你把自己关在屋里三年，长春功竟被你硬生生练到了第三层。'; }},
+    {label:'倒卖灵草赚灵石',hint:'机缘 +2，修为 +1',run(){ life.luck+=2; life.cult+=1; return '你倒腾灵草赚了一笔灵石，换来几枚聚气丹，修为也没落下。'; }}
+  ]},
+  {t:'奇遇 · 山涧小绿瓶',text:'你在山涧石缝里捡到一只不起眼的小绿瓶，瓶身古朴，隐隐透着凉意。',choices:[
+    {label:'滴血认主',hint:'机缘 +3',run(){ life.luck+=3; return '血珠落在瓶身，绿瓶滴溜溜一转，竟能凝出催熟灵药的绿液！'; }},
+    {label:'上交宗门换贡献',hint:'修为 +2',run(){ life.cult+=2; return '你把绿瓶上交执事，换来一瓶聚气丹和不少贡献点，修行宽裕了许多。'; }}
+  ]},
+  {t:'同门 · 灵田之争',text:'姓王的师兄看上了你的灵田，带着两个跟班堵在门口，冷笑：「识相的，自己让出来。」',choices:[
+    {label:'隐忍退让',hint:'稳妥，修为 +1',run(){ life.cult+=1; return '你低头让了灵田，回去继续打坐。忍字头上一把刀，可刀没落在你身上。'; }},
+    {label:'夜里扮鬼吓他',hint:'五五之数：机缘 +3 或 修为 −1',run(){ if(rnd()<0.5){ life.luck+=3; return '你披着白布在他窗外飘了一夜，王师兄第二天就病倒，再不敢提灵田的事。'; } life.cult=Math.max(0,life.cult-1); return '你扮鬼被当场识破，挨了一顿训，还被罚去挑水三个月。'; }},
+    {label:'约他斗法台上见',hint:'五五之数：修为 +3 或受伤',run(){ if(rnd()<0.5){ life.cult+=3; return '你一剑挑飞他的法器，从此外门再没人敢欺负你。'; } life.cult=Math.max(0,life.cult-1); return '你被一记火球符烧了袖子，灰头土脸地认了输。'; }}
+  ]},
+  {t:'坊市 · 墨大夫',text:'镇上医馆的墨大夫突然找上门，说看你根骨清奇，愿收你为徒，还包吃包住。',choices:[
+    {label:'欣然拜师',hint:'修为 +2，但暗藏凶险',run(){ life.cult+=2; return '你搬进了墨府。墨大夫待你极好，只是夜里总盯着你的手腕看。'; }},
+    {label:'婉言谢绝',hint:'机缘 +1',run(){ life.luck+=1; return '你觉得此人目光太深，婉言谢绝。后来听说他收的弟子都失踪了。'; }}
+  ]},
+  {t:'血色禁地',text:'七派每十年开启一次血色禁地，里面灵药遍地，也有妖兽与别派弟子虎视眈眈。',choices:[
+    {label:'入禁地搏一把',hint:'六成收获颇丰，四成受伤',run(){ if(rnd()<0.6){ life.cult+=4; life.luck+=1; return '你避开众人，专挑偏僻处采药，满载而归，还顺手得了株百年灵药。'; } life.cult+=1; return '你被妖兽追得狼狈，好不容易捡回一条命，只采到几株寻常灵草。'; }},
+    {label:'守山门不出头',hint:'修为 +1',run(){ life.cult+=1; return '你留在宗门值守，听回来的人讲禁地里的腥风血雨，庆幸自己没去。'; }}
+  ]},
+  {t:'筑基 · 瓶颈',text:'炼气十三层大圆满，只差一步便可筑基。师父说：没有筑基丹，十成里要折七成。',choices:[
+    {label:'买丹硬冲',hint:'看修为与机缘：成功修为 +5，失败修为 −1',run(){ if(life.cult+life.luck>=10||rnd()<0.5){ life.cult+=5; return '密室中香气四溢，你浑身骨骼噼啪作响——筑基成功！'; } life.cult=Math.max(0,life.cult-1); return '你冲关失败，一口鲜血喷出，只能先养伤再图后计。'; }},
+    {label:'游历寻机缘',hint:'机缘 +3',run(){ life.luck+=3; return '你外出三年，替人炼药、探洞、斩妖，攒下不少灵石，也攒下了机缘。'; }}
+  ]},
+  {t:'乱星海 · 出海',text:'你流落乱星海，这儿遍地是机会，也遍地是杀机。码头上一艘猎妖船正在招人。',choices:[
+    {label:'上船猎妖',hint:'六成半修为 +3 机缘 +1，否则修为 +1',run(){ if(rnd()<0.65){ life.cult+=3; life.luck+=1; return '你随船猎杀海妖，得了不少妖丹，修为大进。'; } life.cult+=1; return '一头碧鳞蛟掀翻了半条船，你靠着遁光才逃得一命。'; }},
+    {label:'摆摊卖丹药',hint:'机缘 +2',run(){ life.luck+=2; return '你在坊市摆了个丹摊，生意不错，还结识了几位散修好友。'; }}
+  ]},
+  {t:'结丹 · 天象',text:'一夜打坐，丹田灵气汹涌成旋。若冲过这一步，便是结丹修士，可称老祖。',choices:[
+    {label:'闭关结丹',hint:'修为 + 六成机缘 ≥ 14 则成功（修为 +4），否则失败',run(){ if(life.cult+Math.floor(life.luck*0.6)>=14){ life.cult+=4; return '三日闭关，丹成九转！你睁开眼，眸中精光一闪而逝。'; } return '结丹功亏一篑，丹碎气散，你元气大伤，只得重头再来。'; }},
+    {label:'再等等',hint:'机缘 +2',run(){ life.luck+=2; return '你压下心头的躁动，决定再积攒些底子。'; }}
+  ]},
+  {t:'大道门前 · 抉择',text:'岁月悠悠，你已站在大道门前。可修仙界从来不止你一个聪明人——听闻有老魔已经盯上了你。',choices:[
+    {label:'闭关冲击元婴',hint:'修为 + 机缘 ≥ 30 则元婴大成',run(){ if(life.cult+life.luck>=30){ life.cult+=4; return '元婴既成，天地间第一次真正听见了「韩立」这个名字。'; } return '元婴难成，你只觉神识一阵恍惚，只得再徐徐图之。'; }},
+    {label:'低调苟住',hint:'机缘 +1，平安是福',run(){ life.luck+=1; return '你选择隐姓埋名，继续收集灵药。安全第一。'; }}
+  ]}
+];
+let life=null;
+function lifeReset(){ life={cult:0,luck:0,idx:0,log:[],result:null,done:false}; renderLife(); }
+function lifeRealmName(){
+  if(!life) return '凡人';
+  const s=life.cult;
+  if(s<6) return '凡人';
+  if(s<12) return '炼气三层';
+  if(s<18) return '炼气九层';
+  if(s<23) return '炼气十三层';
+  if(s<29) return '筑基初期';
+  if(s<35) return '筑基后期';
+  return '结丹期';
+}
+function renderLife(){
+  if(!life) return;
+  $('#lfRealm').textContent=life.done?'——':lifeRealmName();
+  $('#lfCult').textContent=life.cult;
+  $('#lfLuck').textContent=life.luck;
+  $('#lfStep').textContent=(life.done?LIFE_EVENTS.length:life.idx)+' / '+LIFE_EVENTS.length;
+  $('#lfLog').innerHTML=life.log.map(x=>'<div>'+x+'</div>').join('')||'<div class="dim">还没有故事……</div>';
+  const main=$('#lfMain');
+  if(life.done){
+    const score=life.cult+life.luck; let end;
+    if(score<13) end={t:'凡尘终老',c:'#9fb3b6',p:'寿元耗尽，你在青牛镇的一间旧屋里合上了眼。这一生没打过架、没冒过险，也算安稳。'};
+    else if(score<20) end={t:'炼气小修',c:'#8fd8ff',p:'你修到炼气期，在一座小坊市里替人画符为生。长生无望，倒也逍遥自在。'};
+    else if(score<26) end={t:'筑基长老',c:'#5fd3b0',p:'筑基功成，你成了黄枫谷的一方长老，收了几名弟子，把「谨慎」二字刻进了他们的骨子里。'};
+    else if(score<30) end={t:'结丹老祖',c:'#e9c46a',p:'金丹既成，你寿元暴涨，纵横一方海域。昔日看不起你的同门，如今见面要躬身叫一声「老祖」。'};
+    else end={t:'元婴真君',c:'#ffd98f',p:'元婴出世，天地震动。你回望来路，不过是一个山村少年，在灵根测试那天跟着一个邋遢老道上了山。'};
+    main.innerHTML='<div class="lf-end"><div class="lf-end-tag">结 局</div><h3 style="color:'+end.c+'">'+end.t+'</h3><p>'+end.p+'</p><div class="lf-score">最终修为 '+life.cult+' · 机缘 '+life.luck+' · 综合 '+score+'</div><button class="btn gold" id="lfAgain">再来一世</button></div>';
+    $('#lfRealm').textContent=end.t;
+    return;
+  }
+  const ev=LIFE_EVENTS[life.idx];
+  if(life.result==null){
+    main.innerHTML='<div class="lf-age">'+ev.t+'</div><p class="lf-text">'+ev.text+'</p><div class="lf-choices">'+ev.choices.map((c,i)=>'<button class="lf-choice" data-choice="'+i+'"><b>'+c.label+'</b><small>'+c.hint+'</small></button>').join('')+'</div>';
+  } else {
+    main.innerHTML='<div class="lf-age">'+ev.t+'</div><p class="lf-result">'+life.result+'</p><div class="lf-next"><button class="btn gold" id="lfNext">继续</button></div>';
+  }
+}
+$('#p1').addEventListener('click',e=>{
+  const ch=e.target.closest('[data-choice]');
+  if(ch){ if(!life||life.result!=null||life.done) return; const ev=LIFE_EVENTS[life.idx]; const i=+ch.dataset.choice;
+    const text=ev.choices[i].run(); life.result=text; life.log.push('【'+ev.t.split(' · ')[0]+'】'+text); renderLife(); return; }
+  if(e.target.closest('#lfNext')){ if(!life) return; life.result=null; life.idx++; if(life.idx>=LIFE_EVENTS.length){ life.idx=LIFE_EVENTS.length; life.done=true; } renderLife(); return; }
+  if(e.target.closest('#lfAgain')){ lifeReset(); }
+});
+
+/* =========================================================
+   P2 1v1 回合斗法
+   ========================================================= */
+const DUEL_INTENTS=[
+  {n:'水箭',icon:'💧',d:8},
+  {n:'凝水成盾',icon:'🛡️',block:8},
+  {n:'翻江倒海',icon:'🌊',d:13},
+  {n:'连环爪',icon:'⚔️',d:4,h:2}
+];
+let duel=null;
+function duelReset(){
+  duel={php:60,pmax:60,ehp:60,emax:60,pblock:0,eblock:0,cd:0,turn:1,ii:0,over:null,log:['对手是乱星海凶兽「碧鳞蛟」。它每回合会先亮出意图，看清再出招！']};
+  renderDuel();
+}
+function dFloat(id,txt,cls){
+  const el=$('#'+id); if(!el) return;
+  el.textContent=txt; el.className='ffloat '+(cls||'dmg');
+  void el.offsetWidth; el.classList.add('go');
+}
+function duelHit(base,ignoreBlock){
+  let dmg=base;
+  if(!ignoreBlock&&duel.eblock>0){ const ab=Math.min(duel.eblock,dmg); duel.eblock-=ab; dmg-=ab; }
+  if(dmg>0){ duel.ehp=Math.max(0,duel.ehp-dmg); dFloat('dfEnemyFloat','-'+dmg,'dmg'); }
+  else dFloat('dfEnemyFloat','被护体挡下','blk');
+}
+function renderDuel(){
+  if(!duel) return;
+  $('#dfHeroHp').style.width=Math.max(0,duel.php/duel.pmax*100)+'%';
+  $('#dfHeroHpT').textContent=duel.php+' / '+duel.pmax;
+  $('#dfEnemyHp').style.width=Math.max(0,duel.ehp/duel.emax*100)+'%';
+  $('#dfEnemyHpT').textContent=duel.ehp+' / '+duel.emax;
+  const hs=$('#dfHeroShield'); hs.textContent='护体 '+duel.pblock; hs.classList.toggle('on',duel.pblock>0);
+  const es=$('#dfEnemyShield'); es.textContent='护体 '+duel.eblock; es.classList.toggle('on',duel.eblock>0);
+  $('#dfTurn').textContent='第 '+duel.turn+' 回合';
+  const it=DUEL_INTENTS[duel.ii%DUEL_INTENTS.length];
+  let itTxt;
+  if(it.block) itTxt='对手意图：'+it.icon+' '+it.n+' · 获得 '+it.block+' 点护体';
+  else itTxt='对手意图：'+it.icon+' '+it.n+' · 伤害 '+it.d+(it.h>1?'×'+it.h:'');
+  $('#dfIntent').textContent=itTxt;
+  const sk=$$('#dfSkills .skill');
+  sk.forEach(b=>{ b.disabled=!!duel.over; });
+  const th=$('#dfThunder');
+  th.disabled=!!duel.over||duel.cd>0;
+  th.querySelector('small').textContent=duel.cd>0?('冷却中（还需 '+duel.cd+' 回合）'):'伤害 16，冷却 2 回合';
+  const lg=$('#dfLog');
+  lg.innerHTML=duel.log.slice(-4).map(x=>'<div>'+x+'</div>').join('');
+  const rs=$('#dfResult');
+  if(duel.over){
+    const win=duel.over==='win';
+    rs.innerHTML='<h3>'+(win?'🏆 斗法获胜':'💀 惜败')+'</h3><p>'+(win?'碧鳞蛟哀鸣一声，沉入水底。你收剑而立——这场斗法，是你赢了。':'你被一记【翻江倒海】拍飞出去……再想想对面亮招时的意图，换个应对方式试试？')+'</p><button class="btn gold" data-duel-again>再战一场</button>';
+    rs.classList.add('on');
+  } else { rs.classList.remove('on'); rs.innerHTML=''; }
+}
+function duelAct(skill){
+  if(!duel||duel.over) return;
+  if(skill==='thunder'&&duel.cd>0) return;
+  if(skill==='sword'){ duelHit(9,false); duel.log.push('你祭出【青元剑诀】，剑气直取碧鳞蛟！'); }
+  else if(skill==='fire'){ duelHit(8,true); duel.log.push('你拍出一张【火球符】，烈焰无视护体！'); }
+  else if(skill==='shield'){ duel.pblock=10; dFloat('dfHeroFloat','护体 +10','blk'); duel.log.push('你运转【金钟罩】，护体 +10。'); }
+  else if(skill==='thunder'){ duel.cd=2; duelHit(16,false); duel.log.push('你掷出【天雷子】，轰然炸响！'); }
+  if(duel.ehp<=0){ duel.over='win'; renderDuel(); return; }
+  /* 敌方回合 */
+  duel.eblock=0;
+  const it=DUEL_INTENTS[duel.ii%DUEL_INTENTS.length];
+  if(it.block){
+    duel.eblock+=it.block; duel.log.push('碧鳞蛟 '+it.icon+'【'+it.n+'】，护体 +'+it.block);
+    dFloat('dfEnemyFloat','护体 +'+it.block,'blk');
+  } else {
+    let total=0;
+    for(let i=0;i<(it.h||1);i++){
+      let d=it.d;
+      const ab=Math.min(duel.pblock,d); duel.pblock-=ab; d-=ab;
+      duel.php=Math.max(0,duel.php-d); total+=d;
+    }
+    duel.log.push('碧鳞蛟 '+it.icon+'【'+it.n+'】，造成 '+total+' 点伤害'+(total===0?'（被金钟罩尽数挡下）':''));
+    dFloat('dfHeroFloat',total>0?'-'+total:'全部挡下',total>0?'dmg':'blk');
+  }
+  if(duel.php<=0){ duel.over='lose'; renderDuel(); return; }
+  duel.ii++; duel.turn++;
+  if(duel.cd>0) duel.cd--;
+  renderDuel();
+}
+$('#p2').addEventListener('click',e=>{
+  const sb=e.target.closest('[data-skill]'); if(sb){ if(!sb.disabled) duelAct(sb.dataset.skill); return; }
+  if(e.target.closest('[data-duel-again]')) duelReset();
+});
+
+/* =========================================================
+   P3 放置挂机修仙
+   ========================================================= */
+const IDLE_REALMS=['炼气一层','炼气四层','炼气七层','炼气九层','筑基期','结丹期','元婴期','化神期','大乘期'];
+const IDLE_NEEDS=[15,35,70,120,190,280,400,550,750];
+let idle=null;
+function idleRate(){ return (1+idle.lvCult)*(1+idle.realm*0.8); }
+function idleStoneRate(){ return (1+idle.lvStone)*(1+idle.realm*0.6); }
+function idleCostCult(){ return Math.floor(15*Math.pow(1.45,idle.lvCult)); }
+function idleCostStone(){ return Math.floor(20*Math.pow(1.5,idle.lvStone)); }
+function idleLog(s){ idle.log.push(s); if(idle.log.length>6) idle.log.shift(); }
+function idleReset(){
+  idle={cult:0,stones:12,lvCult:0,lvStone:0,realm:0,t:0,last:0,fly:false,raf:0,log:['你盘膝坐下，引天地灵气入体……']};
+  renderIdle();
+}
+function startIdle(){
+  idleReset();
+  idle.last=performance.now();
+  idle.raf=requestAnimationFrame(idleTick);
+}
+function stopIdle(){ if(idle&&idle.raf) cancelAnimationFrame(idle.raf); if(idle) idle.raf=0; }
+function idleTick(now){
+  if(!idle||currentView!=='p3') return;
+  const dt=Math.min(0.1,(now-idle.last)/1000); idle.last=now; idle.t+=dt;
+  if(!idle.fly){ idle.cult+=idleRate()*dt; idle.stones+=idleStoneRate()*dt; }
+  renderIdle();
+  idle.raf=requestAnimationFrame(idleTick);
+}
+function renderIdle(){
+  if(!idle) return;
+  const realm=IDLE_REALMS[idle.realm], need=IDLE_NEEDS[idle.realm];
+  $('#idRealm').textContent=idle.fly?'飞升灵界':realm;
+  const pct=idle.fly?100:clamp(idle.cult/need*100,0,100);
+  $('#idBar').style.width=pct+'%';
+  $('#idBarT').textContent=idle.fly?'功行圆满':(Math.floor(idle.cult)+' / '+need);
+  $('#idRate').textContent=idleRate().toFixed(1);
+  $('#idStones').textContent=Math.floor(idle.stones);
+  $('#idStoneRate').textContent=idleStoneRate().toFixed(1);
+  $('#idTime').textContent=Math.floor(idle.t)+' 秒';
+  const cc=idleCostCult(), cs=idleCostStone();
+  $('#idCostCult').textContent=cc; $('#idCostStone').textContent=cs;
+  $('#idLvCult').textContent=idle.lvCult; $('#idLvStone').textContent=idle.lvStone;
+  $('#idUpCult').disabled=idle.fly||idle.stones<cc;
+  $('#idUpStone').disabled=idle.fly||idle.stones<cs;
+  const bk=$('#idBreak');
+  const canBreak=!idle.fly&&idle.cult>=need;
+  bk.disabled=!canBreak;
+  $('#idBreakSub').textContent=idle.fly?'你已飞升，原型到此为止':(canBreak?'修为圆满！点击突破':'还需 '+Math.ceil(need-idle.cult)+' 修为方可突破');
+  $('#idLog').innerHTML=idle.log.slice(-3).map(x=>x).join('<br>');
+}
+$('#p3').addEventListener('click',e=>{
+  if(!idle) return;
+  if(e.target.closest('#idUpCult')){ const c=idleCostCult(); if(idle.stones>=c&&!idle.fly){ idle.stones-=c; idle.lvCult++; idleLog('📖 你参悟吐纳之术，修为速度提升了！'); renderIdle(); } return; }
+  if(e.target.closest('#idUpStone')){ const c=idleCostStone(); if(idle.stones>=c&&!idle.fly){ idle.stones-=c; idle.lvStone++; idleLog('🌿 你开辟了一片灵草园，灵石产出提升了！'); renderIdle(); } return; }
+  if(e.target.closest('#idBreak')){ const need=IDLE_NEEDS[idle.realm]; if(idle.fly||idle.cult<need) return;
+    if(idle.realm>=IDLE_REALMS.length-1){ idle.fly=true; idleLog('🌈 霞光万道，仙乐齐鸣——你飞升灵界了！'); toast('飞升灵界！这个原型你玩到头了'); }
+    else { idle.cult-=need; idle.realm++; idleLog('⚡ 突破成功！境界提升至【'+IDLE_REALMS[idle.realm]+'】'); toast('突破成功：'+IDLE_REALMS[idle.realm]); }
+    renderIdle();
+  }
+});
+
+/* =========================================================
+   P4 横版御剑跑酷
+   ========================================================= */
+const runCv=$('#runCv');
+const rctx=runCv.getContext('2d');
+let R=null;
+function resizeRunner(){
+  const box=$('#runnerWrap'); const w=Math.max(300,Math.min(900,box.clientWidth)); const h=clamp(Math.round(w*0.5),260,430);
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  runCv.width=Math.floor(w*dpr); runCv.height=Math.floor(h*dpr);
+  runCv.style.height=h+'px';
+  rctx.setTransform(dpr,0,0,dpr,0,0);
+  runCv._w=w; runCv._h=h;
+}
+function startRunner(){
+  if(R&&R.raf) cancelAnimationFrame(R.raf);
+  $('#runOver').classList.remove('on');
+  resizeRunner();
+  const W=runCv._w, H=runCv._h;
+  R={raf:0,last:0,t:0,y:H-64,vy:0,onGround:true,dist:0,score:0,speed:310,obs:[],coins:[],spawnIn:0.95,coinIn:1.1,over:false,W:W,H:H,ground:H-64,heroX:Math.max(88,W*0.2)};
+  R.last=performance.now();
+  $('#runScore').textContent='0'; $('#runDist').textContent='0';
+  R.raf=requestAnimationFrame(runnerTick);
+}
+function stopRunner(){ if(R&&R.raf) cancelAnimationFrame(R.raf); if(R) R.raf=0; }
+function runnerJump(){ if(!R||R.over) return; if(R.onGround){ R.vy=-790; R.onGround=false; } }
+function runnerOver(){
+  R.over=true;
+  $('#runOverP').textContent='本局采集灵石 '+R.score+' 枚 · 御剑飞行 '+Math.floor(R.dist)+' 丈';
+  $('#runOver').classList.add('on');
+}
+function runnerReset(){ startRunner(); }
+function spawnObstacle(){
+  const k=rnd(); let o;
+  if(k<0.42) o={type:'rock',w:36,h:36};
+  else if(k<0.74) o={type:'wolf',w:46,h:46};
+  else o={type:'pillar',w:30,h:84+R.dist*0.15%40};
+  o.x=R.W+40;
+  R.obs.push(o);
+}
+function spawnCoin(){
+  R.coins.push({x:R.W+30,y:R.ground-60-rnd()*120,ph:rnd()*6,got:false});
+}
+function runnerTick(now){
+  if(!R||currentView!=='p4') return;
+  const dt=Math.min(0.05,(now-R.last)/1000); R.last=now;
+  if(!R.over){
+    R.t+=dt;
+    R.speed=Math.min(650,R.speed+dt*11);
+    R.dist+=R.speed*dt/40;
+    R.vy+=2350*dt; R.y+=R.vy*dt;
+    if(R.y>=R.ground){ R.y=R.ground; R.vy=0; R.onGround=true; }
+    R.spawnIn-=dt;
+    if(R.spawnIn<=0){ spawnObstacle(); R.spawnIn=Math.max(0.62,0.95+Math.random()*0.55-Math.min(0.25,R.dist/700)); }
+    R.coinIn-=dt;
+    if(R.coinIn<=0){ spawnCoin(); R.coinIn=0.95+Math.random()*0.9; }
+    const hx=R.heroX,hW=28,hTop=R.y-54,hBot=R.y-6;
+    for(const o of R.obs){
+      o.x-=R.speed*dt;
+      if(!o.hit&&hx+hW>o.x+5&&hx-hW<o.x+o.w-5&&hBot>R.ground-o.h&&hTop<R.ground-3){ o.hit=true; runnerOver(); }
+    }
+    R.obs=R.obs.filter(o=>o.x+o.w>-40);
+    for(let i=R.coins.length-1;i>=0;i--){
+      const c=R.coins[i]; c.x-=R.speed*dt; c.ph+=dt*6;
+      if(!c.got&&Math.abs(c.x-hx)<34&&Math.abs(c.y-(R.y-30))<48){ c.got=true; R.score++; }
+      if(c.got||c.x<-30) R.coins.splice(i,1);
+    }
+    $('#runScore').textContent=R.score;
+    $('#runDist').textContent=Math.floor(R.dist);
+  }
+  drawRunner();
+  if(!R.over) R.raf=requestAnimationFrame(runnerTick);
+}
+function drawRunnerHero(c,x,y,t,jumping){
+  c.save(); c.translate(x,y); c.scale(1.18,1.18);
+  const bob=jumping?0:Math.sin(t*15)*2;
+  /* 飞剑 */
+  c.save(); c.translate(0,4); c.rotate(jumping?-0.22:0);
+  c.strokeStyle='rgba(140,230,255,.28)'; c.lineWidth=15; c.lineCap='round'; c.beginPath(); c.moveTo(-52,0); c.lineTo(-8,0); c.stroke();
+  const grd=c.createLinearGradient(-36,0,36,0); grd.addColorStop(0,'rgba(120,220,255,0)'); grd.addColorStop(0.55,'#bfefff'); grd.addColorStop(1,'#ffd166');
+  c.strokeStyle=grd; c.lineWidth=6; c.beginPath(); c.moveTo(-36,0); c.lineTo(36,0); c.stroke();
+  c.restore();
+  /* 人 */
+  c.translate(0,-30+bob);
+  c.fillStyle='#f6fbff'; c.strokeStyle='#24528c'; c.lineWidth=2; c.lineJoin='round';
+  c.beginPath(); c.moveTo(-10,-4); c.quadraticCurveTo(-14,12,-12,20); c.lineTo(12,20); c.quadraticCurveTo(14,12,10,-4); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle='#3d9af5'; c.beginPath(); c.moveTo(-7,-3); c.lineTo(7,-3); c.lineTo(0,7); c.closePath(); c.fill();
+  c.fillStyle='#ffe2c6'; c.strokeStyle='#6b4133'; c.lineWidth=1.6;
+  c.beginPath(); c.arc(2,-14,11,0,Math.PI*2); c.fill(); c.stroke();
+  c.fillStyle='#2f8cf0';
+  c.beginPath(); c.moveTo(-9,-15); c.quadraticCurveTo(-6,-29,2,-29); c.quadraticCurveTo(10,-29,13,-15); c.quadraticCurveTo(5,-20,2,-17); c.quadraticCurveTo(-4,-20,-9,-15); c.closePath(); c.fill();
+  c.beginPath(); c.arc(2,-29,4.6,0,Math.PI*2); c.fill();
+  c.beginPath(); c.moveTo(-8,-19); c.quadraticCurveTo(-24,-22,-28,-6); c.quadraticCurveTo(-18,-11,-9,-9); c.closePath(); c.fill();
+  c.fillStyle='#17304a'; c.beginPath(); c.ellipse(5.5,-14,1.8,2.5,0,0,Math.PI*2); c.fill();
+  c.fillStyle='#fff'; c.beginPath(); c.arc(6,-15,0.7,0,Math.PI*2); c.fill();
+  c.restore();
+}
+function drawRunner(){
+  const c=rctx,W=R.W,H=R.H,g=R.ground,t=R.t;
+  /* 夜空 */
+  const sky=c.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#06161e'); sky.addColorStop(0.55,'#0e303a'); sky.addColorStop(1,'#1a4d55');
+  c.fillStyle=sky; c.fillRect(0,0,W,H);
+  /* 月亮与星 */
+  c.fillStyle='rgba(255,236,190,.92)'; c.beginPath(); c.arc(W-90,64,30,0,Math.PI*2); c.fill();
+  c.fillStyle='rgba(255,236,190,.14)'; c.beginPath(); c.arc(W-90,64,48,0,Math.PI*2); c.fill();
+  c.fillStyle='rgba(255,255,255,.55)';
+  for(let i=0;i<26;i++){ const sx=(i*197.3+((i*53)%W))%W, sy=(i*67.1)%Math.max(120,g-150); c.fillRect(sx,sy,2,2); }
+  /* 远山（视差） */
+  const off=R.dist*2.2;
+  c.fillStyle='#0c2831';
+  c.beginPath(); c.moveTo(0,g);
+  for(let x=0;x<=W;x+=24){ const y=g-120-Math.sin((x+off)*0.012)*42-Math.sin((x+off)*0.027+1.3)*20; c.lineTo(x,y); }
+  c.lineTo(W,g); c.closePath(); c.fill();
+  const off2=R.dist*4.4;
+  c.fillStyle='#113842';
+  c.beginPath(); c.moveTo(0,g);
+  for(let x=0;x<=W;x+=20){ const y=g-70-Math.sin((x+off2)*0.02+2)*28-Math.sin((x+off2)*0.045)*12; c.lineTo(x,y); }
+  c.lineTo(W,g); c.closePath(); c.fill();
+  /* 地面 */
+  c.fillStyle='#0a2026'; c.fillRect(0,g,W,H-g);
+  c.strokeStyle='rgba(233,196,106,.55)'; c.lineWidth=2; c.beginPath(); c.moveTo(0,g); c.lineTo(W,g); c.stroke();
+  c.strokeStyle='rgba(95,211,176,.25)'; c.lineWidth=1;
+  for(let i=0;i<18;i++){ const gx=(i*70-(off2*4)%70+70)%(W+70)-35; c.beginPath(); c.moveTo(gx,g+8); c.lineTo(gx-8,g+18); c.stroke(); }
+  /* 障碍 */
+  for(const o of R.obs){
+    if(o.type==='rock'){
+      c.fillStyle='#3d5560'; c.beginPath(); c.moveTo(o.x,g); c.lineTo(o.x+6,g-o.h*0.7); c.lineTo(o.x+o.w*0.4,g-o.h); c.lineTo(o.x+o.w-5,g-o.h*0.55); c.lineTo(o.x+o.w,g); c.closePath(); c.fill();
+      c.fillStyle='rgba(255,255,255,.12)'; c.beginPath(); c.moveTo(o.x+o.w*0.4,g-o.h); c.lineTo(o.x+o.w-5,g-o.h*0.55); c.lineTo(o.x+o.w*0.55,g-o.h*0.5); c.closePath(); c.fill();
+    } else if(o.type==='pillar'){
+      const grd=c.createLinearGradient(0,g-o.h,0,g); grd.addColorStop(0,'#2f6b6a'); grd.addColorStop(1,'#123037');
+      c.fillStyle=grd; c.beginPath(); c.moveTo(o.x,g); c.lineTo(o.x+o.w/2,g-o.h); c.lineTo(o.x+o.w,g); c.closePath(); c.fill();
+      c.strokeStyle='rgba(233,196,106,.55)'; c.lineWidth=1.5; c.beginPath(); c.moveTo(o.x+o.w/2,g-o.h+6); c.lineTo(o.x+o.w/2-4,g-6); c.stroke();
+    } else {
+      c.font='40px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; c.textAlign='center'; c.textBaseline='alphabetic';
+      c.fillText('🐺',o.x+o.w/2,g+2);
+    }
+  }
+  /* 灵石 */
+  for(const cn of R.coins){
+    const yy=cn.y+Math.sin(cn.ph)*4;
+    c.fillStyle='rgba(255,220,130,.22)'; c.beginPath(); c.arc(cn.x,yy,15,0,Math.PI*2); c.fill();
+    c.fillStyle='#ffd76a'; c.beginPath(); c.arc(cn.x,yy,9,0,Math.PI*2); c.fill();
+    c.strokeStyle='#fff0c2'; c.lineWidth=2; c.beginPath(); c.arc(cn.x,yy,9,0,Math.PI*2); c.stroke();
+    c.fillStyle='#8a5a12'; c.font='bold 10px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('灵',cn.x,yy+1);
+  }
+  /* 主角与飞剑 */
+  drawRunnerHero(c,R.heroX,R.y,t,!R.onGround);
+  /* 御剑尾迹 */
+  c.strokeStyle='rgba(140,230,255,.25)'; c.lineWidth=2;
+  for(let i=1;i<=4;i++){ c.beginPath(); c.moveTo(R.heroX-40-i*16,R.y-4+i*2+Math.sin(t*10+i)*3); c.lineTo(R.heroX-62-i*18,R.y-4+i*2+Math.sin(t*10+i)*3); c.stroke(); }
+}
+runCv.addEventListener('pointerdown',e=>{ e.preventDefault(); runnerJump(); });
+$('#runAgain').addEventListener('click',e=>{ e.stopPropagation(); runnerReset(); });
+
+/* =========================================================
+   P5 2D 地图探索 RPG
+   ========================================================= */
+const RPG_MAP=[
+  'TTTTTTTTTTTT',
+  'T..g.......T',
+  'T.TT..##...T',
+  'T..P...W...T',
+  'T....g..TT.T',
+  'T..N.......T',
+  'TTTTTTTTTTTT'
+];
+const RPG_COLS=12, RPG_ROWS=7, RPG_CELL=60;
+const rpgCv=$('#rpgCv');
+const gctx=rpgCv.getContext('2d');
+let rpg=null, rpgRaf=0;
+function rpgReset(){
+  rpg={px:3,py:3,talked:false,wolfDead:false,herbsGot:0,ended:false,modal:null,
+    herbs:[{x:3,y:1,taken:false},{x:5,y:4,taken:false}],
+    dialog:null,bt:null,t:0};
+  $('#rpgDialog').classList.remove('on');
+  $('#rpgBattle').classList.remove('on');
+  $('#rpgEnd').classList.remove('on');
+  updateRpgTask(); drawRpg();
+  if(!rpgRaf) rpgLast=performance.now(), rpgRaf=requestAnimationFrame(rpgTick);
+}
+let rpgLast=0;
+function stopRpgLoop(){ if(rpgRaf) cancelAnimationFrame(rpgRaf); rpgRaf=0; }
+function rpgTick(now){
+  if(currentView!=='p5'){ rpgRaf=0; return; }
+  const dt=Math.min(0.05,(now-rpgLast)/1000); rpgLast=now;
+  if(rpg) rpg.t+=dt;
+  drawRpg();
+  rpgRaf=requestAnimationFrame(rpgTick);
+}
+function updateRpgTask(){
+  if(!rpg) return;
+  const ck=b=>b?'✅':'⬜';
+  $('#rpgTask').innerHTML='任务：'+ck(rpg.talked)+' 找长老对话　'+ck(rpg.herbsGot>=2)+' 采灵草 '+rpg.herbsGot+'/2　'+ck(rpg.wolfDead)+' 击败后山妖狼　　<b>用方向键 / WASD 走路（手机点下方方向键）</b>';
+}
+function drawRpg(){
+  if(!rpg) return;
+  const c=gctx,C=RPG_CELL;
+  c.clearRect(0,0,720,420);
+  for(let y=0;y<RPG_ROWS;y++) for(let x=0;x<RPG_COLS;x++){
+    c.fillStyle=(x+y)%2?'#17413a':'#1a483f';
+    c.fillRect(x*C,y*C,C,C);
+    const ch=RPG_MAP[y][x];
+    if(ch==='.'||ch==='P'||ch==='N'||ch==='W'||ch==='g'){
+      c.fillStyle='rgba(140,220,180,.12)';
+      const hx=(x*53+y*29)%40+10, hy=(y*41+x*17)%40+10;
+      c.beginPath(); c.arc(x*C+hx,y*C+hy,1.6,0,Math.PI*2); c.fill();
+    }
+    if(ch==='T'){
+      c.font='44px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillText('🌲',x*C+C/2,y*C+C/2+2);
+    } else if(ch==='#'){
+      c.font='40px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillText('🪨',x*C+C/2,y*C+C/2+2);
+    }
+  }
+  /* 灵草 */
+  for(const h of rpg.herbs){ if(h.taken) continue;
+    const cx=h.x*C+C/2, cy=h.y*C+C/2+Math.sin(rpg.t*3+h.x)*2;
+    c.fillStyle='rgba(125,255,176,.18)'; c.beginPath(); c.arc(cx,cy,21,0,Math.PI*2); c.fill();
+    c.font='34px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    c.fillText('🌿',cx,cy+2);
+  }
+  /* 长老 */
+  {
+    const cx=3*C+C/2, cy=5*C+C/2;
+    c.fillStyle='rgba(233,196,106,.16)'; c.beginPath(); c.arc(cx,cy+4,24,0,Math.PI*2); c.fill();
+    c.font='40px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    c.fillText('🧓',cx,cy);
+    c.font='bold 11px "Microsoft YaHei",sans-serif'; c.fillStyle='#ffe4a8'; c.fillText('长老',cx,cy-28);
+  }
+  /* 妖狼 */
+  if(!rpg.wolfDead){
+    const cx=7*C+C/2, cy=3*C+C/2;
+    c.fillStyle='rgba(255,110,90,.15)'; c.beginPath(); c.arc(cx,cy+4,24,0,Math.PI*2); c.fill();
+    c.font='42px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    c.fillText('🐺',cx,cy);
+    c.font='bold 11px "Microsoft YaHei",sans-serif'; c.fillStyle='#ffb3a3'; c.fillText('妖狼',cx,cy-29);
+  }
+  /* 韩立 */
+  {
+    const cx=rpg.px*C+C/2, cy=rpg.py*C+C/2+Math.sin(rpg.t*4)*2;
+    c.fillStyle='rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(cx,cy+22,16,6,0,0,Math.PI*2); c.fill();
+    c.fillStyle='#f6fbff'; c.strokeStyle='#24528c'; c.lineWidth=2; c.lineJoin='round';
+    c.beginPath(); c.moveTo(cx-10,cy+2); c.quadraticCurveTo(cx-13,cy+16,cx-11,cy+22); c.lineTo(cx+11,cy+22); c.quadraticCurveTo(cx+13,cy+16,cx+10,cy+2); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle='#3d9af5'; c.beginPath(); c.moveTo(cx-7,cy+3); c.lineTo(cx+7,cy+3); c.lineTo(cx,cy+12); c.closePath(); c.fill();
+    c.fillStyle='#ffe2c6'; c.strokeStyle='#6b4133'; c.lineWidth=1.6;
+    c.beginPath(); c.arc(cx,cy-10,12,0,Math.PI*2); c.fill(); c.stroke();
+    c.fillStyle='#2f8cf0';
+    c.beginPath(); c.moveTo(cx-11,cy-11); c.quadraticCurveTo(cx-8,cy-26,cx,cy-26); c.quadraticCurveTo(cx+8,cy-26,cx+12,cy-11); c.quadraticCurveTo(cx+4,cy-17,cx,cy-14); c.quadraticCurveTo(cx-5,cy-17,cx-11,cy-11); c.closePath(); c.fill();
+    c.beginPath(); c.arc(cx,cy-26,5,0,Math.PI*2); c.fill();
+    c.fillStyle='#17304a'; c.beginPath(); c.ellipse(cx-4,cy-10,1.8,2.6,0,0,Math.PI*2); c.fill(); c.beginPath(); c.ellipse(cx+4,cy-10,1.8,2.6,0,0,Math.PI*2); c.fill();
+  }
+}
+function rpgMove(dx,dy){
+  if(!rpg||rpg.modal||rpg.ended) return;
+  const nx=rpg.px+dx, ny=rpg.py+dy;
+  if(nx<0||ny<0||nx>=RPG_COLS||ny>=RPG_ROWS) return;
+  const ch=RPG_MAP[ny][nx];
+  if(ch==='T'||ch==='#') return;
+  if(ch==='N'){ rpgOpenNpc(); return; }
+  if(ch==='W'&&!rpg.wolfDead){ rpgStartBattle(); return; }
+  if(ch==='g'){ const h=rpg.herbs.find(h=>h.x===nx&&h.y===ny&&!h.taken); if(h){ h.taken=true; rpg.herbsGot++; toast('🌿 采得灵草 ×1（'+rpg.herbsGot+' / 2）'); updateRpgTask(); } }
+  rpg.px=nx; rpg.py=ny;
+}
+function rpgOpenDialog(name,lines,onDone){
+  if(!rpg) return; rpg.modal='dialog'; rpg.dialog={lines:lines,idx:0,onDone:onDone||null};
+  $('#rpgDName').textContent=name; $('#rpgDText').textContent=lines[0]; $('#rpgDialog').classList.add('on');
+}
+function rpgDialogNext(){
+  if(!rpg||rpg.modal!=='dialog'||!rpg.dialog) return;
+  rpg.dialog.idx++;
+  if(rpg.dialog.idx>=rpg.dialog.lines.length){
+    const cb=rpg.dialog.onDone; rpg.dialog=null; rpg.modal=null; $('#rpgDialog').classList.remove('on');
+    if(cb) cb();
+  } else { $('#rpgDText').textContent=rpg.dialog.lines[rpg.dialog.idx]; }
+}
+function rpgOpenNpc(){
+  if(!rpg.talked){
+    rpgOpenDialog('长老',[
+      '后山的妖狼近来屡屡伤人，连外门弟子都不敢靠近。',
+      '你若能斩了它，再采两株灵草回来，我便引荐你入藏经阁挑一门功法。'
+    ],()=>{ rpg.talked=true; updateRpgTask(); rpgCheckEnd(); });
+  } else if(rpg.wolfDead&&rpg.herbsGot>=2){
+    rpgOpenDialog('长老',['好！妖狼伏诛，灵草也齐了。','藏经阁的门，为你开。'],()=>rpgCheckEnd());
+  } else {
+    const left=[]; if(!rpg.wolfDead) left.push('后山的妖狼还在游荡'); if(rpg.herbsGot<2) left.push('灵草才采了 '+rpg.herbsGot+' / 2 株');
+    rpgOpenDialog('长老',['嗯……'+left.join('，')+'。','去吧，小心些。'],()=>rpgCheckEnd());
+  }
+}
+function rpgCheckEnd(){
+  if(!rpg) return;
+  if(rpg.talked&&rpg.wolfDead&&rpg.herbsGot>=2&&!rpg.ended){
+    rpg.ended=true; rpg.modal='end'; $('#rpgEnd').classList.add('on');
+  }
+}
+function rpgStartBattle(){
+  rpg.modal='battle'; rpg.bt={php:40,pmax:40,ehp:14,emax:14,guard:false,log:['妖狼低吼一声，扑了上来！']};
+  $('#rpgBattle').classList.add('on'); renderRpgBattle();
+}
+function renderRpgBattle(){
+  const b=rpg&&rpg.bt; if(!b) return;
+  $('#rbPhp').style.width=(b.php/b.pmax*100)+'%'; $('#rbPhpT').textContent=b.php+' / '+b.pmax;
+  $('#rbEhp').style.width=(b.ehp/b.emax*100)+'%'; $('#rbEhpT').textContent=b.ehp+' / '+b.emax;
+  $('#rbLog').innerHTML=b.log.slice(-3).map(x=>'<div>'+x+'</div>').join('');
+}
+function rpgBattleAct(kind){
+  const b=rpg&&rpg.bt; if(!b||rpg.modal!=='battle') return;
+  if(kind==='slash'){ b.ehp=Math.max(0,b.ehp-6); b.log.push('你使出【青元剑诀】，造成 6 点伤害！'); }
+  else { b.guard=true; b.log.push('你运转【土墙术】，准备挡下这一击。'); }
+  if(b.ehp<=0){
+    rpg.wolfDead=true; rpg.modal=null; rpg.bt=null; $('#rpgBattle').classList.remove('on'); updateRpgTask();
+    rpgOpenDialog('妖狼',['（妖狼倒下了）这一战干净利落。','回村找长老交差吧——别忘了灵草。'],()=>rpgCheckEnd());
+    return;
+  }
+  const dmg=b.guard?0:5;
+  if(b.guard) b.log.push('妖狼扑了个空——土墙术挡下了全部伤害！');
+  else b.log.push('妖狼咬中了你，你失去 '+dmg+' 点气血。');
+  b.php=Math.max(1,b.php-dmg); b.guard=false;
+  renderRpgBattle();
+}
+$('#rpgDNext').addEventListener('click',rpgDialogNext);
+$('#rbSlash').addEventListener('click',()=>rpgBattleAct('slash'));
+$('#rbGuard').addEventListener('click',()=>rpgBattleAct('guard'));
+$('#rpgAgain').addEventListener('click',()=>rpgReset());
+$$('.rpg-dpad button').forEach(b=>b.addEventListener('click',()=>{
+  const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[b.dataset.dir]; if(d) rpgMove(d[0],d[1]);
+}));
+
+/* =========================================================
+   全局键盘 & 初始化
+   ========================================================= */
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&currentView!=='menu'){ backToMenu(); return; }
+  if(currentView==='p4'){
+    if(e.code==='Space'||e.key==='ArrowUp'||e.key==='w'||e.key==='W'){ e.preventDefault(); runnerJump(); }
+    return;
+  }
+  if(currentView==='p5'){
+    const map={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
+    const m=map[e.key]; if(m){ e.preventDefault(); rpgMove(m[0],m[1]); }
+    if(e.key===' '||e.code==='Space'){
+      e.preventDefault();
+      if(rpg&&rpg.modal==='dialog') rpgDialogNext();
+    }
+  }
+});
+window.addEventListener('resize',()=>{ if(currentView==='p4'){ resizeRunner(); if(R){ R.W=runCv._w; R.H=runCv._h; R.ground=R.H-64; R.heroX=Math.max(88,R.W*0.2); } } });
+updatePickUI();
+
+/* =========================================================
+   调试 API（测试用）
+   ========================================================= */
+window.__protoDebug={
+  open(id){ openProto(id); return currentView; },
+  back(){ backToMenu(); return currentView; },
+  pick(id){ pickProto(id); return chosen; },
+  chosen(){ return chosen; },
+  life(){ return life; },
+  lifeReset(){ lifeReset(); },
+  lifeChoose(i){ if(!life||life.result!=null||life.done) return false; const ev=LIFE_EVENTS[life.idx]; const text=ev.choices[i].run(); life.result=text; life.log.push('【'+ev.t.split(' · ')[0]+'】'+text); renderLife(); return true; },
+  lifeNext(){ if(!life) return; life.result=null; life.idx++; if(life.idx>=LIFE_EVENTS.length){ life.idx=LIFE_EVENTS.length; life.done=true; } renderLife(); return life.done; },
+  duel(){ return duel; },
+  duelReset(){ duelReset(); },
+  duelAct(s){ duelAct(s); return duel; },
+  idle(){ return idle; },
+  startIdle(){ startIdle(); },
+  stopIdle(){ stopIdle(); },
+  idleUp(kind){ if(kind==='cult') $('#idUpCult').click(); else if(kind==='stone') $('#idUpStone').click(); else $('#idBreak').click(); renderIdle(); return idle; },
+  runner(){ return R; },
+  runnerJump(){ runnerJump(); },
+  rpg(){ return rpg; },
+  rpgMove(dx,dy){ rpgMove(dx,dy); return rpg; },
+  rpgDialogNext(){ rpgDialogNext(); },
+  rpgBattleAct(k){ rpgBattleAct(k); },
+  consts:{PROTO_NAMES,LIFE_EVENTS,DUEL_INTENTS,IDLE_REALMS,IDLE_NEEDS,RPG_MAP}
+};
+})();
+</script>
+</body>
+</html>

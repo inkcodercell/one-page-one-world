@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AETHER · 声光引力星云</title>
+<style>
+  :root {
+    --bg: #05070e;
+    --panel-bg: rgba(10, 14, 26, 0.72);
+    --panel-border: rgba(255, 255, 255, 0.11);
+    --text: #eef2ff;
+    --muted: rgba(226, 232, 240, 0.62);
+    --accent: #38bdf8;
+    --accent-2: #a855f7;
+    --accent-glow: rgba(56, 189, 248, 0.35);
+    --danger: #f43f5e;
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    user-select: none;
+    touch-action: none;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+
+  /* Subtle atmospheric vignette */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at center, transparent 48%, rgba(3, 5, 11, 0.65) 100%);
+    z-index: 2;
+  }
+
+  /* Top bar */
+  .hud-top {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .brand {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .brand-orb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--accent), var(--accent-2), #ec4899, var(--accent));
+    box-shadow: 0 0 12px var(--accent-glow);
+    animation: spinSlow 6s linear infinite;
+  }
+
+  @keyframes spinSlow {
+    to { transform: rotate(360deg); }
+  }
+
+  .brand-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .telemetry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    padding-left: 10px;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .top-actions {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .icon-btn:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(20, 28, 48, 0.85);
+    transform: translateY(-1px);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.96);
+  }
+
+  .icon-btn.active {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.18);
+    box-shadow: 0 0 18px var(--accent-glow);
+    color: #fff;
+  }
+
+  .icon-btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  /* Bottom center mode dock */
+  .mode-dock {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mode-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+
+  .mode-btn:hover {
+    color: var(--text);
+  }
+
+  .mode-btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.28));
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 4px 14px rgba(56, 189, 248, 0.22);
+  }
+
+  /* Hint pill */
+  .hint-pill {
+    position: fixed;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 8;
+    font-size: 12px;
+    color: rgba(226, 232, 240, 0.72);
+    background: rgba(8, 12, 24, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 6px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+    white-space: nowrap;
+  }
+
+  .hint-pill.faded {
+    opacity: 0;
+  }
+
+  /* Right collapsible control drawer */
+  .drawer {
+    position: fixed;
+    top: 64px;
+    right: 16px;
+    width: 288px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 148px);
+    overflow-y: auto;
+    z-index: 12;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.55);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  }
+
+  .drawer.collapsed {
+    transform: translateX(calc(100% + 24px));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .drawer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .section-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .section-value {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+    transition: transform 0.12s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.18);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+
+  .palette-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .palette-btn:hover {
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .palette-btn.active {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.14);
+  }
+
+  .swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 8px rgba(0,0,0,0.4);
+  }
+
+  .seg-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .seg-row.three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .seg-btn {
+    padding: 7px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: center;
+  }
+
+  .seg-btn:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .seg-btn.active {
+    color: #fff;
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.2);
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .action-btn:hover {
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .action-btn:active {
+    transform: scale(0.96);
+  }
+
+  .action-btn.primary {
+    grid-column: span 2;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.28);
+  }
+
+  .action-btn.primary:hover {
+    filter: brightness(1.08);
+  }
+
+  .divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    z-index: 30;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #fff;
+    font-size: 12px;
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 640px) {
+    .brand-sub, .telemetry {
+      display: none;
+    }
+    .icon-btn span.btn-text {
+      display: none;
+    }
+    .icon-btn {
+      width: 36px;
+      padding: 0;
+    }
+    .drawer {
+      top: auto;
+      bottom: 72px;
+      right: 12px;
+      left: 12px;
+      width: auto;
+      max-width: none;
+      max-height: 52vh;
+    }
+    .drawer.collapsed {
+      transform: translateY(calc(100% + 90px));
+    }
+    .hint-pill {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div class="vignette"></div>
+
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-orb"></span>
+      <div>
+        <div class="brand-title">AETHER</div>
+        <div class="brand-sub">声光引力星云</div>
+      </div>
+      <div class="telemetry">
+        <span id="stat-fps">60 FPS</span>
+        <span>·</span>
+        <span id="stat-particles">320 粒子</span>
+        <span>·</span>
+        <span id="stat-wells">2 引力源</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-audio" class="icon-btn" title="开关合成器音效">
+        <svg id="icon-audio-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <svg id="icon-audio-on" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span class="btn-text" id="audio-label">开启声景</span>
+      </button>
+
+      <button id="btn-pause" class="icon-btn" title="暂停 / 继续 (空格)">
+        <svg id="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="4" width="4" height="16"></rect>
+          <rect x="14" y="4" width="4" height="16"></rect>
+        </svg>
+        <svg id="icon-play" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span class="btn-text" id="pause-label">暂停</span>
+      </button>
+
+      <button id="btn-drawer" class="icon-btn active" title="展开 / 收起控制台">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
+        </svg>
+        <span class="btn-text">控制台</span>
+      </button>
+    </div>
+  </header>
+
+  <aside id="drawer" class="drawer">
+    <div class="drawer-section">
+      <div class="section-label">
+        <span>视觉色盘</span>
+      </div>
+      <div class="palette-grid" id="palette-grid"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="drawer-section">
+      <div class="section-label">
+        <span>点击交互</span>
+      </div>
+      <div class="seg-row three" id="tool-row">
+        <button class="seg-btn active" data-tool="attract">吸引井</button>
+        <button class="seg-btn" data-tool="repel">排斥井</button>
+        <button class="seg-btn" data-tool="burst">星爆</button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-label">
+        <span>粒子数量</span>
+        <span class="section-value" id="val-count">320</span>
+      </div>
+      <input type="range" id="range-count" min="80" max="700" step="20" value="320">
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-label">
+        <span>尾迹余晖</span>
+        <span class="section-value" id="val-trail">0.91</span>
+      </div>
+      <input type="range" id="range-trail" min="0.72" max="0.98" step="0.01" value="0.91">
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-label">
+        <span>力场强度</span>
+        <span class="section-value" id="val-force">1.0x</span>
+      </div>
+      <input type="range" id="range-force" min="0.3" max="2.4" step="0.1" value="1.0">
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="drawer-section">
+      <div class="section-label">
+        <span>合成器音阶</span>
+      </div>
+      <div class="seg-row" id="scale-row">
+        <button class="seg-btn active" data-scale="pentatonic">东方五声</button>
+        <button class="seg-btn" data-scale="maj7">梦幻大七</button>
+        <button class="seg-btn" data-scale="lydian">星辰利底亚</button>
+        <button class="seg-btn" data-scale="minor">赛博小调</button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-label">
+        <span>声景音量</span>
+        <span class="section-value" id="val-vol">65%</span>
+      </div>
+      <input type="range" id="range-vol" min="0" max="100" step="1" value="65">
+    </div>
+
+    <div class="action-grid">
+      <button class="action-btn primary" id="btn-burst">释放一次共振星爆</button>
+      <button class="action-btn" id="btn-clear-wells">清空引力源</button>
+      <button class="action-btn" id="btn-save">保存画作 PNG</button>
+      <button class="action-btn" id="btn-reset" style="grid-column: span 2;">重置宇宙</button>
+    </div>
+  </aside>
+
+  <div id="hint" class="hint-pill">点击画布投放引力源 · 拖动牵引星流 · 空格暂停</div>
+
+  <nav class="mode-dock" id="mode-dock">
+    <button class="mode-btn active" data-mode="orbit">星轨引力</button>
+    <button class="mode-btn" data-mode="aurora">流场极光</button>
+    <button class="mode-btn" data-mode="harmonic">弦波共振</button>
+    <button class="mode-btn" data-mode="prism">霓虹弹跳</button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  // Palettes
+  const PALETTES = {
+    nebula: {
+      name: '深海星云',
+      accent: '#38bdf8',
+      accent2: '#a855f7',
+      bg: '#05070e',
+      colors: ['#38bdf8', '#60a5fa', '#818cf8', '#c084fc', '#f472b6']
+    },
+    cyber: {
+      name: '赛博霓虹',
+      accent: '#00f5d4',
+      accent2: '#ff2a85',
+      bg: '#06030d',
+      colors: ['#00f5d4', '#00bbf9', '#9b5de5', '#f15bb5', '#fee440']
+    },
+    aurora: {
+      name: '日出极光',
+      accent: '#34d399',
+      accent2: '#fbbf24',
+      bg: '#040a0e',
+      colors: ['#34d399', '#2dd4bf', '#38bdf8', '#fbbf24', '#fb7185']
+    },
+    jade: {
+      name: '翡翠竹林',
+      accent: '#4ade80',
+      accent2: '#22d3ee',
+      bg: '#030b08',
+      colors: ['#86efac', '#4ade80', '#2dd4bf', '#22d3ee', '#a7f3d0']
+    }
+  };
+
+  // Musical scales (Hz, spanning 2 octaves + root)
+  const SCALES = {
+    pentatonic: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00],
+    maj7: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25, 783.99, 987.77],
+    lydian: [261.63, 293.66, 329.63, 369.99, 392.00, 440.00, 493.88, 523.25, 587.33, 739.99],
+    minor: [220.00, 246.94, 261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 523.25, 659.25]
+  };
+
+  const state = {
+    mode: 'orbit',
+    paletteKey: 'nebula',
+    tool: 'attract',
+    scaleKey: 'pentatonic',
+    particleCount: 320,
+    trailFade: 0.91,
+    forceStrength: 1.0,
+    volume: 0.65,
+    paused: false,
+    audioEnabled: false,
+    drawerOpen: true,
+    width: window.innerWidth,
+    height: window.innerHeight,
+    dpr: 1,
+    time: 0,
+    pointer: { x: 0, y: 0, vx: 0, vy: 0, down: false, lastX: 0, lastY: 0 },
+    lastNoteTime: 0
+  };
+
+  let particles = [];
+  let wells = [];
+  let ripples = [];
+  let stars = [];
+  let rafId = null;
+
+  // Web Audio Engine
+  const audio = {
+    ctx: null,
+    master: null,
+    delay: null,
+    delayGain: null,
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = state.volume * 0.28;
+
+      // Feedback stereo-like shimmer delay
+      this.delay = this.ctx.createDelay(1.0);
+      this.delay.delayTime.value = 0.34;
+      this.delayGain = this.ctx.createGain();
+      this.delayGain.gain.value = 0.38;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 2400;
+
+      this.delay.connect(filter);
+      filter.connect(this.delayGain);
+      this.delayGain.connect(this.delay);
+      filter.connect(this.master);
+      this.master.connect(this.ctx.destination);
+    },
+    setVolume(v) {
+      if (this.master && this.ctx) {
+        this.master.gain.setTargetAtTime(v * 0.28, this.ctx.currentTime, 0.04);
+      }
+    },
+    playNote(normX = 0.5, normY = 0.5, intensity = 0.6, waveType = 'sine') {
+      if (!state.audioEnabled || !this.ctx || this.ctx.state !== 'running') return;
+      const now = this.ctx.currentTime;
+      const notes = SCALES[state.scaleKey] || SCALES.pentatonic;
+      const idx = Math.max(0, Math.min(notes.length - 1, Math.floor((1 - normY) * notes.length)));
+      const freq = notes[idx] * (normX > 0.78 ? 1.5 : (normX < 0.18 ? 0.5 : 1));
+
+      const osc = this.ctx.createOscillator();
+      const sub = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = waveType;
+      osc.frequency.setValueAtTime(freq, now);
+      sub.type = 'triangle';
+      sub.frequency.setValueAtTime(freq * 0.5, now);
+
+      const peak = Math.min(0.32, 0.07 + intensity * 0.22);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9 + intensity * 0.7);
+
+      const subGain = this.ctx.createGain();
+      subGain.gain.value = 0.22;
+
+      osc.connect(gain);
+      sub.connect(subGain);
+      subGain.connect(gain);
+
+      gain.connect(this.master);
+      gain.connect(this.delay);
+
+      osc.start(now);
+      sub.start(now);
+      osc.stop(now + 1.8);
+      sub.stop(now + 1.8);
+    },
+    playChordBurst() {
+      if (!state.audioEnabled || !this.ctx) return;
+      const notes = SCALES[state.scaleKey] || SCALES.pentatonic;
+      [0, 2, 4, 6].forEach((n, i) => {
+        setTimeout(() => {
+          const yNorm = 1 - ((n % notes.length) + 0.2) / notes.length;
+          this.playNote(0.5, yNorm, 0.55, i % 2 === 0 ? 'sine' : 'triangle');
+        }, i * 55);
+      });
+    }
+  };
+
+  // UI helper: Toast
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function applyPaletteCSS(key) {
+    const p = PALETTES[key];
+    document.documentElement.style.setProperty('--bg', p.bg);
+    document.documentElement.style.setProperty('--accent', p.accent);
+    document.documentElement.style.setProperty('--accent-2', p.accent2);
+    document.documentElement.style.setProperty('--accent-glow', hexToRgba(p.accent, 0.36));
+  }
+
+  function hexToRgba(hex, a) {
+    const h = hex.replace('#', '');
+    const n = parseInt(h, 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+  }
+
+  function randomColor() {
+    const arr = PALETTES[state.paletteKey].colors;
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function createStars() {
+    stars = [];
+    const count = Math.min(110, Math.floor((state.width * state.height) / 11000));
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * state.width,
+        y: Math.random() * state.height,
+        r: Math.random() * 1.4 + 0.3,
+        a: Math.random() * 0.45 + 0.12,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function spawnParticle(x, y, vx, vy, colorIdx) {
+    const colors = PALETTES[state.paletteKey].colors;
+    const idx = colorIdx !== undefined ? colorIdx % colors.length : Math.floor(Math.random() * colors.length);
+    return {
+      x: x !== undefined ? x : Math.random() * state.width,
+      y: y !== undefined ? y : Math.random() * state.height,
+      px: x !== undefined ? x : 0,
+      py: y !== undefined ? y : 0,
+      vx: vx !== undefined ? vx : (Math.random() - 0.5) * 2.2,
+      vy: vy !== undefined ? vy : (Math.random() - 0.5) * 2.2,
+      size: Math.random() * 2.1 + 1.0,
+      colorIdx: idx,
+      life: 1,
+      seed: Math.random() * 1000
+    };
+  }
+
+  function syncParticles() {
+    while (particles.length < state.particleCount) {
+      const cx = state.width / 2;
+      const cy = state.height / 2;
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 60 + Math.random() * Math.min(state.width, state.height) * 0.34;
+      const px = cx + Math.cos(ang) * dist;
+      const py = cy + Math.sin(ang) * dist;
+      const tangent = ang + Math.PI / 2;
+      const spd = 1.4 + Math.random() * 1.6;
+      const p = spawnParticle(px, py, Math.cos(tangent) * spd, Math.sin(tangent) * spd);
+      p.px = p.x;
+      p.py = p.y;
+      particles.push(p);
+    }
+    if (particles.length > state.particleCount) {
+      particles.length = state.particleCount;
+    }
+    updateTelemetry();
+  }
+
+  function seedDefaultWells() {
+    const cx = state.width / 2;
+    const cy = state.height / 2;
+    const spread = Math.min(state.width, state.height) * 0.16;
+    wells = [
+      { x: cx - spread, y: cy - spread * 0.25, mass: 1.15, type: 'attract', pulse: 0 },
+      { x: cx + spread, y: cy + spread * 0.25, mass: 1.15, type: 'attract', pulse: Math.PI }
+    ];
+    updateTelemetry();
+  }
+
+  function resetUniverse() {
+    particles = [];
+    ripples = [];
+    seedDefaultWells();
+    syncParticles();
+    ctx.fillStyle = PALETTES[state.paletteKey].bg;
+    ctx.fillRect(0, 0, state.width, state.height);
+    showToast('已重置宇宙初始星轨');
+  }
+
+  function triggerBurst(x = state.width / 2, y = state.height / 2) {
+    ripples.push({ x, y, r: 6, maxR: Math.max(state.width, state.height) * 0.26, alpha: 0.9, color: PALETTES[state.paletteKey].accent });
+    ripples.push({ x, y, r: 2, maxR: Math.max(state.width, state.height) * 0.16, alpha: 0.7, color: PALETTES[state.paletteKey].accent2 });
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const dx = p.x - x;
+      const dy = p.y - y;
+      const d = Math.hypot(dx, dy) + 1;
+      const push = (420 / (d + 48)) * (0.8 + Math.random() * 0.9) * state.forceStrength;
+      p.vx += (dx / d) * push;
+      p.vy += (dy / d) * push;
+      p.colorIdx = (p.colorIdx + 1) % PALETTES[state.paletteKey].colors.length;
+    }
+    audio.playChordBurst();
+  }
+
+  function resize() {
+    state.width = window.innerWidth;
+    state.height = window.innerHeight;
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(state.width * state.dpr);
+    canvas.height = Math.floor(state.height * state.dpr);
+    canvas.style.width = state.width + 'px';
+    canvas.style.height = state.height + 'px';
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    ctx.fillStyle = PALETTES[state.paletteKey].bg;
+    ctx.fillRect(0, 0, state.width, state.height);
+    createStars();
+    // Keep wells inside bounds
+    wells.forEach(w => {
+      w.x = Math.max(40, Math.min(state.width - 40, w.x));
+      w.y = Math.max(40, Math.min(state.height - 40, w.y));
+    });
+  }
+
+  // Smooth pseudo-curl vector field
+  function flowAngle(x, y, t) {
+    const scale = 0.0028;
+    const nx = x * scale;
+    const ny = y * scale;
+    return (
+      Math.sin(nx * 2.1 + t * 0.42) * Math.cos(ny * 1.9 - t * 0.31) * Math.PI * 2 +
+      Math.sin((nx + ny) * 1.4 + t * 0.25) * Math.PI
+    );
+  }
+
+  function drawBackgroundStars() {
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const twinkle = 0.65 + 0.35 * Math.sin(state.time * 1.8 + s.phase);
+      ctx.fillStyle = `rgba(226, 232, 240, ${(s.a * twinkle).toFixed(3)})`;
+      ctx.fillRect(s.x, s.y, s.r, s.r);
+    }
+  }
+
+  function drawWells() {
+    const pal = PALETTES[state.paletteKey];
+    for (let i = 0; i < wells.length; i++) {
+      const w = wells[i];
+      w.pulse += 0.05;
+      const baseColor = w.type === 'attract' ? pal.accent : '#f43f5e';
+      const r = 10 + Math.sin(w.pulse) * 2.5;
+
+      const grad = ctx.createRadialGradient(w.x, w.y, 1, w.x, w.y, r * 4.2);
+      grad.addColorStop(0, hexToRgba(baseColor, 0.72));
+      grad.addColorStop(0.35, hexToRgba(baseColor, 0.2));
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, r * 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = hexToRgba(baseColor, 0.85);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawHarmonicStrings() {
+    const pal = PALETTES[state.paletteKey];
+    const cx = state.width / 2;
+    const cy = state.height / 2;
+    const rx = Math.min(state.width, state.height) * 0.34;
+    const ry = Math.min(state.width, state.height) * 0.28;
+    const freqA = 3 + Math.sin(state.time * 0.17) * 0.35;
+    const freqB = 2 + (state.forceStrength - 1) * 0.8;
+    const layers = 4;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let l = 0; l < layers; l++) {
+      ctx.beginPath();
+      const phase = state.time * 0.55 + l * 0.42;
+      ctx.strokeStyle = hexToRgba(pal.colors[l % pal.colors.length], 0.48);
+      ctx.lineWidth = 1.6;
+      const steps = 220;
+      for (let i = 0; i <= steps; i++) {
+        const u = (i / steps) * Math.PI * 2;
+        const x = cx + Math.sin(freqA * u + phase) * rx * (0.82 + 0.18 * Math.sin(u * 2 + state.time));
+        const y = cy + Math.sin(freqB * u + l * 0.2) * ry * (0.82 + 0.18 * Math.cos(u * 3 - state.time));
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function stepSimulation() {
+    const pal = PALETTES[state.paletteKey];
+    const fadeAlpha = Math.max(0.02, 1 - state.trailFade);
+
+    // Fade previous frame for smooth glowing trails
+    ctx.fillStyle = hexToRgba(pal.bg, fadeAlpha);
+    ctx.fillRect(0, 0, state.width, state.height);
+
+    drawBackgroundStars();
+
+    if (state.mode === 'harmonic') {
+      drawHarmonicStrings();
+    }
+
+    // Additive glow for particle trails
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+
+    const cx = state.width / 2;
+    const cy = state.height / 2;
+    const f = state.forceStrength;
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.px = p.x;
+      p.py = p.y;
+
+      if (state.mode === 'orbit') {
+        for (let j = 0; j < wells.length; j++) {
+          const w = wells[j];
+          const dx = w.x - p.x;
+          const dy = w.y - p.y;
+          const d2 = dx * dx + dy * dy + 180;
+          const d = Math.sqrt(d2);
+          const dir = w.type === 'attract' ? 1 : -1.25;
+          const acc = (380 * w.mass * f * dir) / d2;
+          p.vx += (dx / d) * acc;
+          p.vy += (dy / d) * acc;
+        }
+        // Gentle centering pull if wells are cleared
+        if (wells.length === 0) {
+          const dx = cx - p.x;
+          const dy = cy - p.y;
+          p.vx += dx * 0.00018 * f;
+          p.vy += dy * 0.00018 * f;
+        }
+        // Pointer drag force
+        if (state.pointer.down && state.tool !== 'burst') {
+          const dx = state.pointer.x - p.x;
+          const dy = state.pointer.y - p.y;
+          const d2 = dx * dx + dy * dy + 220;
+          const d = Math.sqrt(d2);
+          const dir = state.tool === 'attract' ? 1 : -1.4;
+          p.vx += (dx / d) * ((680 * f * dir) / d2);
+          p.vy += (dy / d) * ((680 * f * dir) / d2);
+        }
+        p.vx *= 0.992;
+        p.vy *= 0.992;
+        p.x += p.vx;
+        p.y += p.vy;
+
+        // Soft wrap edges
+        if (p.x < -20) { p.x = state.width + 10; p.px = p.x; }
+        if (p.x > state.width + 20) { p.x = -10; p.px = p.x; }
+        if (p.y < -20) { p.y = state.height + 10; p.py = p.y; }
+        if (p.y > state.height + 20) { p.y = -10; p.py = p.y; }
+
+      } else if (state.mode === 'aurora') {
+        const ang = flowAngle(p.x, p.y, state.time);
+        const speed = 2.0 * f;
+        p.vx = p.vx * 0.85 + Math.cos(ang) * speed * 0.35;
+        p.vy = p.vy * 0.85 + Math.sin(ang) * speed * 0.35;
+
+        if (state.pointer.down) {
+          const dx = state.pointer.x - p.x;
+          const dy = state.pointer.y - p.y;
+          const d = Math.hypot(dx, dy) + 1;
+          if (d < 240) {
+            p.vx += (state.pointer.vx * 0.14 + (dx / d) * (state.tool === 'repel' ? -1.4 : 0.8)) * f;
+            p.vy += (state.pointer.vy * 0.14 + (dy / d) * (state.tool === 'repel' ? -1.4 : 0.8)) * f;
+          }
+        }
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > state.width || p.y < 0 || p.y > state.height) {
+          p.x = Math.random() * state.width;
+          p.y = Math.random() * state.height;
+          p.px = p.x;
+          p.py = p.y;
+        }
+
+      } else if (state.mode === 'harmonic') {
+        const targetAngle = (i / particles.length) * Math.PI * 2;
+        const rx = Math.min(state.width, state.height) * 0.34;
+        const ry = Math.min(state.width, state.height) * 0.28;
+        const tx = cx + Math.sin(3 * targetAngle + state.time * 0.7) * rx;
+        const ty = cy + Math.sin(2 * targetAngle + state.time * 0.45) * ry;
+        p.vx += (tx - p.x) * 0.015 * f;
+        p.vy += (ty - p.y) * 0.015 * f;
+        if (state.pointer.down) {
+          const dx = p.x - state.pointer.x;
+          const dy = p.y - state.pointer.y;
+          const d = Math.hypot(dx, dy) + 1;
+          if (d < 180) {
+            const kick = ((180 - d) / 180) * 3.5 * f * (state.tool === 'attract' ? -1 : 1);
+            p.vx += (dx / d) * kick;
+            p.vy += (dy / d) * kick;
+          }
+        }
+        p.vx *= 0.9;
+        p.vy *= 0.9;
+        p.x += p.vx;
+        p.y += p.vy;
+
+      } else if (state.mode === 'prism') {
+        p.vy += 0.09 * f;
+        if (state.pointer.down) {
+          const dx = state.pointer.x - p.x;
+          const dy = state.pointer.y - p.y;
+          const d = Math.hypot(dx, dy) + 1;
+          if (d < 220) {
+            const dir = state.tool === 'repel' ? -1.8 : 1.0;
+            p.vx += (dx / d) * 0.55 * f * dir;
+            p.vy += (dy / d) * 0.55 * f * dir;
+          }
+        }
+        p.vx *= 0.996;
+        p.vy *= 0.996;
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < p.size) { p.x = p.size; p.vx = Math.abs(p.vx) * 0.88; }
+        if (p.x > state.width - p.size) { p.x = state.width - p.size; p.vx = -Math.abs(p.vx) * 0.88; }
+        if (p.y < p.size) { p.y = p.size; p.vy = Math.abs(p.vy) * 0.88; }
+        if (p.y > state.height - p.size) {
+          p.y = state.height - p.size;
+          p.vy = -Math.max(4.5, Math.abs(p.vy) * 0.9);
+          // Occasional soft musical sparkle on bounce
+          if (state.audioEnabled && Math.random() < 0.035 && performance.now() - state.lastNoteTime > 95) {
+            state.lastNoteTime = performance.now();
+            audio.playNote(p.x / state.width, 0.2 + Math.random() * 0.6, 0.28, 'sine');
+          }
+        }
+      }
+
+      const spd = Math.hypot(p.vx, p.vy);
+      const col = pal.colors[p.colorIdx % pal.colors.length];
+      ctx.strokeStyle = hexToRgba(col, Math.min(0.95, 0.35 + spd * 0.09));
+      ctx.lineWidth = p.size * (0.75 + Math.min(0.9, spd * 0.08));
+      ctx.beginPath();
+      ctx.moveTo(p.px, p.py);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+
+    if (state.mode === 'orbit') {
+      drawWells();
+    }
+
+    // Expanding shockwave ripples
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += (rp.maxR - rp.r) * 0.09 + 2;
+      rp.alpha *= 0.93;
+      if (rp.alpha < 0.02) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      ctx.strokeStyle = hexToRgba(rp.color, rp.alpha);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    state.time += 0.016;
+  }
+
+  // FPS counter
+  let frames = 0;
+  let lastFpsStamp = performance.now();
+  function updateTelemetry() {
+    document.getElementById('stat-particles').textContent = `${particles.length} 粒子`;
+    document.getElementById('stat-wells').textContent = `${wells.length} 引力源`;
+  }
+
+  function loop(now) {
+    if (!state.paused) {
+      stepSimulation();
+    }
+    frames++;
+    if (now - lastFpsStamp >= 500) {
+      const fps = Math.round((frames * 1000) / (now - lastFpsStamp));
+      document.getElementById('stat-fps').textContent = `${fps} FPS`;
+      frames = 0;
+      lastFpsStamp = now;
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // Pointer events
+  let hintHidden = false;
+  function hideHint() {
+    if (!hintHidden) {
+      hintHidden = true;
+      document.getElementById('hint').classList.add('faded');
+    }
+  }
+
+  function getPos(e) {
+    if (e.touches && e.touches.length) {
+      return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }
+    return { x: e.clientX, y: e.clientY };
+  }
+
+  function onPointerDown(e) {
+    if (e.target !== canvas) return;
+    hideHint();
+    const { x, y } = getPos(e);
+    state.pointer.down = true;
+    state.pointer.x = x;
+    state.pointer.y = y;
+    state.pointer.lastX = x;
+    state.pointer.lastY = y;
+    state.pointer.vx = 0;
+    state.pointer.vy = 0;
+
+    if (state.audioEnabled) audio.init();
+
+    if (state.tool === 'burst') {
+      triggerBurst(x, y);
+    } else if (state.mode === 'orbit') {
+      // Place a new well (cap at 7 so visuals stay crisp)
+      if (wells.length >= 7) wells.shift();
+      wells.push({ x, y, mass: 1.1, type: state.tool, pulse: 0 });
+      ripples.push({
+        x, y, r: 4, maxR: 84, alpha: 0.8,
+        color: state.tool === 'attract' ? PALETTES[state.paletteKey].accent : '#f43f5e'
+      });
+      updateTelemetry();
+      audio.playNote(x / state.width, y / state.height, 0.65, state.tool === 'attract' ? 'sine' : 'triangle');
+    } else {
+      ripples.push({
+        x, y, r: 4, maxR: 92, alpha: 0.75,
+        color: PALETTES[state.paletteKey].accent
+      });
+      audio.playNote(x / state.width, y / state.height, 0.55, 'sine');
+    }
+  }
+
+  function onPointerMove(e) {
+    const { x, y } = getPos(e);
+    state.pointer.vx = x - state.pointer.lastX;
+    state.pointer.vy = y - state.pointer.lastY;
+    state.pointer.lastX = x;
+    state.pointer.lastY = y;
+    state.pointer.x = x;
+    state.pointer.y = y;
+
+    if (state.pointer.down && state.audioEnabled && performance.now() - state.lastNoteTime > 170) {
+      state.lastNoteTime = performance.now();
+      const speed = Math.min(1, Math.hypot(state.pointer.vx, state.pointer.vy) / 28);
+      if (speed > 0.12) {
+        audio.playNote(x / state.width, y / state.height, speed * 0.6, 'sine');
+      }
+    }
+  }
+
+  function onPointerUp() {
+    state.pointer.down = false;
+  }
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
+
+  // Build palette buttons
+  const paletteGrid = document.getElementById('palette-grid');
+  Object.entries(PALETTES).forEach(([key, pal]) => {
+    const btn = document.createElement('button');
+    btn.className = 'palette-btn' + (key === state.paletteKey ? ' active' : '');
+    btn.dataset.palette = key;
+    const sw = document.createElement('span');
+    sw.className = 'swatch';
+    sw.style.background = `linear-gradient(135deg, ${pal.colors[0]}, ${pal.colors[2]}, ${pal.colors[4]})`;
+    const lbl = document.createElement('span');
+    lbl.textContent = pal.name;
+    btn.appendChild(sw);
+    btn.appendChild(lbl);
+    btn.addEventListener('click', () => {
+      state.paletteKey = key;
+      applyPaletteCSS(key);
+      paletteGrid.querySelectorAll('.palette-btn').forEach(b => b.classList.toggle('active', b === btn));
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, state.width, state.height);
+      showToast(`已切换色盘：${pal.name}`);
+    });
+    paletteGrid.appendChild(btn);
+  });
+
+  // Mode dock
+  document.querySelectorAll('#mode-dock .mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.mode;
+      state.mode = m;
+      document.querySelectorAll('#mode-dock .mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (m === 'prism') {
+        particles.forEach(p => {
+          p.vy = -Math.random() * 5 - 1;
+          p.vx = (Math.random() - 0.5) * 6;
+        });
+      }
+      if (m === 'orbit' && wells.length === 0) seedDefaultWells();
+      showToast(`模式：${btn.textContent}`);
+    });
+  });
+
+  // Tool row
+  document.querySelectorAll('#tool-row .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.tool = btn.dataset.tool;
+      document.querySelectorAll('#tool-row .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  // Scale row
+  document.querySelectorAll('#scale-row .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.scaleKey = btn.dataset.scale;
+      document.querySelectorAll('#scale-row .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (state.audioEnabled) {
+        audio.init();
+        audio.playChordBurst();
+      }
+    });
+  });
+
+  // Sliders
+  const rangeCount = document.getElementById('range-count');
+  rangeCount.addEventListener('input', () => {
+    state.particleCount = parseInt(rangeCount.value, 10);
+    document.getElementById('val-count').textContent = state.particleCount;
+    syncParticles();
+  });
+
+  const rangeTrail = document.getElementById('range-trail');
+  rangeTrail.addEventListener('input', () => {
+    state.trailFade = parseFloat(rangeTrail.value);
+    document.getElementById('val-trail').textContent = state.trailFade.toFixed(2);
+  });
+
+  const rangeForce = document.getElementById('range-force');
+  rangeForce.addEventListener('input', () => {
+    state.forceStrength = parseFloat(rangeForce.value);
+    document.getElementById('val-force').textContent = state.forceStrength.toFixed(1) + 'x';
+  });
+
+  const rangeVol = document.getElementById('range-vol');
+  rangeVol.addEventListener('input', () => {
+    const v = parseInt(rangeVol.value, 10);
+    state.volume = v / 100;
+    document.getElementById('val-vol').textContent = `${v}%`;
+    audio.setVolume(state.volume);
+  });
+
+  // Top buttons
+  const btnAudio = document.getElementById('btn-audio');
+  btnAudio.addEventListener('click', () => {
+    state.audioEnabled = !state.audioEnabled;
+    if (state.audioEnabled) {
+      audio.init();
+      audio.setVolume(state.volume);
+      audio.playChordBurst();
+      showToast('已开启互动合成器声景');
+    } else {
+      showToast('已静音');
+    }
+    btnAudio.classList.toggle('active', state.audioEnabled);
+    document.getElementById('icon-audio-off').style.display = state.audioEnabled ? 'none' : 'block';
+    document.getElementById('icon-audio-on').style.display = state.audioEnabled ? 'block' : 'none';
+    document.getElementById('audio-label').textContent = state.audioEnabled ? '声景已开' : '开启声景';
+  });
+
+  const btnPause = document.getElementById('btn-pause');
+  function togglePause() {
+    state.paused = !state.paused;
+    btnPause.classList.toggle('active', state.paused);
+    document.getElementById('icon-pause').style.display = state.paused ? 'none' : 'block';
+    document.getElementById('icon-play').style.display = state.paused ? 'block' : 'none';
+    document.getElementById('pause-label').textContent = state.paused ? '继续' : '暂停';
+  }
+  btnPause.addEventListener('click', togglePause);
+
+  const btnDrawer = document.getElementById('btn-drawer');
+  const drawer = document.getElementById('drawer');
+  function setDrawerOpen(open) {
+    state.drawerOpen = open;
+    drawer.classList.toggle('collapsed', !open);
+    btnDrawer.classList.toggle('active', open);
+  }
+  btnDrawer.addEventListener('click', () => setDrawerOpen(!state.drawerOpen));
+
+  // Action buttons
+  document.getElementById('btn-burst').addEventListener('click', () => {
+    triggerBurst(state.width / 2, state.height / 2);
+  });
+
+  document.getElementById('btn-clear-wells').addEventListener('click', () => {
+    wells = [];
+    updateTelemetry();
+    showToast('已清空所有引力源');
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', resetUniverse);
+
+  document.getElementById('btn-save').addEventListener('click', () => {
+    try {
+      const link = document.createElement('a');
+      link.download = `aether-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('画作已导出为 PNG');
+    } catch (err) {
+      showToast('当前环境不支持直接下载图片');
+    }
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      togglePause();
+    } else if (e.key === 'b' || e.key === 'B') {
+      triggerBurst(state.width / 2, state.height / 2);
+    } else if (e.key === 'r' || e.key === 'R') {
+      resetUniverse();
+    }
+  });
+
+  window.addEventListener('resize', resize);
+
+  // Initialize cleanly
+  window.addEventListener('load', () => {
+    applyPaletteCSS(state.paletteKey);
+    resize();
+    seedDefaultWells();
+    syncParticles();
+    if (window.innerWidth <= 640) {
+      setDrawerOpen(false);
+    }
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+  });
+})();
+</script>
+</body>
+</html>

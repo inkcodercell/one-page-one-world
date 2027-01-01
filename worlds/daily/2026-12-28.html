@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06120f">
+<meta name="description" content="2026年12月28日每日一页：琉璃万花筒 · 镜廊工坊。转动黄铜镜筒，把光与碎玻璃折成不会重复的花。">
+<title>琉璃万花筒 · 镜廊工坊 | 每日一页 · 2026.12.28</title>
+<style>
+  :root{
+    --bg:#06120f;
+    --bg2:#0a1d19;
+    --panel:rgba(13,37,31,.78);
+    --paper:#f1e8d5;
+    --soft:rgba(241,232,213,.72);
+    --muted:rgba(236,225,202,.6);
+    --dim:rgba(236,225,202,.4);
+    --brass:#c9a66b;
+    --brass-hi:#efd69e;
+    --line:rgba(217,190,137,.17);
+    --line-strong:rgba(217,190,137,.34);
+    --red:#dd5c43;
+    --glow:#3bd6b8;
+    --serif:"Noto Serif SC","Songti SC","STSong","SimSun","Source Han Serif SC",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono","DejaVu Sans Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--paper);
+    font-family:var(--sans);
+    background:
+      radial-gradient(circle at 82% -8%, rgba(34,108,92,.42), transparent 42%),
+      radial-gradient(circle at 8% 38%, rgba(18,67,58,.34), transparent 38%),
+      linear-gradient(165deg,#071713 0%, #06120f 46%, #040c0a 100%);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.016) 0 1px, transparent 1px 4px);
+    mix-blend-mode:soft-light;
+  }
+  button{font:inherit}
+  button,.lens{tap-highlight-color:transparent}
+  button:focus-visible,.lens:focus-visible,input:focus-visible{outline:2px solid var(--brass-hi);outline-offset:3px}
+  .page{position:relative;z-index:1;width:100%;max-width:1420px;margin:0 auto;padding:0 clamp(18px,3.6vw,54px)}
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    min-height:64px;border-bottom:1px solid var(--line);
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
+  }
+  .mast-left,.mast-right{white-space:nowrap}
+  .mast-left{display:flex;align-items:center;gap:10px;color:var(--soft)}
+  .mast-left::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brass);box-shadow:0 0 12px var(--glow);flex:none}
+  .mast-left b{color:var(--paper);font-weight:500}
+  .mast-center{color:var(--dim)}
+  .mast-right{color:var(--brass)}
+  .mast-slash{opacity:.35;margin:0 2px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:36px;align-items:end;
+    padding:clamp(30px,4.4vw,62px) 0 clamp(28px,3.4vw,46px);
+    animation:riseIn .72s cubic-bezier(.2,.75,.2,1) both;
+  }
+  .hero::before{
+    content:"";position:absolute;z-index:-1;pointer-events:none;
+    width:min(48vw,620px);aspect-ratio:1;right:-8%;top:-22%;
+    border-radius:50%;
+    background:repeating-radial-gradient(circle, transparent 0 62px, rgba(201,166,107,.075) 63px 64px);
+    opacity:.9;
+  }
+  .eyebrow{
+    display:flex;align-items:center;gap:12px;margin:0 0 16px;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--brass-hi);
+  }
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--brass);flex:none}
+  .hero h1{
+    display:flex;flex-wrap:wrap;align-items:center;gap:0 .04em;
+    margin:0;font-family:var(--serif);font-weight:600;
+    font-size:clamp(58px,9vw,124px);line-height:.98;letter-spacing:.015em;
+    text-shadow:0 24px 60px rgba(0,0,0,.36);
+  }
+  .hero h1 .t1{color:var(--paper)}
+  .hero h1 .t2{color:var(--brass-hi)}
+  .seal{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:clamp(34px,3.2vw,44px);height:clamp(34px,3.2vw,44px);
+    margin-left:clamp(8px,1.2vw,18px);
+    border-radius:3px;background:var(--red);color:#fff3df;
+    font-family:var(--serif);font-size:clamp(12px,1.15vw,15px);font-weight:500;line-height:1.08;
+    writing-mode:vertical-rl;letter-spacing:.06em;
+    transform:rotate(3deg);
+    box-shadow:0 10px 26px -10px rgba(221,92,67,.7), inset 0 0 0 1px rgba(255,235,205,.28);
+  }
+  .hero-sub{
+    max-width:590px;margin:22px 0 0;
+    color:var(--muted);font-size:15px;line-height:1.9;letter-spacing:.025em;
+  }
+  .hero-sub b{color:var(--paper);font-weight:500}
+  .hero-aside{
+    padding-bottom:8px;text-align:right;
+    font-family:var(--serif);font-size:14px;line-height:2;color:var(--muted);letter-spacing:.06em;
+  }
+  .hero-aside .rule{display:block;width:46px;height:1px;margin:0 0 14px auto;background:var(--brass);opacity:.8}
+  .hero-aside .meta{
+    display:block;margin-top:12px;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--brass);
+  }
+
+  /* ---------- workspace ---------- */
+  .workspace{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(304px,346px);
+    gap:clamp(20px,2.6vw,38px);align-items:start;
+    animation:riseIn .78s .08s cubic-bezier(.2,.75,.2,1) both;
+  }
+  .stage-card{
+    position:relative;min-width:0;
+    border:1px solid var(--line);border-radius:6px;
+    padding:20px clamp(16px,2.5vw,34px) 18px;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(28,86,73,.26), transparent 60%),
+      linear-gradient(155deg, rgba(13,39,32,.86), rgba(5,19,16,.93));
+    box-shadow:0 36px 90px -38px rgba(0,0,0,.82), inset 0 1px 0 rgba(255,255,255,.045);
+  }
+  .stage-card::before{
+    content:"";position:absolute;inset:9px;border:1px solid rgba(217,190,137,.07);
+    pointer-events:none;border-radius:3px;
+  }
+  .stage-top{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding-bottom:6px;font-family:var(--mono);font-size:9.5px;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+  }
+  .stage-top .deg{color:var(--brass-hi);white-space:nowrap}
+  .lens-shell{display:flex;justify-content:center;padding:clamp(28px,3.6vw,42px) 0 16px}
+  .bezel{
+    --pad:clamp(9px,1.5vw,15px);
+    position:relative;width:100%;max-width:608px;aspect-ratio:1/1;border-radius:50%;
+    padding:var(--pad);
+    background:conic-gradient(from 215deg,#4d3920,#c7a56c 12%,#6d522e 26%,#ecd29c 40%,#88673a 54%,#d9b57b 69%,#644a2a 84%,#4d3920);
+    box-shadow:
+      0 0 0 1px rgba(248,224,174,.35),
+      0 0 0 8px rgba(11,29,25,.92),
+      0 0 0 9px rgba(217,190,137,.24),
+      0 30px 72px -20px rgba(0,0,0,.88),
+      0 0 96px -22px var(--glow);
+    transition:box-shadow .5s ease;
+  }
+  .bezel::before{
+    content:"";position:absolute;inset:-20px;border-radius:50%;pointer-events:none;
+    background:repeating-conic-gradient(from 0deg,
+      rgba(239,214,158,.56) 0deg .55deg, transparent .55deg 6deg,
+      rgba(239,214,158,.25) 6deg 6.45deg, transparent 6.45deg 12deg);
+    -webkit-mask:radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px));
+    mask:radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px));
+    opacity:.78;
+  }
+  .bezel::after{
+    content:"";position:absolute;inset:calc(var(--pad) - 1px);border-radius:50%;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(6,20,16,.95), inset 0 0 0 3px rgba(240,215,159,.34);
+    z-index:3;
+  }
+  .lens{
+    position:absolute;inset:var(--pad);border-radius:50%;overflow:hidden;
+    background:#020908;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+    box-shadow:inset 0 0 44px rgba(0,0,0,.78);
+    z-index:1;
+  }
+  .lens.dragging{cursor:grabbing}
+  .lens canvas{display:block;width:100%;height:100%}
+  .glass-sheen{
+    position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:2;
+    background:
+      radial-gradient(circle at var(--mx,28%) var(--my,20%), rgba(255,255,255,.20) 0%, rgba(255,255,255,.06) 13%, transparent 33%),
+      linear-gradient(128deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 24%, rgba(255,255,255,0) 68%, rgba(255,255,255,.045) 100%);
+    mix-blend-mode:screen;
+  }
+  .glass-sheen::after{
+    content:"";position:absolute;left:15%;top:8%;width:58%;height:22%;border-radius:50%;
+    border-top:1px solid rgba(255,255,255,.16);filter:blur(1px);transform:rotate(-18deg);
+  }
+  .bezel-tag{
+    position:absolute;left:50%;top:-10px;transform:translateX(-50%);z-index:4;
+    padding:4px 12px;border:1px solid rgba(240,215,159,.45);border-radius:999px;
+    background:#0b211c;color:var(--brass-hi);
+    font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;white-space:nowrap;
+    box-shadow:0 6px 16px rgba(0,0,0,.45);
+  }
+  .stage-hint{
+    display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+    padding:4px 0 17px;color:var(--muted);font-size:12px;letter-spacing:.06em;text-align:center;
+  }
+  .hint-dot{width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px var(--glow);animation:pulseDot 2.6s ease-in-out infinite;flex:none}
+  .hint-sep{width:1px;height:11px;background:var(--line-strong)}
+  .stage-stats{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+    padding-top:15px;border-top:1px solid var(--line);
+  }
+  .stat{padding-left:16px;border-left:1px solid var(--line);min-width:0}
+  .stat:first-child{padding-left:0;border-left:0}
+  .stat span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;color:var(--dim);margin-bottom:5px}
+  .stat b{display:block;font-family:var(--serif);font-size:16px;font-weight:500;letter-spacing:.05em;color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat b span{display:inline;font-family:var(--serif);font-size:inherit;letter-spacing:inherit;color:inherit;margin:0}
+
+  /* ---------- control panel ---------- */
+  .panel{
+    position:relative;min-width:0;border:1px solid var(--line);border-radius:6px;
+    padding:20px 22px 16px;
+    background:linear-gradient(180deg, rgba(14,40,33,.88), rgba(6,21,17,.93));
+    box-shadow:0 32px 78px -36px rgba(0,0,0,.86), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line-strong)}
+  .panel-head h2{margin:0;font-family:var(--serif);font-size:22px;font-weight:500;letter-spacing:.13em;color:var(--paper)}
+  .panel-head small{font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;color:var(--dim);white-space:nowrap}
+  .group{padding:15px 0 14px;border-bottom:1px solid var(--line)}
+  .group-title{display:flex;align-items:center;gap:9px;margin-bottom:11px;font-size:12.5px;letter-spacing:.05em;color:var(--soft)}
+  .group-title span{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    padding:2px 5px;border:1px solid rgba(217,190,137,.34);border-radius:2px;
+    font-family:var(--mono);font-size:8.5px;line-height:1;letter-spacing:.06em;color:var(--brass-hi);
+  }
+  .pattern-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .pattern-btn{
+    display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;
+    padding:10px 4px 9px;border:1px solid var(--line);border-radius:4px;
+    background:rgba(3,15,12,.48);color:var(--muted);cursor:pointer;
+    transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;
+  }
+  .pattern-btn svg{width:32px;height:32px;color:var(--brass);transition:color .25s,transform .45s cubic-bezier(.2,.8,.2,1);flex:none}
+  .pattern-btn b{font-family:var(--serif);font-size:14px;font-weight:500;letter-spacing:.08em;color:var(--paper);white-space:nowrap}
+  .pattern-btn small{font-family:var(--mono);font-size:7px;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
+  .pattern-btn:hover{border-color:var(--line-strong);background:rgba(255,255,255,.035)}
+  .pattern-btn[aria-pressed="true"]{
+    border-color:rgba(239,214,158,.66);
+    background:linear-gradient(180deg,rgba(201,166,107,.17),rgba(201,166,107,.035));
+    box-shadow:inset 0 0 0 1px rgba(239,214,158,.07),0 10px 24px -16px rgba(0,0,0,.8);
+  }
+  .pattern-btn[aria-pressed="true"] svg{color:var(--brass-hi);transform:rotate(10deg) scale(1.05)}
+  .sym-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+  .sym-btn{
+    padding:8px 0;border:1px solid var(--line);border-radius:3px;
+    background:rgba(3,15,12,.42);color:var(--muted);
+    font-family:var(--mono);font-size:13px;letter-spacing:.04em;cursor:pointer;
+    transition:background .2s,color .2s,border-color .2s,transform .15s;
+  }
+  .sym-btn:hover{border-color:var(--line-strong);color:var(--paper)}
+  .sym-btn:active{transform:translateY(1px)}
+  .sym-btn[aria-pressed="true"]{
+    border-color:var(--brass-hi);background:linear-gradient(180deg,#ecd29c,#c49b5d);
+    color:#0b1e18;font-weight:700;box-shadow:0 8px 20px -13px rgba(201,166,107,.95);
+  }
+  .palette-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .palette-btn{
+    min-width:0;padding:9px 9px 8px;border:1px solid var(--line);border-radius:4px;
+    background:rgba(3,15,12,.44);color:var(--paper);text-align:left;cursor:pointer;
+    transition:border-color .2s,background .2s,box-shadow .2s;
+  }
+  .palette-btn:hover{border-color:var(--line-strong);background:rgba(255,255,255,.035)}
+  .palette-btn[aria-pressed="true"]{border-color:rgba(239,214,158,.66);background:rgba(201,166,107,.1);box-shadow:inset 0 0 0 1px rgba(239,214,158,.07)}
+  .pal-top{display:flex;align-items:baseline;justify-content:space-between;gap:5px;margin-bottom:8px;min-width:0}
+  .pal-top b{font-family:var(--serif);font-size:13.5px;font-weight:500;letter-spacing:.08em;white-space:nowrap}
+  .pal-top small{font-family:var(--mono);font-size:6.4px;letter-spacing:.05em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .swatches{display:flex;height:8px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.07)}
+  .swatches i{display:block;flex:1;height:100%}
+  .speed-row{display:flex;align-items:center;gap:10px}
+  .spin-btn{
+    flex:none;min-width:84px;padding:8px 11px;border:1px solid var(--line-strong);border-radius:999px;
+    background:transparent;color:var(--paper);font-size:11.5px;letter-spacing:.05em;cursor:pointer;white-space:nowrap;
+    transition:border-color .2s,color .2s,background .2s;
+  }
+  .spin-btn:hover{border-color:var(--brass);color:var(--brass-hi)}
+  .spin-btn.is-paused{border-color:var(--brass);color:var(--brass-hi);background:rgba(201,166,107,.08)}
+  .speed-range{
+    -webkit-appearance:none;appearance:none;flex:1;min-width:0;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,var(--brass) 0,var(--brass) var(--fill,22%),rgba(255,255,255,.14) var(--fill,22%),rgba(255,255,255,.14) 100%);
+    outline:none;cursor:pointer;margin:0;
+  }
+  .speed-range::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff4d8,var(--brass) 56%,#826035 100%);
+    border:1px solid rgba(255,255,255,.45);box-shadow:0 2px 10px rgba(0,0,0,.65);cursor:grab;
+  }
+  .speed-range::-moz-range-thumb{
+    width:15px;height:15px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff4d8,var(--brass) 56%,#826035 100%);
+    border:1px solid rgba(255,255,255,.45);box-shadow:0 2px 10px rgba(0,0,0,.65);cursor:grab;
+  }
+  .speed-out{flex:none;min-width:34px;text-align:right;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--brass-hi)}
+  .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:17px}
+  .btn{
+    min-width:0;padding:11px 9px;border:1px solid var(--line-strong);border-radius:4px;
+    background:transparent;color:var(--paper);font-size:12px;letter-spacing:.07em;cursor:pointer;white-space:nowrap;
+    transition:transform .15s,border-color .2s,background .2s,color .2s,filter .2s;
+  }
+  .btn:hover{transform:translateY(-1px);border-color:var(--brass)}
+  .btn:active{transform:translateY(0)}
+  .btn.primary{
+    grid-column:1/-1;padding:13px 10px;
+    font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.16em;color:#102119;
+    border-color:rgba(248,227,181,.78);
+    background:linear-gradient(135deg,#ecd29c 0%,#c59d60 56%,#e6c98e 100%);
+    box-shadow:0 15px 30px -17px rgba(201,166,107,.95), inset 0 1px 0 rgba(255,255,255,.48);
+  }
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.ghost{color:var(--muted)}
+  .status-line{
+    min-height:32px;margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line);
+    font-family:var(--mono);font-size:9px;line-height:1.75;letter-spacing:.045em;color:var(--dim);
+  }
+
+  /* ---------- notes ---------- */
+  .notes{
+    margin-top:clamp(40px,5.4vw,76px);padding-top:25px;border-top:1px solid var(--line-strong);
+    animation:riseIn .8s .16s cubic-bezier(.2,.75,.2,1) both;
+  }
+  .notes-head{display:flex;align-items:baseline;gap:14px;margin-bottom:23px}
+  .notes-head h2{margin:0;font-family:var(--serif);font-weight:500;font-size:clamp(23px,2.5vw,31px);letter-spacing:.13em;color:var(--paper)}
+  .notes-head em{font-family:var(--mono);font-style:normal;font-size:9px;letter-spacing:.24em;color:var(--brass)}
+  .notes-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+  .note{position:relative;min-width:0;padding:20px 24px 6px;border-left:1px solid var(--line)}
+  .note:first-child{border-left:0;padding-left:0}
+  .note .num{display:block;margin-bottom:26px;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--brass-hi)}
+  .note h3{margin:0 0 10px;font-family:var(--serif);font-weight:500;font-size:18px;line-height:1.5;letter-spacing:.05em;color:var(--paper)}
+  .note p{margin:0;font-size:13px;line-height:1.95;color:var(--muted);letter-spacing:.02em}
+  .note::after{content:"";position:absolute;right:24px;top:25px;width:20px;height:1px;background:var(--brass);opacity:.5}
+  .note:first-child::after{right:0}
+  .notes-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    margin-top:24px;padding-top:13px;border-top:1px dashed var(--line);
+    font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--dim);line-height:1.8;
+  }
+  .notes-foot b{color:var(--brass-hi);font-weight:400}
+
+  /* ---------- footer & toast ---------- */
+  .footer{
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    margin-top:clamp(36px,5vw,68px);padding:18px 0 27px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:9px;line-height:1.85;letter-spacing:.14em;color:var(--dim);
+  }
+  .footer b{color:var(--muted);font-weight:400}
+  .toast{
+    position:fixed;left:50%;bottom:28px;z-index:30;
+    max-width:calc(100vw - 36px);padding:10px 20px;border-radius:22px;
+    border:1px solid rgba(239,214,158,.46);background:rgba(7,25,21,.96);color:var(--paper);
+    font-size:12.5px;line-height:1.55;letter-spacing:.045em;text-align:center;
+    box-shadow:0 18px 44px rgba(0,0,0,.6), 0 0 30px -16px var(--glow);
+    opacity:0;pointer-events:none;transform:translate(-50%,14px);
+    transition:opacity .25s ease,transform .25s ease;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @keyframes pulseDot{0%,100%{opacity:.45;transform:scale(.82)}50%{opacity:1;transform:scale(1.12)}}
+  @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1060px){
+    .workspace{grid-template-columns:minmax(0,1fr) minmax(286px,320px)}
+    .hero h1{font-size:clamp(56px,8.6vw,96px)}
+  }
+  @media (max-width:960px){
+    .hero{grid-template-columns:minmax(0,1fr);gap:20px}
+    .hero-aside{text-align:left;padding-bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+    .hero-aside .rule{display:none}
+    .hero-aside p{margin:0}
+    .hero-aside .meta{margin:0}
+    .workspace{grid-template-columns:minmax(0,1fr)}
+    .stage-card{max-width:760px;margin:0 auto;width:100%}
+    .panel{max-width:760px;margin:0 auto;width:100%}
+    .notes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .note:nth-child(3){border-left:0;padding-left:0}
+    .note:nth-child(3),.note:nth-child(4){border-top:1px solid var(--line);margin-top:4px;padding-top:22px}
+    .note:nth-child(3)::after{right:auto;left:0}
+  }
+  @media (max-width:720px){
+    .masthead{min-height:56px;font-size:9.5px;letter-spacing:.12em}
+    .mast-center{display:none}
+    .hero{padding-top:28px}
+    .hero h1{font-size:clamp(48px,14.2vw,78px);line-height:1.04}
+    .seal{width:32px;height:32px;font-size:11.5px}
+    .hero-sub{font-size:14px;margin-top:18px}
+    .hero-aside{font-size:13px}
+  }
+  @media (max-width:620px){
+    .page{padding:0 16px}
+    .stage-card{padding:16px 14px 15px}
+    .stage-top{font-size:8.5px;letter-spacing:.12em}
+    .lens-shell{padding:30px 0 12px}
+    .bezel::before{inset:-15px}
+    .bezel-tag{top:-10px;font-size:7.5px;padding:3px 10px}
+    .stage-hint{font-size:11px;gap:7px;padding-bottom:14px}
+    .stage-stats{gap:6px;padding-top:13px}
+    .stat{padding-left:10px}
+    .stat b{font-size:14px;letter-spacing:.03em}
+    .stat span{font-size:7.5px;letter-spacing:.12em}
+    .panel{padding:18px 16px 14px}
+    .panel-head h2{font-size:20px}
+    .group{padding:14px 0 13px}
+    .palette-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .notes{padding-top:21px}
+    .notes-grid{grid-template-columns:minmax(0,1fr);border-top:0}
+    .note{padding:18px 0 8px;border-left:0;border-top:1px solid var(--line)}
+    .note:first-child{padding-top:0;border-top:0}
+    .note:nth-child(3),.note:nth-child(4){margin-top:0;padding-top:18px}
+    .note .num{margin-bottom:12px}
+    .note::after{right:0;top:22px}
+    .note:first-child::after{display:none}
+    .toast{bottom:18px;font-size:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <div class="mast-left">每日一页 <span class="mast-slash">/</span> <b>2026.12.28</b></div>
+    <div class="mast-center">MONDAY · 第 12 页</div>
+    <div class="mast-right">镜廊工坊</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <p class="eyebrow">Optical Playground · 光学游乐场</p>
+      <h1><span class="t1">琉璃</span><span class="t2">万花筒</span><span class="seal" aria-hidden="true">镜廊</span></h1>
+      <p class="hero-sub">玻璃、黄铜与三面镜子，把零碎的光折成不会重复的花。<b>按住拖动镜筒</b>，或<b>轻点镜面</b>撒一把碎光。</p>
+    </div>
+    <aside class="hero-aside">
+      <span class="rule"></span>
+      <p>每一转，都不会重复。<br>每一眼，都是新的一朵。</p>
+      <span class="meta">KALEIDOSCOPE ATELIER · NO. 012</span>
+    </aside>
+  </section>
+
+  <main class="workspace">
+    <section class="stage-card" aria-label="万花筒主镜筒">
+      <div class="stage-top">
+        <span>Main Telescope · 主镜筒</span>
+        <span class="deg" id="degreeReadout">旋转 018°</span>
+      </div>
+
+      <div class="lens-shell">
+        <div class="bezel">
+          <span class="bezel-tag">N° 12 · 2026</span>
+          <div class="lens" id="lens" tabindex="0" role="application" aria-label="琉璃万花筒镜筒：按住拖动或用方向键旋转，轻点、按空格或回车撒入碎光">
+            <canvas id="scope" aria-hidden="true"></canvas>
+            <div class="glass-sheen" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-hint" id="stageHint">
+        <span class="hint-dot"></span><span>按住拖动镜筒旋转</span><span class="hint-sep"></span><span>轻点镜面撒入碎光</span>
+      </div>
+
+      <div class="stage-stats">
+        <div class="stat"><span>镜片 · LENS</span><b id="patternLabel">玫瑰窗</b></div>
+        <div class="stat"><span>棱数 · SYMMETRY</span><b><span id="symLabel">8</span> 重对称</b></div>
+        <div class="stat"><span>碎光 · SHARDS</span><b><span id="beadLabel">00</span> 粒</b></div>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="调镜台">
+      <div class="panel-head">
+        <h2>调镜台</h2>
+        <small>CONTROL DECK</small>
+      </div>
+
+      <section class="group">
+        <div class="group-title"><span>01</span>换一套镜片</div>
+        <div class="pattern-grid" id="patternGrid" role="group" aria-label="镜片样式"></div>
+      </section>
+
+      <section class="group">
+        <div class="group-title"><span>02</span>棱数 · 对称花瓣</div>
+        <div class="sym-row" id="symRow" role="group" aria-label="对称棱数"></div>
+      </section>
+
+      <section class="group">
+        <div class="group-title"><span>03</span>色玻璃</div>
+        <div class="palette-grid" id="paletteGrid" role="group" aria-label="色玻璃配色"></div>
+      </section>
+
+      <section class="group">
+        <div class="group-title"><span>04</span>镜筒转速</div>
+        <div class="speed-row">
+          <button type="button" class="spin-btn" id="spinToggle">暂停旋转</button>
+          <input class="speed-range" id="speedRange" type="range" min="0" max="100" step="1" value="22" aria-label="镜筒自动旋转速度">
+          <output class="speed-out" id="speedOut" for="speedRange">慢转</output>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="scatterBtn">✦ 撒一把碎光</button>
+        <button type="button" class="btn" id="saveBtn">收藏明信片</button>
+        <button type="button" class="btn ghost" id="resetBtn">重新装镜</button>
+      </div>
+      <p class="status-line" id="statusLine">镜筒就绪 · 拖动或轻点镜面，也可以按空格撒光。</p>
+    </aside>
+  </main>
+
+  <section class="notes" aria-labelledby="notesTitle">
+    <div class="notes-head">
+      <h2 id="notesTitle">镜廊手记</h2>
+      <em>FIELD NOTES · 04</em>
+    </div>
+    <div class="notes-grid">
+      <article class="note">
+        <span class="num">01 / 1816</span>
+        <h3>一场光学的发明</h3>
+        <p>1816 年，苏格兰科学家大卫·布鲁斯特（David Brewster）在研究光的反射与偏振时，发明了万花筒并取得专利。原本严谨的光学实验，意外变成了一只会开花的镜筒。</p>
+      </article>
+      <article class="note">
+        <span class="num">02 / ETYMOLOGY</span>
+        <h3>名字里的三个希腊词</h3>
+        <p>万花筒的英文 kaleidoscope，来自希腊语 <em>kalos</em>（美丽的）+ <em>eidos</em>（形态）+ <em>skopein</em>（观看）——合起来就是“看见美的形态”。</p>
+      </article>
+      <article class="note">
+        <span class="num">03 / MIRRORS</span>
+        <h3>为什么那么对称</h3>
+        <p>两面镜子夹角为 θ 时，会形成约 360° ÷ θ 个镜像。经典万花筒常用三片长条镜围成三角棱柱；夹角越小，重复的花瓣就越多、越密。</p>
+      </article>
+      <article class="note">
+        <span class="num">04 / MOTION</span>
+        <h3>碎玻璃的舞蹈</h3>
+        <p>图案不是画上去的，而是末端的彩色玻璃珠、亮片和碎玻璃在重力里滚动、重新排队。所以转动镜筒时，没有两次完全相同的花。</p>
+      </article>
+    </div>
+    <div class="notes-foot">
+      <span>今日小试：把棱数调到 <b>16</b>，再撒一把碎光，看花瓣怎样变密。</span>
+      <span>单文件 · 原生 Canvas · 离线可玩</span>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span><b>每日一页 · 2026.12.28</b> · 第 12 页 · 琉璃万花筒 · 镜廊工坊</span>
+    <span>HTML / CSS / JavaScript 全部内联 · 无外部资源</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var TAU = Math.PI * 2;
+  var FONT_MONO = '"SFMono-Regular", Consolas, "DejaVu Sans Mono", monospace';
+  var FONT_SERIF = '"Noto Serif SC", "Songti SC", "STSong", "SimSun", serif';
+
+  /* ============================================================
+     一、数据：四组色玻璃 · 三种镜片
+     ============================================================ */
+  var PALETTES = [
+    { id:'malachite', name:'孔雀石', en:'MALACHITE', bg0:'#03110f', bg1:'#0b2b24', glow:'#3bd6b8',
+      colors:['#0a4c40','#0c7362','#14a88e','#56d8bd','#e8c66e','#f8f2df'] },
+    { id:'rose', name:'玫瑰窗', en:'ROSE WINDOW', bg0:'#140811', bg1:'#2d101b', glow:'#ff6f7d',
+      colors:['#5f1230','#981f42','#d44457','#ff8a78','#f4c56b','#fff0da'] },
+    { id:'abyss', name:'夜海星', en:'ABYSS STAR', bg0:'#050a1d', bg1:'#101b44', glow:'#66b8ff',
+      colors:['#15286d','#2749aa','#3e7de0','#59d0ea','#af98ff','#f2f5ff'] },
+    { id:'amber', name:'琥珀月', en:'AMBER MOON', bg0:'#140c05', bg1:'#2d1c0c', glow:'#f3ae4d',
+      colors:['#5c2b0c','#8e4713','#c87722','#efaa3f','#7ec7a4','#fff2d0'] }
+  ];
+
+  function hexToRgb(h){
+    h = String(h).replace('#','');
+    if(h.length === 3){ h = h.charAt(0)+h.charAt(0)+h.charAt(1)+h.charAt(1)+h.charAt(2)+h.charAt(2); }
+    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+  }
+  function rgba(rgb,a){ return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a + ')'; }
+  PALETTES.forEach(function(p){
+    p.rgb = p.colors.map(hexToRgb);
+    p.glowRgb = hexToRgb(p.glow);
+  });
+
+  var PATTERNS = {
+    rose: {
+      name:'玫瑰窗', en:'ROSE WINDOW', line:'圆润的彩窗花瓣',
+      svg:'<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><circle cx="20" cy="20" r="3.6"/><path d="M20 4.5c4.2 5.4 4.2 10.6 0 15.4-4.2-4.8-4.2-10 0-15.4zM20 35.5c4.2-5.4 4.2-10.6 0-15.4-4.2 4.8-4.2 10 0 15.4zM4.5 20c5.4-4.2 10.6-4.2 15.4 0-4.8 4.2-10 4.2-15.4 0zM35.5 20c-5.4-4.2-10.6-4.2-15.4 0 4.8 4.2 10 4.2 15.4 0z"/><circle cx="20" cy="20" r="14.2" opacity=".45"/></g></svg>'
+    },
+    plume: {
+      name:'孔雀羽', en:'PEACOCK PLUME', line:'层叠的孔雀羽眼',
+      svg:'<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M20 4c7.4 6.4 9.2 15.4 0 25.8C10.8 19.4 12.6 10.4 20 4z"/><ellipse cx="20" cy="16.2" rx="4.6" ry="3.1"/><ellipse cx="20" cy="16.2" rx="1.7" ry="1.2"/><path d="M20 29.8v6.8M16.7 34.2l3.3 3.2 3.3-3.2" opacity=".7"/></g></svg>'
+    },
+    crystal: {
+      name:'霜晶', en:'FROST CRYSTAL', line:'利落的霜晶切面',
+      svg:'<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M20 3.5l4.3 10.2 8.2 6.3-8.2 6.3L20 36.5l-4.3-10.2-8.2-6.3 8.2-6.3L20 3.5z"/><path d="M20 13.2v13.6M12.5 20h15" opacity=".65"/><circle cx="20" cy="20" r="2" fill="currentColor" stroke="none"/></g></svg>'
+    }
+  };
+  var SYM_OPTIONS = [6, 8, 10, 12, 16];
+  var BEAD_CAP = 26;
+
+  var state = {
+    pattern: 'rose',
+    palette: 0,
+    sym: 8,
+    speed: 0.106,
+    spin: true,
+    rotation: 0.32,
+    beads: [],
+    pulse: 0,
+    dragging: false,
+    lastTime: 0,
+    visible: true,
+    lastDeg: -1
+  };
+
+  /* ============================================================
+     二、DOM / 画布尺寸
+     ============================================================ */
+  function $(id){ return document.getElementById(id); }
+  var els = {
+    lens: $('lens'),
+    canvas: $('scope'),
+    degree: $('degreeReadout'),
+    patternLabel: $('patternLabel'),
+    symLabel: $('symLabel'),
+    beadLabel: $('beadLabel'),
+    patternGrid: $('patternGrid'),
+    symRow: $('symRow'),
+    paletteGrid: $('paletteGrid'),
+    spinToggle: $('spinToggle'),
+    speedRange: $('speedRange'),
+    speedOut: $('speedOut'),
+    scatterBtn: $('scatterBtn'),
+    saveBtn: $('saveBtn'),
+    resetBtn: $('resetBtn'),
+    statusLine: $('statusLine'),
+    toast: $('toast')
+  };
+
+  var ctx = els.canvas.getContext('2d');
+  var W = 0, H = 0, R = 0, DPR = 1;
+
+  function resizeCanvas(){
+    var rect = els.lens.getBoundingClientRect();
+    var size = Math.round(rect.width);
+    if(size < 10) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = size; H = size; R = size / 2;
+    els.canvas.width = Math.round(size * DPR);
+    els.canvas.height = Math.round(size * DPR);
+  }
+
+  /* ============================================================
+     三、背景微尘与绘制辅助
+     ============================================================ */
+  var DUST = (function(){
+    var arr = [], seed = 20261228;
+    function rnd(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    for(var i = 0; i < 46; i++){
+      arr.push({
+        rr: 0.14 + Math.sqrt(rnd()) * 0.82,
+        a: rnd() * TAU,
+        s: 0.7 + rnd() * 1.5,
+        ph: rnd() * TAU,
+        sp: 0.00012 + rnd() * 0.00016
+      });
+    }
+    return arr;
+  })();
+
+  function poly(points){
+    ctx.beginPath();
+    for(var i = 0; i < points.length; i++){
+      var x = points[i][0] * R, y = points[i][1] * R;
+      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  function petalShape(r0, r1, w){
+    var x0 = r0 * R, x1 = r1 * R, b = w * R, d = x1 - x0;
+    ctx.beginPath();
+    ctx.moveTo(x0, 0);
+    ctx.bezierCurveTo(x0 + d * .16, -b * .6, x0 + d * .46, -b, x0 + d * .72, -b * .55);
+    ctx.quadraticCurveTo(x1 * 1.012, -b * .12, x1, 0);
+    ctx.quadraticCurveTo(x1 * 1.012, b * .12, x0 + d * .72, b * .55);
+    ctx.bezierCurveTo(x0 + d * .46, b, x0 + d * .16, b * .6, x0, 0);
+    ctx.closePath();
+  }
+
+  function fitFor(n){
+    var f = Math.tan(Math.PI / n) / Math.tan(Math.PI / 8);
+    return Math.max(0.44, Math.min(1.1, f));
+  }
+
+  function drawAmbient(t, pal){
+    var cx = W / 2, cy = H / 2;
+    var g = ctx.createRadialGradient(cx, cy, R * .06, cx, cy, R * .96);
+    g.addColorStop(0, rgba(pal.rgb[2], .18));
+    g.addColorStop(.48, rgba(pal.rgb[1], .085));
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.fillStyle = pal.colors[5];
+    for(var i = 0; i < DUST.length; i++){
+      var d = DUST[i];
+      var ang = d.a + Math.sin((t * d.sp) + d.ph) * .025;
+      var rr = d.rr + Math.sin(t * .00011 + d.ph) * .006;
+      var x = cx + Math.cos(ang) * rr * R;
+      var y = cy + Math.sin(ang) * rr * R;
+      ctx.globalAlpha = .08 + .12 * (.5 + .5 * Math.sin(t * .0011 + d.ph));
+      ctx.beginPath();
+      ctx.arc(x, y, d.s * R * .0022, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ============================================================
+     四、三种镜片的花瓣
+     ============================================================ */
+  function drawRosePetal(pal, fit){
+    var c = pal.rgb;
+    // 外瓣
+    var g = ctx.createLinearGradient(R * .10, 0, R * .95, 0);
+    g.addColorStop(0, rgba(c[0], .86));
+    g.addColorStop(.36, rgba(c[1], .9));
+    g.addColorStop(.72, rgba(c[2], .88));
+    g.addColorStop(1, rgba(c[3], .72));
+    petalShape(.105, .945, .195 * fit);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, R * .0034);
+    ctx.strokeStyle = rgba(c[4], .28);
+    ctx.stroke();
+
+    // 侧瓣（镜像）
+    [-1, 1].forEach(function(s){
+      ctx.save();
+      ctx.translate(R * .51, s * R * .145 * fit);
+      ctx.rotate(s * .68);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, R * .155, R * .052 * fit, 0, 0, TAU);
+      ctx.fillStyle = rgba(s > 0 ? c[3] : c[2], .48);
+      ctx.fill();
+      ctx.strokeStyle = rgba(c[4], .25);
+      ctx.lineWidth = Math.max(1, R * .0026);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 中层彩瓣
+    g = ctx.createLinearGradient(R * .16, 0, R * .78, 0);
+    g.addColorStop(0, rgba(c[1], .58));
+    g.addColorStop(.55, rgba(c[3], .72));
+    g.addColorStop(1, rgba(c[4], .62));
+    petalShape(.16, .775, .108 * fit);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = rgba(c[5], .18);
+    ctx.lineWidth = Math.max(1, R * .0024);
+    ctx.stroke();
+
+    // 内瓣
+    g = ctx.createLinearGradient(R * .06, 0, R * .53, 0);
+    g.addColorStop(0, rgba(c[3], .68));
+    g.addColorStop(.62, rgba(c[4], .86));
+    g.addColorStop(1, rgba(c[5], .9));
+    petalShape(.06, .525, .055 * fit);
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    // 叶脉与铅灰分隔线
+    g = ctx.createLinearGradient(R * .14, 0, R * .9, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(.5, rgba(c[5], .36));
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.beginPath();
+    ctx.moveTo(R * .15, 0);
+    ctx.lineTo(R * .89, 0);
+    ctx.strokeStyle = g;
+    ctx.lineWidth = Math.max(1, R * .003);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(4,14,12,.30)';
+    ctx.lineWidth = Math.max(1, R * .0028);
+    [-1, 1].forEach(function(s){
+      ctx.beginPath();
+      ctx.moveTo(R * .17, 0);
+      ctx.quadraticCurveTo(R * .3, s * R * .055 * fit, R * .44, s * R * .125 * fit);
+      ctx.stroke();
+    });
+
+    // 外缘珠点
+    [-1, 1].forEach(function(s){
+      ctx.beginPath();
+      ctx.arc(R * .86, s * R * .105 * fit, R * .027, 0, TAU);
+      ctx.fillStyle = rgba(s > 0 ? c[4] : c[5], .82);
+      ctx.fill();
+    });
+    ctx.beginPath();
+    ctx.arc(R * .5, 0, R * .017, 0, TAU);
+    ctx.fillStyle = rgba(c[5], .58);
+    ctx.fill();
+  }
+
+  function drawPlumePetal(pal, fit){
+    var c = pal.rgb;
+    // 羽片底
+    var g = ctx.createLinearGradient(R * .08, 0, R * .96, 0);
+    g.addColorStop(0, rgba(c[0], .92));
+    g.addColorStop(.5, rgba(c[1], .82));
+    g.addColorStop(.82, rgba(c[2], .56));
+    g.addColorStop(1, rgba(c[3], .26));
+    petalShape(.085, .955, .225 * fit);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, R * .0032);
+    ctx.strokeStyle = rgba(c[4], .24);
+    ctx.stroke();
+
+    // 羽枝（镜像弧线）
+    for(var i = 0; i < 5; i++){
+      var x = R * (.27 + i * .095);
+      var len = R * (.09 - i * .01) * fit;
+      var tipx = x + R * .068;
+      [-1, 1].forEach(function(s){
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.quadraticCurveTo(x + R * .02, s * len * .55, tipx, s * len);
+        ctx.strokeStyle = rgba(c[3], .3 - i * .03);
+        ctx.lineWidth = Math.max(1, R * .0024);
+        ctx.stroke();
+      });
+    }
+
+    // 侧羽轮廓
+    [-1, 1].forEach(function(s){
+      ctx.beginPath();
+      ctx.moveTo(R * .2, s * R * .035 * fit);
+      ctx.quadraticCurveTo(R * .48, s * R * .23 * fit, R * .78, s * R * .19 * fit);
+      ctx.strokeStyle = rgba(c[4], .22);
+      ctx.lineWidth = Math.max(1, R * .0028);
+      ctx.stroke();
+    });
+
+    // 羽眼
+    var ex = R * .635;
+    var eg = ctx.createRadialGradient(ex - R * .045, -R * .038, R * .012, ex, 0, R * .245);
+    eg.addColorStop(0, rgba(c[5], .95));
+    eg.addColorStop(.25, rgba(c[4], .96));
+    eg.addColorStop(.56, rgba(c[2], .96));
+    eg.addColorStop(1, rgba(c[0], .96));
+    ctx.beginPath();
+    ctx.ellipse(ex, 0, R * .24, R * .13 * fit, 0, 0, TAU);
+    ctx.fillStyle = eg;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, R * .004);
+    ctx.strokeStyle = rgba(c[5], .36);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(ex + R * .008, 0, R * .13, R * .064 * fit, 0, 0, TAU);
+    ctx.fillStyle = rgba(c[0], .92);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(ex + R * .012, 0, R * .066, R * .032 * fit, 0, 0, TAU);
+    ctx.fillStyle = rgba(c[5], .94);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(ex - R * .026, -R * .035 * fit, R * .036, R * .016 * fit, -.25, 0, TAU);
+    ctx.fillStyle = 'rgba(255,255,255,.66)';
+    ctx.fill();
+
+    // 羽柄
+    var sg = ctx.createLinearGradient(R * .1, 0, R * .93, 0);
+    sg.addColorStop(0, 'rgba(255,255,255,0)');
+    sg.addColorStop(.45, rgba(c[5], .42));
+    sg.addColorStop(1, rgba(c[5], .08));
+    ctx.beginPath();
+    ctx.moveTo(R * .11, 0);
+    ctx.lineTo(R * .93, 0);
+    ctx.strokeStyle = sg;
+    ctx.lineWidth = Math.max(1, R * .003);
+    ctx.stroke();
+
+    // 顶端露珠
+    ctx.beginPath();
+    ctx.arc(R * .952, 0, R * .022, 0, TAU);
+    ctx.fillStyle = rgba(c[4], .9);
+    ctx.fill();
+    [-1, 1].forEach(function(s){
+      ctx.beginPath();
+      ctx.arc(R * .925, s * R * .058 * fit, R * .018, 0, TAU);
+      ctx.fillStyle = rgba(c[5], .82);
+      ctx.fill();
+    });
+  }
+
+  function drawCrystalPetal(pal, fit){
+    var c = pal.rgb;
+    // 中央长菱晶
+    var g = ctx.createLinearGradient(R * .05, 0, R * .97, 0);
+    g.addColorStop(0, rgba(c[0], .9));
+    g.addColorStop(.42, rgba(c[2], .9));
+    g.addColorStop(.82, rgba(c[4], .86));
+    g.addColorStop(1, rgba(c[5], .84));
+    poly([[.045, 0], [.33, -.098 * fit], [.968, 0], [.33, .098 * fit]]);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, R * .0036);
+    ctx.strokeStyle = rgba(c[5], .42);
+    ctx.stroke();
+
+    // 内层亮面
+    var ig = ctx.createLinearGradient(R * .1, 0, R * .82, 0);
+    ig.addColorStop(0, rgba(c[3], .42));
+    ig.addColorStop(.65, rgba(c[5], .64));
+    ig.addColorStop(1, 'rgba(255,255,255,.12)');
+    poly([[.12, 0], [.32, -.043 * fit], [.81, 0], [.32, .043 * fit]]);
+    ctx.fillStyle = ig;
+    ctx.fill();
+
+    // 两侧冰棱（镜像）
+    [-1, 1].forEach(function(s){
+      var sg = ctx.createLinearGradient(R * .22, 0, R * .87, 0);
+      sg.addColorStop(0, rgba(c[1], .76));
+      sg.addColorStop(.55, rgba(c[3], .68));
+      sg.addColorStop(1, rgba(c[4], .58));
+      poly([[.23, s * .05 * fit], [.48, s * .232 * fit], [.848, s * .112 * fit], [.615, s * .034 * fit]]);
+      ctx.fillStyle = sg;
+      ctx.fill();
+      ctx.lineWidth = Math.max(1, R * .0028);
+      ctx.strokeStyle = rgba(c[4], .28);
+      ctx.stroke();
+
+      // 小三角切面
+      poly([[.56, s * .09 * fit], [.80, s * .14 * fit], [.86, s * .07 * fit]]);
+      ctx.fillStyle = rgba(c[5], .26);
+      ctx.fill();
+
+      // 外缘冰珠
+      ctx.beginPath();
+      ctx.arc(R * .89, s * R * .085 * fit, R * .017, 0, TAU);
+      ctx.fillStyle = rgba(c[5], .85);
+      ctx.fill();
+    });
+
+    // 中轴高光
+    ctx.beginPath();
+    ctx.moveTo(R * .08, 0);
+    ctx.lineTo(R * .93, 0);
+    ctx.strokeStyle = 'rgba(255,255,255,.42)';
+    ctx.lineWidth = Math.max(1, R * .0028);
+    ctx.stroke();
+
+    // 小菱形亮点
+    ctx.save();
+    ctx.translate(R * .38, 0);
+    ctx.rotate(Math.PI / 4);
+    var dsz = R * .032;
+    ctx.fillStyle = rgba(c[5], .7);
+    ctx.fillRect(-dsz / 2, -dsz / 2, dsz, dsz);
+    ctx.restore();
+  }
+
+  function drawHub(pal){
+    var r = R * .072;
+    var g = ctx.createRadialGradient(-r * .35, -r * .35, r * .05, 0, 0, r);
+    g.addColorStop(0, '#fff8e6');
+    g.addColorStop(.35, pal.colors[4]);
+    g.addColorStop(.82, pal.colors[1]);
+    g.addColorStop(1, pal.colors[0]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, TAU);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.2, R * .0055);
+    ctx.strokeStyle = 'rgba(255,244,218,.56)';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r * .46, 0, TAU);
+    ctx.fillStyle = 'rgba(3,14,11,.72)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r * .16, 0, TAU);
+    ctx.fillStyle = 'rgba(255,248,230,.95)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, R * .108, 0, TAU);
+    ctx.strokeStyle = rgba(pal.rgb[4], .34);
+    ctx.lineWidth = Math.max(1, R * .003);
+    ctx.stroke();
+  }
+
+  function drawPattern(pat, pal, fit){
+    var n = state.sym, step = TAU / n;
+    for(var k = 0; k < n; k++){
+      ctx.save();
+      ctx.rotate(k * step);
+      if(pat === 'rose') drawRosePetal(pal, fit);
+      else if(pat === 'plume') drawPlumePetal(pal, fit);
+      else drawCrystalPetal(pal, fit);
+      ctx.restore();
+    }
+    drawHub(pal);
+  }
+
+  /* ============================================================
+     五、碎光（交互撒入的彩色光点）
+     ============================================================ */
+  function drawBeadAt(angle, rr, rad, color, alpha, seed){
+    var x = Math.cos(angle) * rr * R;
+    var y = Math.sin(angle) * rr * R;
+    ctx.fillStyle = color;
+    ctx.globalAlpha = alpha * .22;
+    ctx.beginPath();
+    ctx.arc(x, y, rad * 2.5, 0, TAU);
+    ctx.fill();
+    ctx.globalAlpha = alpha * .42;
+    ctx.beginPath();
+    ctx.arc(x, y, rad * 1.55, 0, TAU);
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.arc(x, y, rad, 0, TAU);
+    ctx.fill();
+    ctx.globalAlpha = alpha * .82;
+    ctx.fillStyle = 'rgba(255,255,255,.96)';
+    ctx.beginPath();
+    ctx.arc(x - rad * .28, y - rad * .32, rad * .34, 0, TAU);
+    ctx.fill();
+  }
+
+  function drawBeads(pal, t){
+    if(!state.beads.length) return;
+    var n = state.sym, step = TAU / n;
+    var density = Math.max(.7, Math.min(1, 1.18 - n * .03));
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for(var i = 0; i < state.beads.length; i++){
+      var b = state.beads[i];
+      var age = Math.max(0, Math.min(1, (t - b.born) / 520));
+      var ease = 1 - Math.pow(1 - age, 3);
+      var tw = .78 + .22 * Math.sin(t * .002 + b.seed);
+      var alpha = Math.min(1, b.alpha * ease * tw) * Math.max(.76, density);
+      var rad = b.size * R * (.7 + .3 * ease) * density;
+      var col = pal.colors[b.ci];
+
+      // 归一到基本对称域 [0, π/n]
+      var a = ((b.angle % step) + step) % step;
+      if(a > step / 2) a = step - a;
+      var onEdge = a < .004 || Math.abs(a - step / 2) < .004;
+      for(var k = 0; k < n; k++){
+        var base = k * step;
+        drawBeadAt(base + a, b.rr, rad, col, alpha, b.seed);
+        if(!onEdge) drawBeadAt(base - a, b.rr, rad, col, alpha, b.seed);
+      }
+    }
+    ctx.restore();
+  }
+
+  /* ============================================================
+     六、整帧绘制
+     ============================================================ */
+  function paintScene(t, targetCtx, w, h, ratio){
+    var old = { ctx: ctx, W: W, H: H, R: R, DPR: DPR };
+    ctx = targetCtx; W = w; H = h; R = w / 2; DPR = ratio;
+
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var pal = PALETTES[state.palette];
+    var pat = state.pattern;
+    var cx = w / 2, cy = h / 2;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * .982, 0, TAU);
+    ctx.clip();
+
+    // 底：深色玻璃
+    var bg = ctx.createRadialGradient(cx * .9, cy * .8, R * .03, cx, cy, R * 1.08);
+    bg.addColorStop(0, pal.bg1);
+    bg.addColorStop(.52, pal.bg0);
+    bg.addColorStop(1, '#010504');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    drawAmbient(t, pal);
+
+    var breathe = 1 + Math.sin(t * .00075) * .012 + state.pulse * .035;
+    var fit = fitFor(state.sym);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(state.rotation);
+    ctx.scale(breathe, breathe);
+    drawPattern(pat, pal, fit);
+    drawBeads(pal, t);
+    ctx.restore();
+
+    // 镜片边缘暗角
+    var vg = ctx.createRadialGradient(cx, cy, R * .58, cx, cy, R);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(.82, 'rgba(0,0,0,.14)');
+    vg.addColorStop(1, 'rgba(0,0,0,.72)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, w, h);
+
+    // 内侧玻璃边
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * .968, 0, TAU);
+    ctx.strokeStyle = 'rgba(247,225,178,.20)';
+    ctx.lineWidth = Math.max(1, R * .008);
+    ctx.stroke();
+
+    ctx.restore();
+
+    ctx = old.ctx; W = old.W; H = old.H; R = old.R; DPR = old.DPR;
+  }
+
+  function updateReadout(){
+    var deg = Math.round((((state.rotation * 180 / Math.PI) % 360) + 360) % 360);
+    if(deg !== state.lastDeg){
+      state.lastDeg = deg;
+      els.degree.textContent = '旋转 ' + String(deg).padStart(3, '0') + '°';
+    }
+  }
+
+  var rafId = 0;
+  function frame(now){
+    if(!state.visible){ rafId = 0; return; }
+    if(!state.lastTime) state.lastTime = now;
+    var dt = Math.max(0, Math.min(48, now - state.lastTime)) / 1000;
+    state.lastTime = now;
+
+    if(state.spin && !state.dragging){
+      state.rotation += state.speed * dt;
+    }
+    if(state.pulse > .001){
+      state.pulse *= Math.pow(.02, dt);
+    } else {
+      state.pulse = 0;
+    }
+
+    if(W > 0){
+      paintScene(now, ctx, W, H, DPR);
+      updateReadout();
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+  function startLoop(){
+    if(rafId) return;
+    state.lastTime = 0;
+    rafId = requestAnimationFrame(frame);
+  }
+  function stopLoop(){
+    if(rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  /* ============================================================
+     七、提示 / 状态 / 清屏辅助
+     ============================================================ */
+  var toastTimer = 0;
+  function toast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ els.toast.classList.remove('show'); }, 2300);
+  }
+  function setStatus(msg){
+    els.statusLine.textContent = msg;
+  }
+  function updateStats(){
+    els.beadLabel.textContent = String(state.beads.length).padStart(2, '0');
+  }
+  function addBead(rr, angle, sizeOverride){
+    if(state.beads.length >= BEAD_CAP){
+      state.beads.splice(0, state.beads.length - BEAD_CAP + 1);
+    }
+    var ci = 2 + Math.floor(Math.random() * 4);
+    state.beads.push({
+      rr: Math.max(.13, Math.min(.945, rr)),
+      angle: angle,
+      size: sizeOverride || (.011 + Math.random() * .016),
+      ci: ci,
+      alpha: .82 + Math.random() * .18,
+      seed: Math.random() * 10,
+      born: performance.now()
+    });
+    state.pulse = Math.min(1, state.pulse + .22);
+    updateStats();
+  }
+
+  function scatterAtPointer(clientX, clientY){
+    var rect = els.lens.getBoundingClientRect();
+    var dx = clientX - (rect.left + rect.width / 2);
+    var dy = clientY - (rect.top + rect.height / 2);
+    var half = rect.width / 2;
+    if(Math.hypot(dx, dy) > half * .985) return;
+    var rr = Math.max(.13, Math.min(.94, Math.hypot(dx, dy) / half));
+    var angle = Math.atan2(dy, dx) - state.rotation;
+    addBead(rr, angle, .014 + Math.random() * .012);
+    setStatus('指尖落下一点光 · 镜中同时亮了 ' + (state.sym * 2) + ' 个位置。');
+    toast('✦ 在指尖落下一粒碎光');
+  }
+
+  function scatterRandom(n, quiet){
+    for(var i = 0; i < n; i++){
+      addBead(.16 + Math.random() * .77, Math.random() * TAU, .01 + Math.random() * .016);
+    }
+    setStatus('撒下一把碎光 · 镜中又亮了几分。');
+    if(!quiet) toast('✦ 撒下一把碎光 · 镜中开出了新的星点');
+  }
+
+  /* ============================================================
+     八、调镜台 UI 渲染与事件
+     ============================================================ */
+  function makePatternButtons(){
+    Object.keys(PATTERNS).forEach(function(id){
+      var p = PATTERNS[id];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pattern-btn';
+      b.dataset.pattern = id;
+      b.setAttribute('aria-pressed', id === state.pattern ? 'true' : 'false');
+      b.innerHTML = p.svg + '<b>' + p.name + '</b><small>' + p.en + '</small>';
+      b.addEventListener('click', function(){ setPattern(id); });
+      els.patternGrid.appendChild(b);
+    });
+  }
+
+  function makeSymButtons(){
+    SYM_OPTIONS.forEach(function(n){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sym-btn';
+      b.dataset.sym = String(n);
+      b.textContent = String(n);
+      b.setAttribute('aria-pressed', n === state.sym ? 'true' : 'false');
+      b.addEventListener('click', function(){ setSym(n); });
+      els.symRow.appendChild(b);
+    });
+  }
+
+  function makePaletteButtons(){
+    PALETTES.forEach(function(p, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'palette-btn';
+      b.dataset.pal = String(i);
+      b.setAttribute('aria-pressed', i === state.palette ? 'true' : 'false');
+      var dots = p.colors.map(function(c){ return '<i style="background:' + c + '"></i>'; }).join('');
+      b.innerHTML = '<span class="pal-top"><b>' + p.name + '</b><small>' + p.en + '</small></span><span class="swatches" aria-hidden="true">' + dots + '</span>';
+      b.addEventListener('click', function(){ setPalette(i); });
+      els.paletteGrid.appendChild(b);
+    });
+  }
+
+  function pressed(container, dataKey, value){
+    var btns = container.querySelectorAll('button');
+    for(var i = 0; i < btns.length; i++){
+      btns[i].setAttribute('aria-pressed', btns[i].dataset[dataKey] === String(value) ? 'true' : 'false');
+    }
+  }
+
+  function setPattern(id){
+    if(!PATTERNS[id]) return;
+    state.pattern = id;
+    state.pulse = Math.min(1, state.pulse + .6);
+    els.patternLabel.textContent = PATTERNS[id].name;
+    pressed(els.patternGrid, 'pattern', id);
+    setStatus('换上「' + PATTERNS[id].name + '」镜片 · ' + PATTERNS[id].line + '。');
+    toast('镜片已换 · ' + PATTERNS[id].name + ' · ' + PATTERNS[id].line);
+  }
+
+  function setSym(n){
+    if(SYM_OPTIONS.indexOf(n) < 0) return;
+    state.sym = n;
+    state.pulse = Math.min(1, state.pulse + .45);
+    els.symLabel.textContent = String(n);
+    pressed(els.symRow, 'sym', n);
+    setStatus('镜面调到 ' + n + ' 重对称 · 花瓣重新排开。');
+    toast(n + ' 重对称 · ' + (n >= 12 ? '花瓣更密了' : (n <= 6 ? '花瓣更舒展了' : '镜面换了一副骨架')));
+  }
+
+  function setPalette(i){
+    if(!PALETTES[i]) return;
+    state.palette = i;
+    var p = PALETTES[i];
+    document.documentElement.style.setProperty('--glow', p.glow);
+    state.pulse = Math.min(1, state.pulse + .45);
+    pressed(els.paletteGrid, 'pal', i);
+    setStatus('色玻璃换成「' + p.name + '」· 镜筒里的光也跟着变了。');
+    toast('色玻璃已换 · ' + p.name + ' ' + p.en);
+  }
+
+  function syncSpeedUI(){
+    var v = Number(els.speedRange.value) || 0;
+    els.speedRange.style.setProperty('--fill', v + '%');
+    els.speedOut.textContent = v < 1 ? '静止' : (v < 35 ? '慢转' : (v < 70 ? '中速' : '飞转'));
+    state.speed = v < 1 ? 0 : .025 + (v / 100) * .37;
+  }
+
+  function setSpin(on, quiet){
+    state.spin = !!on;
+    els.spinToggle.textContent = state.spin ? '暂停旋转' : '继续旋转';
+    els.spinToggle.classList.toggle('is-paused', !state.spin);
+    els.spinToggle.setAttribute('aria-pressed', state.spin ? 'false' : 'true');
+    if(!quiet){
+      toast(state.spin ? '镜筒继续转动' : '镜筒停在这一刻');
+      setStatus(state.spin ? '镜筒继续转动 · 每一帧都是新的花。' : '镜筒已暂停 · 可以慢慢看这一朵。');
+    }
+  }
+
+  function resetAll(){
+    state.pattern = 'rose';
+    state.palette = 0;
+    state.sym = 8;
+    state.rotation = 0.32;
+    state.beads = [];
+    state.pulse = 1;
+
+    els.patternLabel.textContent = PATTERNS.rose.name;
+    els.symLabel.textContent = '8';
+    pressed(els.patternGrid, 'pattern', 'rose');
+    pressed(els.symRow, 'sym', 8);
+    pressed(els.paletteGrid, 'pal', 0);
+    document.documentElement.style.setProperty('--glow', PALETTES[0].glow);
+
+    els.speedRange.value = '22';
+    syncSpeedUI();
+    setSpin(!reduceMotion, true);
+    updateStats();
+    setStatus('镜筒重新装好 · 从第一束光开始。');
+    toast('重新装镜 · 一切回到最初');
+  }
+
+  /* ============================================================
+     九、镜筒交互（拖动旋转 / 轻点撒光 / 键盘）
+     ============================================================ */
+  var drag = null;
+
+  function localPoint(e){
+    var rect = els.lens.getBoundingClientRect();
+    return {
+      x: e.clientX - (rect.left + rect.width / 2),
+      y: e.clientY - (rect.top + rect.height / 2),
+      rect: rect
+    };
+  }
+  function updateSheen(p){
+    var mx = Math.max(0, Math.min(100, (p.x / p.rect.width + .5) * 100));
+    var my = Math.max(0, Math.min(100, (p.y / p.rect.height + .5) * 100));
+    els.lens.style.setProperty('--mx', mx.toFixed(1) + '%');
+    els.lens.style.setProperty('--my', my.toFixed(1) + '%');
+  }
+
+  els.lens.addEventListener('pointerdown', function(e){
+    if(e.button !== undefined && e.button !== 0) return;
+    var p = localPoint(e);
+    drag = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastAng: Math.atan2(p.y, p.x),
+      moved: 0
+    };
+    try{ els.lens.setPointerCapture(e.pointerId); }catch(err){}
+    state.dragging = true;
+    els.lens.classList.add('dragging');
+    updateSheen(p);
+    try{ els.lens.focus({ preventScroll:true }); }catch(err){}
+  });
+
+  els.lens.addEventListener('pointermove', function(e){
+    var p = localPoint(e);
+    updateSheen(p);
+    if(!drag || drag.id !== e.pointerId) return;
+    var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+    var dist = Math.hypot(dx, dy);
+    if(dist > drag.moved) drag.moved = dist;
+    if(drag.moved > 5){
+      var ang = Math.atan2(p.y, p.x);
+      var da = ang - drag.lastAng;
+      while(da > Math.PI) da -= TAU;
+      while(da < -Math.PI) da += TAU;
+      state.rotation += da;
+      drag.lastAng = ang;
+      state.pulse = Math.min(1, state.pulse + Math.abs(da) * .018);
+      if(dist > 14){
+        setStatus('镜筒转动中 · 当前 ' + String(((state.rotation * 180 / Math.PI) % 360 + 360) % 360).split('.')[0] + '°');
+      }
+    }
+  });
+
+  function endDrag(e){
+    if(!drag || drag.id !== e.pointerId) return;
+    var wasTap = (e.type === 'pointerup' && drag.moved <= 6);
+    var id = drag.id;
+    drag = null;
+    state.dragging = false;
+    els.lens.classList.remove('dragging');
+    try{ els.lens.releasePointerCapture(id); }catch(err){}
+    if(wasTap) scatterAtPointer(e.clientX, e.clientY);
+  }
+  els.lens.addEventListener('pointerup', endDrag);
+  els.lens.addEventListener('pointercancel', function(e){
+    if(drag && drag.id === e.pointerId){
+      try{ els.lens.releasePointerCapture(e.pointerId); }catch(err){}
+    }
+    drag = null;
+    state.dragging = false;
+    els.lens.classList.remove('dragging');
+  });
+  els.lens.addEventListener('pointerleave', function(){
+    if(!drag) els.lens.style.removeProperty('--mx'), els.lens.style.removeProperty('--my');
+  });
+
+  els.lens.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowDown'){
+      state.rotation -= .16; e.preventDefault();
+      setStatus('方向键转镜 · 一格一格地看。');
+    } else if(e.key === 'ArrowRight' || e.key === 'ArrowUp'){
+      state.rotation += .16; e.preventDefault();
+      setStatus('方向键转镜 · 一格一格地看。');
+    } else if(e.key === ' ' || e.key === 'Enter'){
+      e.preventDefault();
+      scatterRandom(3, false);
+    }
+  });
+
+  /* ============================================================
+     十、收藏明信片（PNG 导出）
+     ============================================================ */
+  function exportPostcard(){
+    var size = 1000;
+    var hi = document.createElement('canvas');
+    hi.width = size; hi.height = size;
+    var hiCtx = hi.getContext('2d');
+    paintScene(performance.now(), hiCtx, size, size, 1);
+
+    var out = document.createElement('canvas');
+    out.width = 1200; out.height = 1500;
+    var c = out.getContext('2d');
+    var pal = PALETTES[state.palette];
+    var pat = PATTERNS[state.pattern];
+
+    var bg = c.createLinearGradient(0, 0, 1200, 1500);
+    bg.addColorStop(0, '#0a211b');
+    bg.addColorStop(.55, '#06130f');
+    bg.addColorStop(1, '#030b09');
+    c.fillStyle = bg;
+    c.fillRect(0, 0, 1200, 1500);
+
+    var glow = c.createRadialGradient(600, 820, 70, 600, 820, 620);
+    glow.addColorStop(0, 'rgba(' + pal.glowRgb[0] + ',' + pal.glowRgb[1] + ',' + pal.glowRgb[2] + ',.17)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = glow;
+    c.fillRect(0, 0, 1200, 1500);
+
+    c.strokeStyle = 'rgba(227,202,148,.34)';
+    c.lineWidth = 2;
+    c.strokeRect(46, 46, 1108, 1408);
+    c.strokeStyle = 'rgba(227,202,148,.13)';
+    c.lineWidth = 1;
+    c.strokeRect(60, 60, 1080, 1380);
+
+    c.textAlign = 'center';
+    c.fillStyle = '#c9a66b';
+    c.font = '500 23px ' + FONT_MONO;
+    c.fillText('每日一页  ·  DAILY PAGE  ·  2026.12.28', 600, 140);
+
+    c.fillStyle = '#efd69e';
+    c.font = '600 92px ' + FONT_SERIF;
+    c.fillText('琉璃万花筒', 600, 258);
+
+    c.fillStyle = 'rgba(241,232,213,.64)';
+    c.font = '400 22px ' + FONT_MONO;
+    c.fillText('K A L E I D O S C O P E   A T E L I E R', 600, 314);
+
+    c.strokeStyle = 'rgba(227,202,148,.28)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(430, 340);
+    c.lineTo(770, 340);
+    c.stroke();
+
+    var cx = 600, cy = 816, rad = 382;
+    c.beginPath();
+    c.arc(cx, cy, rad + 17, 0, TAU);
+    c.strokeStyle = 'rgba(240,215,159,.22)';
+    c.lineWidth = 1.5;
+    c.stroke();
+
+    c.save();
+    c.beginPath();
+    c.arc(cx, cy, rad, 0, TAU);
+    c.clip();
+    c.drawImage(hi, cx - rad, cy - rad, rad * 2, rad * 2);
+    c.restore();
+
+    var ring = c.createLinearGradient(cx - rad, cy - rad, cx + rad, cy + rad);
+    ring.addColorStop(0, '#5c4427');
+    ring.addColorStop(.25, '#e7cd97');
+    ring.addColorStop(.5, '#866538');
+    ring.addColorStop(.75, '#ead29c');
+    ring.addColorStop(1, '#5c4427');
+    c.beginPath();
+    c.arc(cx, cy, rad + 7, 0, TAU);
+    c.strokeStyle = ring;
+    c.lineWidth = 14;
+    c.stroke();
+    c.beginPath();
+    c.arc(cx, cy, rad + 16, 0, TAU);
+    c.strokeStyle = 'rgba(240,215,159,.22)';
+    c.lineWidth = 1.5;
+    c.stroke();
+
+    c.fillStyle = 'rgba(241,232,213,.78)';
+    c.font = '500 27px ' + FONT_SERIF;
+    c.fillText(pat.name + '  ·  ' + pal.name + '  ·  ' + state.sym + ' 重对称', 600, 1308);
+
+    c.fillStyle = 'rgba(241,232,213,.46)';
+    c.font = '400 19px ' + FONT_MONO;
+    c.fillText('拖动镜筒旋转  ·  轻点镜面撒光', 600, 1358);
+
+    c.fillStyle = '#c9a66b';
+    c.font = '500 19px ' + FONT_MONO;
+    c.fillText('DAILY PAGE  /  NO. 012', 600, 1420);
+
+    out.toBlob(function(blob){
+      if(!blob){
+        toast('导出没有成功，请再试一次');
+        return;
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = '琉璃万花筒_2026-12-28.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2500);
+      setStatus('明信片已收藏 · 琉璃万花筒_2026-12-28.png');
+      toast('✦ 明信片已收藏为 PNG 图片');
+    }, 'image/png');
+  }
+
+  /* ============================================================
+     十一、绑定按钮 / 启动
+     ============================================================ */
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  state.spin = !reduceMotion;
+
+  makePatternButtons();
+  makeSymButtons();
+  makePaletteButtons();
+  syncSpeedUI();
+  setSpin(state.spin, true);
+  updateStats();
+  document.documentElement.style.setProperty('--glow', PALETTES[0].glow);
+
+  els.spinToggle.addEventListener('click', function(){ setSpin(!state.spin, false); });
+  els.speedRange.addEventListener('input', function(){
+    syncSpeedUI();
+    if(!state.spin){
+      setStatus('转速已调到「' + els.speedOut.textContent + '」· 点「继续旋转」让镜筒转起来。');
+    } else {
+      setStatus('镜筒转速：' + els.speedOut.textContent + '。');
+    }
+  });
+  els.scatterBtn.addEventListener('click', function(){ scatterRandom(9, false); });
+  els.saveBtn.addEventListener('click', exportPostcard);
+  els.resetBtn.addEventListener('click', resetAll);
+
+  document.addEventListener('visibilitychange', function(){
+    state.visible = !document.hidden;
+    if(state.visible) startLoop(); else stopLoop();
+  });
+
+  if(window.ResizeObserver){
+    new ResizeObserver(function(){
+      resizeCanvas();
+      if(!rafId && state.visible) startLoop();
+    }).observe(els.lens);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', function(){ setTimeout(resizeCanvas, 180); });
+
+  resizeCanvas();
+  startLoop();
+})();
+</script>
+</body>
+</html>

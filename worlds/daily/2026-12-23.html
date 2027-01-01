@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#efe2cc">
+<meta name="description" content="每日一页 · 2026.12.23 · 一席茶事：一间放在浏览器里的中式功夫茶计时台，择茶、候汤、出汤，单文件离线可用。">
+<title>每日一页 · 一席茶事 | 2026.12.23</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  :root{
+    --paper:#f4ead7;--card:#fbf5e8;--ink:#2b2520;--ink2:#5d5146;--muted:#8b7d6d;
+    --red:#b4432c;--red-deep:#8f3220;--gold:#b8893b;--celadon:#6e9483;--line:rgba(43,37,32,.14);
+    --serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC","SimSun",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  body{
+    font-family:var(--sans);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1100px 620px at 10% -10%, #fdf6e7 0%, rgba(253,246,231,0) 60%),
+      radial-gradient(1000px 700px at 102% 112%, #e6d3b3 0%, rgba(230,211,179,0) 55%),
+      #efe2cc;
+    min-height:100vh;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.42;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+    background-size:140px 140px;
+  }
+  button{font-family:inherit}
+  button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+  .page{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:26px 24px 24px}
+
+  /* ---------- 报头 ---------- */
+  .masthead{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+  .seal{
+    flex:0 0 auto;width:60px;height:60px;border-radius:9px;padding:8px 6px;
+    background:linear-gradient(145deg,#c64e34,#a23822);color:#fbf0dc;
+    display:grid;grid-template-columns:1fr 1fr;place-items:center;
+    font-family:var(--serif);font-weight:700;font-size:17px;line-height:1;letter-spacing:0;
+    box-shadow:0 6px 16px rgba(160,55,34,.28), inset 0 0 0 2px rgba(255,240,220,.45), inset 0 0 0 4px rgba(160,55,34,.9);
+    transform:rotate(-2deg);user-select:none;
+  }
+  .seal span{display:block}
+  .mast-text{flex:1 1 auto;min-width:0}
+  .kicker{margin:0 0 2px;font-size:12.5px;letter-spacing:.18em;color:var(--red-deep);font-weight:600}
+  h1{margin:0;font-family:var(--serif);font-size:clamp(30px,3.6vw,40px);font-weight:700;letter-spacing:.12em;line-height:1.15;color:var(--ink)}
+  .sub{margin:4px 0 0;font-size:13.5px;color:var(--ink2);letter-spacing:.02em}
+  .head-meta{flex:0 0 auto;text-align:right;font-size:12px;color:var(--muted);border-left:1px solid var(--line);padding-left:16px;line-height:1.7}
+  .head-meta b{display:block;color:var(--ink2);font-weight:600;letter-spacing:.06em}
+
+  /* ---------- 布局 ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:22px;align-items:stretch}
+
+  /* ---------- 左侧茶席 ---------- */
+  .stage{
+    position:relative;overflow:hidden;min-height:606px;border-radius:22px;
+    display:flex;flex-direction:column;align-items:center;padding:18px 22px 14px;
+    background:radial-gradient(120% 90% at 50% 40%, #f8eedb 0%, #eee0c8 52%, #e2d0b1 100%);
+    border:1px solid rgba(120,95,65,.22);
+    box-shadow:0 18px 40px -18px rgba(80,55,30,.35), inset 0 0 0 1px rgba(255,250,235,.6);
+  }
+  .sun{
+    position:absolute;right:9%;top:9%;width:108px;height:108px;border-radius:50%;z-index:0;pointer-events:none;
+    background:radial-gradient(circle at 38% 35%, #db6f4e, #b4432c 62%, #97341f);
+    opacity:.86;box-shadow:0 0 46px rgba(180,67,44,.26);
+  }
+  .plum{position:absolute;left:-8px;top:36px;width:210px;height:152px;z-index:0;pointer-events:none;opacity:.86}
+  .mountains{position:absolute;left:0;right:0;bottom:0;width:100%;height:190px;z-index:0;pointer-events:none}
+  #steam{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+
+  .stage-top{position:relative;z-index:4;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .badge{
+    font-size:12.5px;padding:5px 12px;border-radius:999px;letter-spacing:.06em;color:var(--ink2);
+    background:rgba(255,249,237,.74);border:1px solid rgba(43,37,32,.16);backdrop-filter:blur(2px);white-space:nowrap;
+  }
+  .badge.ghost{background:rgba(255,249,237,.4);color:var(--red-deep);font-weight:600}
+
+  .bowl-wrap{position:relative;z-index:2;flex:0 0 auto;width:252px;height:252px;margin-top:26px;display:grid;place-items:center}
+  .ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .ring-track{fill:none;stroke:rgba(120,85,50,.14);stroke-width:2}
+  .ring-dots{fill:none;stroke:rgba(120,85,50,.26);stroke-width:1.2;stroke-dasharray:1 9;stroke-linecap:round}
+  .ring-bar{
+    fill:none;stroke:url(#ringGrad);stroke-width:4;stroke-linecap:round;
+    stroke-dasharray:728.85;stroke-dashoffset:728.85;
+    transform:rotate(-90deg);transform-origin:130px 130px;
+  }
+  .stage.pouring .ring-bar{filter:drop-shadow(0 0 6px rgba(180,67,44,.55))}
+  .gaiwan{
+    position:relative;width:188px;height:188px;
+    filter:drop-shadow(0 12px 16px rgba(80,55,25,.28));
+    transition:transform .45s cubic-bezier(.22,.8,.3,1);
+  }
+  .gaiwan svg{display:block;width:100%;height:100%}
+  .stage.brewing .gaiwan{transform:scale(1.015)}
+  .stage.pouring .gaiwan{transform:scale(1.035)}
+  .ripples{
+    position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
+    overflow:hidden;pointer-events:none;opacity:0;transition:opacity .5s;
+  }
+  .stage.brewing .ripples{opacity:1}
+  .ripples span{
+    position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);
+    transform:scale(.15);opacity:0;animation:ripple 3.2s linear infinite;
+  }
+  .ripples span:nth-child(2){animation-delay:1.05s}
+  .ripples span:nth-child(3){animation-delay:2.1s}
+  @keyframes ripple{
+    0%{transform:scale(.14);opacity:0}
+    16%{opacity:.75}
+    100%{transform:scale(1);opacity:0}
+  }
+  .lid{
+    position:absolute;left:0;bottom:26px;z-index:3;width:52px;height:52px;border-radius:50%;
+    background:radial-gradient(circle at 36% 32%, #eef5ef, #c2d6cb 45%, #8eab9c 88%);
+    box-shadow:0 6px 10px rgba(70,50,25,.25), inset 0 0 0 1px rgba(255,255,255,.5);
+  }
+  .lid::after{
+    content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;
+    background:radial-gradient(circle at 36% 32%, #fffdf6, #dfd3ba 70%, #bfb093);
+    box-shadow:0 2px 4px rgba(70,50,25,.3);
+  }
+
+  .timer-block{position:relative;z-index:4;text-align:center;margin-top:14px}
+  .phase{
+    display:inline-block;font-family:var(--serif);font-size:14px;font-weight:700;letter-spacing:.26em;
+    padding:3px 10px 3px 14px;border-radius:999px;color:var(--red-deep);
+    background:rgba(180,67,44,.1);transition:background .3s,color .3s,box-shadow .3s;
+  }
+  .stage[data-phase="pour"] .phase{background:var(--red);color:#fff7e8;box-shadow:0 4px 12px rgba(180,67,44,.35)}
+  .digits{
+    font-family:var(--serif);font-size:clamp(42px,4.6vw,54px);font-weight:700;letter-spacing:.06em;
+    line-height:1.08;margin-top:2px;color:var(--ink);font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(255,255,255,.5);
+  }
+  .stage[data-phase="pour"] .digits{color:var(--red)}
+  .steep-note{font-size:12.5px;color:var(--ink2);letter-spacing:.05em;min-height:20px}
+  .poem{
+    position:relative;z-index:4;margin:13px 0 0;font-family:var(--serif);font-size:14px;
+    letter-spacing:.08em;color:var(--ink2);text-align:center;
+  }
+  .poem cite{display:block;font-style:normal;font-size:11.5px;color:var(--muted);letter-spacing:.12em;margin-top:1px}
+  .stage-foot{
+    position:relative;z-index:4;margin-top:auto;padding-top:12px;width:100%;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--ink2);
+  }
+  .stage-foot > span{
+    display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;line-height:1.6;
+    background:rgba(255,249,237,.62);border:1px solid rgba(120,95,65,.14);backdrop-filter:blur(2px);
+  }
+  .mini{
+    appearance:none;border:1px solid rgba(180,67,44,.35);background:#fffaf0;
+    border-radius:999px;padding:1px 9px;font-size:12px;color:var(--red-deep);cursor:pointer;line-height:1.5;
+    transition:background .2s,border-color .2s;
+  }
+  .mini:hover{background:#fff3e0;border-color:rgba(180,67,44,.65)}
+
+  /* ---------- 右侧操作台 ---------- */
+  .panel{
+    position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+    padding:20px 22px 16px;border-radius:22px;
+    background:linear-gradient(180deg, rgba(252,246,234,.97), rgba(248,239,223,.97));
+    border:1px solid rgba(120,95,65,.2);
+    box-shadow:0 18px 40px -18px rgba(80,55,30,.3), inset 0 0 0 1px rgba(255,250,235,.7);
+  }
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .panel-head h2{margin:0;font-family:var(--serif);font-size:19px;letter-spacing:.14em;font-weight:700}
+  .panel-head h2::before{content:"◈";color:var(--red);font-size:11px;margin-right:7px;vertical-align:2px}
+  .hint{font-size:12px;color:var(--muted);white-space:nowrap}
+
+  .tea-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tea-card{
+    appearance:none;font:inherit;color:inherit;text-align:left;cursor:pointer;
+    display:flex;align-items:center;gap:9px;min-height:48px;padding:8px 10px;border-radius:12px;
+    border:1px solid rgba(60,45,30,.14);background:rgba(255,252,245,.66);
+    transition:transform .18s ease,border-color .18s,box-shadow .18s,background .18s;
+  }
+  .tea-card:hover{transform:translateY(-1px);border-color:rgba(180,67,44,.45)}
+  .tea-card[aria-checked="true"]{
+    background:#fff9ee;border-color:var(--red);
+    box-shadow:0 6px 14px -8px rgba(180,67,44,.5), inset 0 0 0 1px rgba(180,67,44,.25);
+  }
+  .tea-swatch{
+    flex:0 0 auto;width:18px;height:18px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 75%);
+    box-shadow:inset 0 0 0 1px rgba(60,40,20,.18), 0 2px 4px rgba(60,40,20,.15);
+  }
+  .ti{min-width:0;flex:1 1 auto}
+  .tea-card b{display:block;font-size:13.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+  .tea-card small{display:block;font-size:11px;color:var(--muted);line-height:1.4;white-space:nowrap}
+
+  .tea-detail{
+    display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:9px 12px;border-radius:12px;
+    font-size:12px;color:var(--ink2);line-height:1.55;
+    background:rgba(180,67,44,.055);border:1px dashed rgba(180,67,44,.25);
+  }
+  .tea-detail b{color:var(--ink);font-weight:600}
+  .tea-detail .flavor{flex:1 1 100%;font-size:12.5px}
+  .tea-detail .flavor strong{color:var(--red-deep);font-family:var(--serif);font-weight:700;letter-spacing:.04em}
+
+  .steps{list-style:none;margin:0;padding:1px 2px 0;display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .step{
+    display:inline-flex;align-items:center;gap:5px;font-size:12.5px;letter-spacing:.06em;
+    color:var(--muted);white-space:nowrap;transition:color .25s,opacity .25s;
+  }
+  .step i{
+    font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+    font-size:10px;line-height:1;font-family:Georgia,serif;border:1px solid currentColor;transition:all .25s;
+  }
+  .step.active{color:var(--red-deep);font-weight:600}
+  .step.active i{background:var(--red);border-color:var(--red);color:#fff6e8;box-shadow:0 0 0 3px rgba(180,67,44,.14)}
+  .step.off{opacity:.4;text-decoration:line-through;text-decoration-color:rgba(120,90,60,.45)}
+
+  .switch{display:inline-flex;align-items:center;gap:8px;width:fit-content;font-size:12.5px;color:var(--ink2);cursor:pointer;user-select:none;transition:opacity .2s}
+  .switch input{accent-color:var(--red);width:15px;height:15px;margin:0}
+  .switch.disabled{opacity:.55;cursor:default}
+
+  .actions{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:8px}
+  .btn{
+    appearance:none;font:inherit;font-size:13.5px;font-weight:600;letter-spacing:.04em;line-height:1.25;
+    min-height:46px;padding:10px 8px;border-radius:12px;cursor:pointer;
+    border:1px solid rgba(60,45,30,.2);background:rgba(255,251,242,.8);color:var(--ink2);
+    transition:transform .15s,box-shadow .15s,background .15s,opacity .15s,color .15s;
+  }
+  .btn:hover:not(:disabled){transform:translateY(-1px);background:#fffaf0}
+  .btn:active:not(:disabled){transform:translateY(0) scale(.985)}
+  .btn:disabled{opacity:.38;cursor:default}
+  .btn.primary{
+    background:linear-gradient(135deg,#c24e33,#9c3622);color:#fff7ea;border-color:rgba(130,40,20,.6);
+    box-shadow:0 8px 18px -8px rgba(160,55,30,.65), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .btn.primary:hover:not(:disabled){background:linear-gradient(135deg,#c9563a,#a63b25);box-shadow:0 10px 22px -8px rgba(160,55,30,.75), inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn.subtle{background:transparent}
+
+  .records-head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    border-top:1px dashed rgba(60,45,30,.18);padding-top:10px;margin-top:1px;
+  }
+  .records-head h3{margin:0;font-family:var(--serif);font-size:15px;letter-spacing:.12em}
+  .records-head span{font-size:12px;color:var(--muted)}
+  .records{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:128px;overflow:auto;scrollbar-width:thin}
+  .records li.rec{
+    display:flex;align-items:center;gap:10px;font-size:12.5px;padding:6px 10px;border-radius:9px;
+    background:rgba(255,252,245,.72);border:1px solid rgba(60,45,30,.1);animation:rise .35s ease both;
+  }
+  .rec .no{font-family:var(--serif);font-weight:700;color:var(--red-deep);letter-spacing:.04em;white-space:nowrap}
+  .rec .meta{color:var(--ink2);flex:1;min-width:0}
+  .rec .mark{color:var(--celadon);font-weight:600;font-size:11.5px;white-space:nowrap}
+  .records .empty{font-size:12.5px;color:var(--muted);padding:10px 12px;border:1px dashed rgba(60,45,30,.18);border-radius:10px;line-height:1.6}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .tip{margin:0;font-size:11.5px;color:var(--muted);line-height:1.55}
+
+  .foot{margin-top:17px;text-align:center;font-size:12px;color:var(--muted);letter-spacing:.06em;line-height:1.7}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;z-index:50;transform:translate(-50%,16px);
+    max-width:88vw;padding:9px 18px;border-radius:999px;text-align:center;
+    background:rgba(43,37,32,.92);color:#fbf2e2;font-size:13px;letter-spacing:.04em;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+    box-shadow:0 10px 24px rgba(40,25,10,.3);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:980px){
+    .layout{grid-template-columns:1fr}
+    .stage{min-height:590px}
+    .head-meta{display:none}
+    .poem{margin-top:11px}
+  }
+  @media (max-width:560px){
+    .page{padding:16px 13px 20px}
+    .masthead{gap:12px;margin-bottom:14px}
+    .seal{width:50px;height:50px;font-size:14px;padding:6px 5px;border-radius:8px}
+    h1{font-size:28px}
+    .sub{font-size:12.5px}
+    .layout{gap:14px}
+    .stage{padding:14px 14px 12px;min-height:540px;border-radius:18px}
+    .sun{width:80px;height:80px;right:7%;top:8%}
+    .plum{width:160px;height:115px;top:30px}
+    .mountains{height:150px}
+    .bowl-wrap{width:222px;height:222px;margin-top:20px}
+    .gaiwan{width:166px;height:166px}
+    .ripples{width:106px;height:106px;margin:-53px 0 0 -53px}
+    .lid{width:44px;height:44px;left:2px;bottom:22px}
+    .lid::after{width:15px;height:15px;margin:-7.5px 0 0 -7.5px}
+    .poem{font-size:12.5px;margin-top:11px}
+    .panel{padding:16px 14px 14px;border-radius:18px;gap:10px}
+    .hint{display:none}
+    .tea-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .actions{grid-template-columns:1fr 1fr}
+    .btn.primary{grid-column:1/-1}
+    .records{max-height:150px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ripples span{animation:none;opacity:.35;transform:scale(.9)}
+    .gaiwan,.btn,.tea-card{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="seal" aria-hidden="true"><span>每</span><span>日</span><span>一</span><span>页</span></div>
+    <div class="mast-text">
+      <p class="kicker">2026.12.23 · 星期三 · 岁暮</p>
+      <h1>一席茶事</h1>
+      <p class="sub">择茶 · 候汤 · 出汤 —— 一间放在浏览器里的中式功夫茶计时台</p>
+    </div>
+    <div class="head-meta">
+      <b>今日主题 · 一席茶事</b>
+      茶席计时 · 原生单文件<br>离线可用 · 无需联网
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- ============ 左：茶席 ============ -->
+    <section class="stage" id="stage" data-phase="idle" aria-label="茶席">
+      <div class="sun" aria-hidden="true"></div>
+      <svg class="plum" viewBox="0 0 220 160" aria-hidden="true">
+        <g fill="none" stroke="#3a2f28" stroke-linecap="round" opacity=".6">
+          <path d="M-8 22 C34 34 64 28 92 48 C112 62 134 70 170 64 C186 61 200 54 224 40" stroke-width="4.2"/>
+          <path d="M56 32 C62 50 76 60 84 76 C88 84 90 92 88 102" stroke-width="2.6"/>
+          <path d="M112 60 C120 48 132 40 146 30" stroke-width="2.4"/>
+          <path d="M150 66 C158 78 168 84 180 90" stroke-width="2.2"/>
+          <path d="M24 28 C30 40 28 52 22 60" stroke-width="2.2"/>
+        </g>
+        <g fill="#b4432c" opacity=".82">
+          <circle cx="84" cy="101" r="5.2"/><circle cx="146" cy="30" r="4.6"/><circle cx="181" cy="91" r="4.4"/>
+          <circle cx="22" cy="61" r="4.2"/><circle cx="88" cy="78" r="3.8"/><circle cx="170" cy="64" r="3.4"/><circle cx="112" cy="60" r="3.4"/>
+        </g>
+        <g fill="#f3d08a" opacity=".9">
+          <circle cx="84" cy="101" r="1.6"/><circle cx="146" cy="30" r="1.4"/><circle cx="181" cy="91" r="1.3"/>
+          <circle cx="22" cy="61" r="1.2"/><circle cx="88" cy="78" r="1.1"/>
+        </g>
+      </svg>
+      <svg class="mountains" viewBox="0 0 600 190" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 150 C60 120 95 132 140 110 C180 90 205 60 250 78 C290 94 310 128 350 122 C400 114 432 74 480 88 C525 100 552 136 600 118 L600 190 L0 190 Z" fill="#6f8478" opacity=".16"/>
+        <path d="M0 166 C48 150 90 158 136 140 C182 122 214 100 258 118 C306 138 334 156 380 148 C430 140 470 116 520 132 C560 144 580 160 600 152 L600 190 L0 190 Z" fill="#3f4f48" opacity=".18"/>
+        <path d="M0 180 C70 166 130 174 190 164 C260 152 320 168 390 162 C460 156 520 170 600 160 L600 190 L0 190 Z" fill="#2b352f" opacity=".2"/>
+      </svg>
+      <canvas id="steam" aria-hidden="true"></canvas>
+
+      <div class="stage-top">
+        <span class="badge" id="stageTea">西湖龙井 · 绿茶</span>
+        <span class="badge ghost" id="stageTemp">80℃</span>
+      </div>
+
+      <div class="bowl-wrap">
+        <svg class="ring" viewBox="0 0 260 260" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#c79b4a"/><stop offset="1" stop-color="#b4432c"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="130" cy="130" r="116"/>
+          <circle class="ring-dots" cx="130" cy="130" r="105"/>
+          <circle class="ring-bar" id="ringBar" cx="130" cy="130" r="116"/>
+        </svg>
+
+        <div class="gaiwan" id="gaiwan">
+          <svg viewBox="0 0 220 220" role="img" aria-label="一只青瓷盖碗，碗中盛着茶汤">
+            <defs>
+              <radialGradient id="porcelain" cx="35%" cy="30%" r="82%">
+                <stop offset="0" stop-color="#eef6f0"/><stop offset=".55" stop-color="#bdd3c7"/><stop offset="1" stop-color="#84a394"/>
+              </radialGradient>
+              <radialGradient id="teaGrad" cx="38%" cy="32%" r="82%">
+                <stop id="teaA" offset="0" stop-color="#e4d98b"/>
+                <stop id="teaB" offset=".68" stop-color="#b9bd55"/>
+                <stop id="teaC" offset="1" stop-color="#8a8f38"/>
+              </radialGradient>
+            </defs>
+            <circle cx="110" cy="110" r="96" fill="url(#porcelain)" stroke="#6d8f80" stroke-width="1.4"/>
+            <circle cx="110" cy="110" r="88" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"/>
+            <circle cx="110" cy="110" r="78" fill="#f6f1e4" stroke="#d9cfba" stroke-width="1"/>
+            <circle cx="110" cy="110" r="70" fill="url(#teaGrad)"/>
+            <circle cx="110" cy="110" r="70" fill="none" stroke="rgba(70,45,15,.2)" stroke-width="2"/>
+            <ellipse cx="86" cy="80" rx="30" ry="12" fill="rgba(255,255,255,.28)" transform="rotate(-28 86 80)"/>
+            <path d="M52 140 Q110 168 168 140" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <div class="ripples" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+        <div class="lid" aria-hidden="true"></div>
+      </div>
+
+      <div class="timer-block">
+        <div class="phase" id="phaseLabel" aria-live="polite">未起炭</div>
+        <div class="digits" id="digits">00:45</div>
+        <div class="steep-note" id="steepNote">第 1 泡 · 建议 45 秒</div>
+      </div>
+
+      <blockquote class="poem">寒夜客来茶当酒，竹炉汤沸火初红。<cite>—— 杜耒《寒夜》</cite></blockquote>
+
+      <div class="stage-foot">
+        <span>点击「点火 · 开始冲泡」候汤</span>
+        <span>声音 <button type="button" class="mini" id="soundBtn" aria-pressed="true">开</button></span>
+      </div>
+    </section>
+
+    <!-- ============ 右：操作台 ============ -->
+    <section class="panel" aria-label="冲泡操作台">
+      <div class="panel-head">
+        <h2>择一席茶</h2>
+        <span class="hint">六种茶 · 各有水温与时辰</span>
+      </div>
+
+      <div class="tea-grid" id="teaGrid" role="radiogroup" aria-label="选择茶叶"></div>
+
+      <div class="tea-detail" id="teaDetail"></div>
+
+      <ol class="steps" id="steps" aria-label="冲泡步骤">
+        <li class="step" data-step="warm"><i>一</i>温杯</li>
+        <li class="step" data-step="rinse"><i>二</i>润茶</li>
+        <li class="step" data-step="steep"><i>三</i>候汤</li>
+        <li class="step" data-step="pour"><i>四</i>出汤</li>
+        <li class="step" data-step="taste"><i>五</i>品饮</li>
+      </ol>
+
+      <label class="switch" id="warmWrap">
+        <input type="checkbox" id="warmChk" checked>
+        <span>温杯 · 润茶（约 11 秒，可跳过）</span>
+      </label>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="btnMain">点火 · 开始冲泡</button>
+        <button type="button" class="btn" id="btnSkip" disabled>跳过此步</button>
+        <button type="button" class="btn subtle" id="btnReset">重置茶席</button>
+      </div>
+
+      <div class="records-head">
+        <h3>冲泡手记</h3>
+        <span id="recSummary">尚未出汤</span>
+      </div>
+      <ol class="records" id="records" aria-live="polite">
+        <li class="empty">水将沸，席已备。出汤后，这里会记下每一泡的时辰。</li>
+      </ol>
+
+      <p class="tip">冲泡时间按家常盖碗给出，仅作参考；口味浓淡，可自行增减。</p>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    每日一页 · 2026 年 12 月 23 日 · 主题「一席茶事」 · 单文件离线作品 · HTML / CSS / 原生 JavaScript
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- 数据 ---------------- */
+  var TEAS = [
+    { id: 'longjing',   name: '西湖龙井',   kind: '绿茶',   temp: 80,  first: 45, inc: 10, light: '#e8dc9a', color: '#c9bd60', deep: '#9c9040', flavor: '豆香 · 清鲜',   note: '80℃ 水沿盏壁缓注，忌久闷。' },
+    { id: 'tieguanyin', name: '安溪铁观音', kind: '乌龙茶', temp: 100, first: 30, inc: 8,  light: '#f0cd74', color: '#cf9b33', deep: '#9f6f1f', flavor: '兰花香 · 观音韵', note: '沸水高冲激香，出汤要快。' },
+    { id: 'rougui',     name: '武夷肉桂',   kind: '岩茶',   temp: 100, first: 25, inc: 8,  light: '#dc9a5a', color: '#b0622a', deep: '#7f3d18', flavor: '桂皮香 · 岩韵',   note: '沸水环壁注水，头泡可稍短。' },
+    { id: 'shupu',      name: '云南熟普',   kind: '黑茶',   temp: 100, first: 20, inc: 6,  light: '#b96a42', color: '#86401f', deep: '#5b2411', flavor: '陈香 · 糯滑',     note: '先以沸水润茶，唤醒陈香。' },
+    { id: 'baimudan',   name: '福鼎白茶',   kind: '白茶',   temp: 95,  first: 35, inc: 8,  light: '#f3e0a6', color: '#d6b35d', deep: '#ad873a', flavor: '毫香 · 清甜',     note: '水温略降，留一分清甜。' },
+    { id: 'moli',       name: '茉莉毛尖',   kind: '花茶',   temp: 85,  first: 40, inc: 10, light: '#ecdc95', color: '#c9b654', deep: '#9a8836', flavor: '茉莉 · 鲜灵',     note: '85℃ 水，花香最怕闷熟。' }
+  ];
+
+  var WARM_MS = 6000;
+  var RINSE_MS = 5000;
+  var RING_C = 2 * Math.PI * 116;
+  var ACTIVE = { warm: true, rinse: true, steep: true };
+  var PHASE_LABEL = { idle: '未起炭', warm: '温杯洁具', rinse: '润茶洗尘', steep: '候汤', pour: '出汤', ready: '品饮 · 待续' };
+  var STEP_OF = { warm: 'warm', rinse: 'rinse', steep: 'steep', pour: 'pour', ready: 'taste' };
+
+  /* ---------------- DOM ---------------- */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var el = {
+    stage: $('#stage'), ringBar: $('#ringBar'), phaseLabel: $('#phaseLabel'), digits: $('#digits'),
+    steepNote: $('#steepNote'), stageTea: $('#stageTea'), stageTemp: $('#stageTemp'),
+    teaGrid: $('#teaGrid'), teaDetail: $('#teaDetail'), steps: $$('.step'), warmChk: $('#warmChk'), warmWrap: $('#warmWrap'),
+    btnMain: $('#btnMain'), btnSkip: $('#btnSkip'), btnReset: $('#btnReset'),
+    records: $('#records'), recSummary: $('#recSummary'), soundBtn: $('#soundBtn'), toast: $('#toast'),
+    gaiwan: $('#gaiwan'), steam: $('#steam'), teaA: $('#teaA'), teaB: $('#teaB'), teaC: $('#teaC')
+  };
+
+  /* ---------------- 状态 ---------------- */
+  var S = {
+    teaId: TEAS[0].id,
+    phase: 'idle',
+    steep: 1,
+    running: false,
+    remaining: 0,
+    total: 0,
+    warmRinse: true,
+    sound: true,
+    records: [],
+    pending: null
+  };
+
+  function tea() {
+    for (var i = 0; i < TEAS.length; i++) if (TEAS[i].id === S.teaId) return TEAS[i];
+    return TEAS[0];
+  }
+  function steepSec(n) {
+    var t = tea();
+    return Math.min(240, t.first + (Math.max(1, n) - 1) * t.inc);
+  }
+  function fmt(ms) {
+    var totalSec = Math.max(0, Math.ceil(ms / 1000));
+    var m = Math.floor(totalSec / 60), s = totalSec % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+  function fmtSecZh(sec) {
+    if (sec < 60) return sec + ' 秒';
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return s ? m + ' 分 ' + s + ' 秒' : m + ' 分';
+  }
+  function activeStepId() { return STEP_OF[S.phase] || null; }
+
+  /* ---------------- 提示条 ---------------- */
+  var toastTimer = 0;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2100);
+  }
+
+  /* ---------------- 声音（Web Audio，无外部文件） ---------------- */
+  var audioCtx = null;
+  function playChime(kind) {
+    if (!S.sound) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var t0 = audioCtx.currentTime;
+      var freqs = kind === 'done' ? [660, 990, 1320] : [520, 780];
+      var vol = kind === 'done' ? 0.13 : 0.06;
+      freqs.forEach(function (f, i) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(vol / (i + 1), t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0005, t0 + (kind === 'done' ? 1.7 : 1.0) + i * 0.12);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0); o.stop(t0 + 2.4 + i * 0.12);
+      });
+    } catch (e) { /* 静默降级 */ }
+  }
+
+  /* ---------------- 状态机 ---------------- */
+  function enterWarm() {
+    S.phase = 'warm'; S.running = true; S.total = WARM_MS; S.remaining = WARM_MS; render();
+  }
+  function enterRinse() {
+    S.phase = 'rinse'; S.running = true; S.total = RINSE_MS; S.remaining = RINSE_MS; render();
+  }
+  function enterSteep(n) {
+    S.steep = n; S.phase = 'steep'; S.running = true;
+    var sec = steepSec(n);
+    S.total = sec * 1000; S.remaining = S.total; render();
+  }
+  function enterPour() {
+    var planned = Math.round(S.total / 1000);
+    var elapsed = Math.max(1, Math.round((S.total - S.remaining) / 1000));
+    S.pending = { n: S.steep, sec: Math.min(planned, elapsed), temp: tea().temp };
+    S.phase = 'pour'; S.running = false; S.remaining = 0;
+    playChime('done'); burstSteam(); render();
+    showToast('第 ' + S.pending.n + ' 泡已到时辰，出汤！');
+  }
+  function finishActive() {
+    if (S.phase === 'warm') { playChime('soft'); enterRinse(); }
+    else if (S.phase === 'rinse') { playChime('soft'); enterSteep(1); }
+    else if (S.phase === 'steep') { enterPour(); }
+  }
+  function startSession() {
+    if (S.warmRinse) enterWarm(); else enterSteep(1);
+  }
+  function confirmPour() {
+    var rec = S.pending || { n: S.steep, sec: steepSec(S.steep), temp: tea().temp };
+    S.records.push(rec);
+    S.pending = null;
+    S.phase = 'ready'; S.steep = rec.n + 1; S.running = false; S.total = 0; S.remaining = 0;
+    render();
+    showToast('第 ' + rec.n + ' 泡已出汤，趁热饮。');
+  }
+  function mainAction() {
+    if (S.phase === 'idle') { startSession(); return; }
+    if (S.phase === 'pour') { confirmPour(); return; }
+    if (S.phase === 'ready') { enterSteep(S.steep); return; }
+    if (ACTIVE[S.phase]) {
+      S.running = !S.running;
+      render();
+      if (!S.running) showToast('已暂停，茶汤在盏中静候。');
+      else showToast('继续候汤。');
+    }
+  }
+  function skipAction() {
+    if (S.phase === 'warm') { enterRinse(); showToast('已跳过温杯，直接润茶。'); }
+    else if (S.phase === 'rinse') { enterSteep(1); showToast('已跳过润茶，开始候汤。'); }
+    else if (S.phase === 'steep') { enterPour(); }
+  }
+  function resetSession(silent) {
+    S.phase = 'idle'; S.running = false; S.steep = 1; S.records = []; S.pending = null;
+    S.total = 0; S.remaining = steepSec(1) * 1000;
+    render();
+    if (!silent) showToast('茶席已清，重新候汤。');
+  }
+  function selectTea(id) {
+    if (id === S.teaId) return;
+    var ok = TEAS.some(function (t) { return t.id === id; });
+    if (!ok) return;
+    S.teaId = id;
+    resetSession(true);
+    showToast('已换茶 · ' + tea().name + '（' + tea().temp + '℃）');
+  }
+
+  /* ---------------- 渲染 ---------------- */
+  function buildTeaCards() {
+    el.teaGrid.innerHTML = TEAS.map(function (t) {
+      return '<button type="button" class="tea-card" role="radio" aria-checked="false" data-id="' + t.id + '">' +
+        '<span class="tea-swatch" style="--c1:' + t.light + ';--c2:' + t.color + '"></span>' +
+        '<span class="ti"><b>' + t.name + '</b><small>' + t.temp + '℃ · 首泡' + t.first + '秒</small></span>' +
+        '</button>';
+    }).join('');
+  }
+
+  var lastDigits = '';
+  function updateTimerUI() {
+    var ms;
+    if (S.phase === 'idle') ms = steepSec(1) * 1000;
+    else if (S.phase === 'ready') ms = steepSec(S.steep) * 1000;
+    else if (S.phase === 'pour') ms = 0;
+    else ms = Math.max(0, S.remaining);
+    var str = fmt(ms);
+    if (str !== lastDigits) { el.digits.textContent = str; lastDigits = str; }
+
+    var p = 0;
+    if (ACTIVE[S.phase]) p = S.total > 0 ? 1 - S.remaining / S.total : 0;
+    else if (S.phase === 'pour') p = 1;
+    p = Math.max(0, Math.min(1, p));
+    el.ringBar.style.strokeDashoffset = String(RING_C * (1 - p));
+  }
+
+  function render() {
+    var t = tea();
+    el.stage.dataset.phase = S.phase;
+    el.stage.classList.toggle('brewing', !!ACTIVE[S.phase] && S.running);
+    el.stage.classList.toggle('pouring', S.phase === 'pour');
+    el.teaA.setAttribute('stop-color', t.light);
+    el.teaB.setAttribute('stop-color', t.color);
+    el.teaC.setAttribute('stop-color', t.deep);
+    el.stageTea.textContent = t.name + ' · ' + t.kind;
+    el.stageTemp.textContent = t.temp + '℃';
+    el.phaseLabel.textContent = PHASE_LABEL[S.phase];
+
+    var note = '';
+    switch (S.phase) {
+      case 'idle':  note = '第 1 泡 · 建议 ' + steepSec(1) + ' 秒'; break;
+      case 'warm':  note = '约 6 秒 · 热水烫盏'; break;
+      case 'rinse': note = '约 5 秒 · 快进快出'; break;
+      case 'steep': note = '第 ' + S.steep + ' 泡 · 建议 ' + steepSec(S.steep) + ' 秒'; break;
+      case 'pour':  note = '第 ' + S.steep + ' 泡已候好，请出汤'; break;
+      case 'ready': note = '第 ' + S.steep + ' 泡 · 建议 ' + steepSec(S.steep) + ' 秒'; break;
+    }
+    el.steepNote.textContent = note;
+
+    $$('.tea-card', el.teaGrid).forEach(function (b) {
+      b.setAttribute('aria-checked', b.dataset.id === S.teaId ? 'true' : 'false');
+    });
+
+    el.teaDetail.innerHTML = '<span><b>' + t.name + '</b> · ' + t.kind + '</span>' +
+      '<span>建议水温 <b>' + t.temp + '℃</b></span>' +
+      '<span>首泡 <b>' + t.first + ' 秒</b></span>' +
+      '<span>每泡递增 <b>+' + t.inc + ' 秒</b></span>' +
+      '<span class="flavor"><strong>' + t.flavor + '</strong>　' + t.note + '</span>';
+
+    var act = activeStepId();
+    el.steps.forEach(function (li) {
+      var st = li.dataset.step;
+      li.classList.toggle('active', st === act);
+      li.classList.toggle('off', (st === 'warm' || st === 'rinse') && !S.warmRinse);
+    });
+
+    el.warmChk.checked = S.warmRinse;
+    el.warmChk.disabled = S.phase !== 'idle';
+    el.warmWrap.classList.toggle('disabled', el.warmChk.disabled);
+
+    // 按钮
+    var mainText = '点火 · 开始冲泡';
+    if (S.phase === 'idle') mainText = '点火 · 开始冲泡';
+    else if (ACTIVE[S.phase]) mainText = S.running ? '暂停' : '继续';
+    else if (S.phase === 'pour') mainText = '已出汤 · 备下一泡';
+    else if (S.phase === 'ready') mainText = '注水 · 开始第 ' + S.steep + ' 泡';
+    el.btnMain.textContent = mainText;
+
+    if (S.phase === 'warm' || S.phase === 'rinse') { el.btnSkip.textContent = '跳过此步'; el.btnSkip.disabled = false; }
+    else if (S.phase === 'steep') { el.btnSkip.textContent = '提前出汤'; el.btnSkip.disabled = false; }
+    else { el.btnSkip.textContent = '跳过此步'; el.btnSkip.disabled = true; }
+
+    // 手记
+    if (!S.records.length) {
+      el.records.innerHTML = '<li class="empty">水将沸，席已备。出汤后，这里会记下每一泡的时辰。</li>';
+      el.recSummary.textContent = '尚未出汤';
+    } else {
+      el.records.innerHTML = S.records.map(function (r) {
+        return '<li class="rec"><span class="no">第 ' + r.n + ' 泡</span>' +
+          '<span class="meta">' + fmtSecZh(r.sec) + ' · ' + r.temp + '℃</span>' +
+          '<span class="mark">已出汤</span></li>';
+      }).join('');
+      var tot = S.records.reduce(function (a, b) { return a + b.sec; }, 0);
+      el.recSummary.textContent = '已出 ' + S.records.length + ' 泡 · 共 ' + fmtSecZh(tot);
+    }
+
+    el.soundBtn.textContent = S.sound ? '开' : '关';
+    el.soundBtn.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+
+    updateTimerUI();
+  }
+
+  /* ---------------- 茶烟（Canvas 粒子） ---------------- */
+  var sctx = el.steam.getContext('2d');
+  var SW = 0, SH = 0, SDPR = 1, ox = 0, oy = 0, ow = 78;
+  var parts = [], spawnAcc = 0, inten = 0.22;
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function resizeSteam() {
+    var sr = el.stage.getBoundingClientRect();
+    if (!sr.width || !sr.height) return;
+    SDPR = Math.min(2, window.devicePixelRatio || 1);
+    SW = sr.width; SH = sr.height;
+    el.steam.width = Math.round(SW * SDPR);
+    el.steam.height = Math.round(SH * SDPR);
+    sctx.setTransform(SDPR, 0, 0, SDPR, 0, 0);
+    var br = el.gaiwan.getBoundingClientRect();
+    ox = br.left - sr.left + br.width / 2;
+    oy = br.top - sr.top + br.height * 0.28;
+    ow = br.width;
+  }
+
+  function steamTarget() {
+    if (S.phase === 'pour') return 1.35;
+    if (ACTIVE[S.phase]) return S.running ? (S.phase === 'steep' ? 1.0 : 0.55) : 0.45;
+    if (S.phase === 'ready') return 0.3;
+    return 0.22;
+  }
+
+  function makeParticle(burst) {
+    var g = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+    return {
+      x: ox + g * ow * 0.34,
+      y: oy + (Math.random() - 0.5) * ow * 0.16,
+      vx: (Math.random() - 0.5) * (burst ? 30 : 14),
+      vy: -(14 + Math.random() * 16 + inten * 24 + (burst ? 14 : 0)),
+      r: 11 + Math.random() * 17,
+      life: 0,
+      max: 2.1 + Math.random() * 1.7,
+      ph: Math.random() * 6.28,
+      amp: 5 + Math.random() * 13,
+      sp: 0.6 + Math.random() * 0.9
+    };
+  }
+
+  function burstSteam() {
+    if (!SW || !SH) return;
+    var n = reduceMotion ? 8 : 26;
+    for (var i = 0; i < n && parts.length < 120; i++) parts.push(makeParticle(true));
+  }
+
+  function drawSteam(dt) {
+    if (!SW || !SH) return;
+    sctx.clearRect(0, 0, SW, SH);
+    var k = Math.min(1, dt / 600);
+    inten += (steamTarget() - inten) * k;
+    var rate = (reduceMotion ? 0.35 : 1) * (3 + 22 * inten);
+    spawnAcc += dt / 1000 * rate;
+    var cap = reduceMotion ? 24 : 90;
+    while (spawnAcc >= 1) {
+      spawnAcc -= 1;
+      if (parts.length < cap) parts.push(makeParticle(false));
+    }
+    if (spawnAcc > 1) spawnAcc = 1;
+
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.life += dt / 1000;
+      if (p.life >= p.max) { parts.splice(i, 1); continue; }
+      var sway = reduceMotion ? 0 : Math.sin(p.life * p.sp + p.ph) * p.amp;
+      p.x += (p.vx + sway) * dt / 1000;
+      p.y += p.vy * dt / 1000;
+      var t = p.life / p.max;
+      var a = Math.sin(Math.PI * t);
+      var rad = p.r * (0.55 + t * 1.25);
+      var grad = sctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+      grad.addColorStop(0, 'rgba(255,253,247,' + (a * 0.56).toFixed(3) + ')');
+      grad.addColorStop(0.42, 'rgba(255,251,242,' + (a * 0.3).toFixed(3) + ')');
+      grad.addColorStop(0.76, 'rgba(170,140,105,' + (a * 0.09).toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(170,140,105,0)');
+      sctx.fillStyle = grad;
+      sctx.beginPath();
+      sctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+      sctx.fill();
+    }
+  }
+
+  /* ---------------- 主循环 ---------------- */
+  var lastFrame = performance.now();
+  function frame(ts) {
+    var dt = ts - lastFrame;
+    lastFrame = ts;
+    if (!isFinite(dt) || dt < 0) dt = 0;
+    if (S.running && ACTIVE[S.phase]) {
+      S.remaining -= dt;
+      if (S.remaining <= 0) {
+        S.remaining = 0;
+        finishActive();
+      } else {
+        updateTimerUI();
+      }
+    }
+    drawSteam(dt);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------------- 事件 ---------------- */
+  el.teaGrid.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.tea-card') : null;
+    if (b) selectTea(b.dataset.id);
+  });
+  el.btnMain.addEventListener('click', mainAction);
+  el.btnSkip.addEventListener('click', skipAction);
+  el.btnReset.addEventListener('click', function () { resetSession(); });
+  el.warmChk.addEventListener('change', function () {
+    if (el.warmChk.disabled) { el.warmChk.checked = S.warmRinse; return; }
+    S.warmRinse = el.warmChk.checked;
+    render();
+  });
+  el.soundBtn.addEventListener('click', function () {
+    S.sound = !S.sound;
+    if (S.sound) playChime('soft');
+    render();
+    showToast(S.sound ? '声音已开启' : '声音已关闭');
+  });
+
+  /* ---------------- 初始化 ---------------- */
+  buildTeaCards();
+  render();
+  resizeSteam();
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { resizeSteam(); });
+    ro.observe(el.stage);
+    ro.observe(el.gaiwan);
+  }
+  window.addEventListener('resize', resizeSteam);
+  requestAnimationFrame(frame);
+
+  /* ---------------- 调试 / 自动化测试接口 ---------------- */
+  window.__tea = {
+    teas: TEAS,
+    state: function () {
+      return {
+        teaId: S.teaId, phase: S.phase, steep: S.steep, running: S.running,
+        remaining: Math.round(S.remaining), total: S.total,
+        warmRinse: S.warmRinse, sound: S.sound, records: S.records.slice(), pending: S.pending,
+        warmChkDisabled: el.warmChk.disabled, mainLabel: el.btnMain.textContent,
+        skipLabel: el.btnSkip.textContent, skipDisabled: el.btnSkip.disabled,
+        digits: el.digits.textContent, ringOffset: parseFloat(el.ringBar.style.strokeDashoffset || '0'),
+        phaseLabel: el.phaseLabel.textContent, steepNote: el.steepNote.textContent,
+        activeStep: activeStepId(), recSummary: el.recSummary.textContent,
+        brewing: el.stage.classList.contains('brewing'), pouring: el.stage.classList.contains('pouring'),
+        parts: parts.length, teaDetail: el.teaDetail.textContent
+      };
+    },
+    select: selectTea,
+    main: mainAction,
+    skip: skipAction,
+    reset: function () { resetSession(); },
+    finishNow: function () { if (ACTIVE[S.phase]) { S.remaining = 0; finishActive(); } },
+    setWarm: function (v) { if (el.warmChk.disabled) return; S.warmRinse = !!v; el.warmChk.checked = S.warmRinse; render(); }
+  };
+})();
+</script>
+</body>
+</html>

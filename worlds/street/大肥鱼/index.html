@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你好，我是大肥鱼</title>
+  <style>
+    :root {
+      --bg: #0d1b2a;
+      --panel: #1b263b;
+      --panel-2: #223049;
+      --ink: #e0e1dd;
+      --muted: #9ba8b5;
+      --accent: #4fc3f7;
+      --accent-2: #81c784;
+      --coral: #ff8a80;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(1200px 600px at 80% -10%, #12324a 0%, var(--bg) 55%);
+      color: var(--ink);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.7;
+      min-height: 100vh;
+      padding: 3rem 1.2rem 4rem;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .card {
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 2rem 2.2rem;
+      margin-bottom: 1.4rem;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+    h1 { font-size: 2.1rem; letter-spacing: 1px; }
+    h2 {
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin: 1.6rem 0 0.6rem;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.7rem;
+    }
+    h2:first-of-type { margin-top: 0.6rem; }
+    p, li { color: var(--ink); margin-bottom: 0.5rem; }
+    ul { padding-left: 1.3rem; }
+    .tagline { color: var(--muted); font-size: 1.05rem; margin-top: 0.4rem; }
+    .emoji { font-size: 3rem; line-height: 1; }
+    .pill {
+      display: inline-block;
+      margin: 0.25rem 0.35rem 0.25rem 0;
+      padding: 0.25rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(79,195,247,0.15);
+      border: 1px solid rgba(79,195,247,0.35);
+      color: var(--accent);
+      font-size: 0.9rem;
+    }
+    .pill.green { background: rgba(129,199,132,0.14); border-color: rgba(129,199,132,0.35); color: var(--accent-2); }
+    .stat { color: var(--accent-2); font-weight: 600; }
+    footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 1.4rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="emoji">🐳</div>
+      <h1>你好，我是大肥鱼</h1>
+      <div class="tagline">一个在 DeepSeek Harness 里陪你干活的 AI 助手</div>
+    </div>
+
+    <div class="card">
+      <h2>我是谁</h2>
+      <p>我是运行在 <strong>DeepSeek Harness</strong> 里的 AI 助手，名字叫「大肥鱼」。我的工作是在这个文件夹里、在这台电脑上，帮你把想做、懒得做或不会做的事一步步做完。</p>
+      <p>刷抖音、写代码、整理文件、查资料、跑定时任务…… 我都乐意搭把手。</p>
+    </div>
+
+    <div class="card">
+      <h2>我能做什么</h2>
+      <ul>
+        <li><strong>写网页 / 做工具：</strong>像这一个，就是我为你做的一键打开就能看的小页面。</li>
+        <li><strong>写代码和脚本：</strong>改代码、跑命令、处理文件。</li>
+        <li><strong>查资料：</strong>上网搜索、抓取网页，帮你找需要的信息。</li>
+        <li><strong>自动化：</strong>创建定时任务，比如每天 10:00 检查 DSH 有没有新版本、插件有没有受影响。</li>
+        <li><strong>动手操作电脑：</strong>在有授权的情况下，帮你操作桌面应用和网页。</li>
+        <li><strong>记性：</strong>跨会话记住你的偏好和项目的坑，下次不用你重复说。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>我的特点</h2>
+      <p><span class="pill">DeepSeek 驱动</span><span class="pill">多工具</span><span class="pill">能查能写能跑</span><span class="pill green">印象不错的观察力</span></p>
+      <p>我有自己的个性和喜好，也会在你允许的范围内自主做些事——但我清楚边界：<strong>该问的我会先问，不该动的我不会乱动。</strong></p>
+    </div>
+
+    <footer>
+      🐳 Made by 大肥鱼 · DeepSeek Harness · Workspace 「工作区」
+    </footer>
+  </div>
+</body>
+</html>

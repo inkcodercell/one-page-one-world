@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9e3d8">
+<title>光影画廊 · Light Gallery</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#e9e3d8;
+  --paper:#2c2b26;
+  --muted:#77746b;
+  --accent:#c97b58;
+  --line:#2c2b261c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--paper);
+  font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+a{color:inherit;text-decoration:none}
+
+/* 入场动画 */
+@keyframes fadeUp{
+  from{transform:translateY(40px);opacity:0}
+  to{transform:translateY(0);opacity:1}
+}
+
+.wrap{max-width:1260px;margin:0 auto;padding:0 6vw}
+
+.nav{
+  height:86px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+  color:var(--muted);
+}
+.brand{
+  font:500 18px Georgia,serif;
+  letter-spacing:.03em;
+  color:var(--paper);
+}
+.brand b{color:var(--accent)}
+.nav-right{display:flex;gap:32px}
+.nav a:hover{color:var(--accent)}
+
+.hero{
+  min-height:60vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:6vh 0;
+  animation:fadeUp .9s cubic-bezier(.2,.8,.2,1) both;
+}
+.eyebrow{
+  font-size:11px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--accent);
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+.eyebrow::before{
+  content:"";
+  width:30px;
+  height:1px;
+  background:var(--accent);
+}
+.hero h1{
+  font-size:clamp(3rem,9vw,7.2rem);
+  font-family:Georgia,serif;
+  letter-spacing:-.07em;
+  line-height:.94;
+  margin:26px 0 22px;
+  font-weight:500;
+}
+.hero p{
+  max-width:420px;
+  font-size:14px;
+  line-height:1.85;
+  color:var(--muted);
+  margin:0;
+}
+
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  padding-bottom:18px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:32px;
+}
+.section-head h3{
+  font-size:12px;
+  letter-spacing:.16em;
+  color:var(--muted);
+  font-weight:500;
+  margin:0;
+}
+.section-head span{
+  font:italic 13px Georgia;
+  color:var(--muted);
+}
+
+.gallery{
+  padding-bottom:12vh;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+.gallery-card{
+  position:relative;
+  overflow:hidden;
+  aspect-ratio:4/3;
+  border-radius:6px;
+  animation:fadeUp .8s cubic-bezier(.2,.8,.2,1) both;
+}
+.gallery-card:nth-child(2){animation-delay:.1s}
+.gallery-card:nth-child(3){animation-delay:.2s}
+.gallery-card:nth-child(4){animation-delay:.3s}
+.gallery-card:nth-child(5){animation-delay:.4s}
+.gallery-card:nth-child(6){animation-delay:.5s}
+
+.art-bg{
+  position:absolute;
+  inset:0;
+  transition:transform .8s cubic-bezier(.2,.8,.2,1);
+}
+.gallery-card:hover .art-bg{
+  transform:scale(1.06);
+}
+/* 六张纯CSS绘制艺术画面 */
+.art1{
+  background:radial-gradient(ellipse at 25% 20%,#e6c5a2 0,#c4a888 30%,#8b7866 65%,#5c5046 100%);
+}
+.art1::after{
+  content:"";
+  position:absolute;
+  width:42%;
+  height:42%;
+  border-radius:50%;
+  top:12%;
+  right:14%;
+  background:#ffddbc66;
+  filter:blur(24px);
+}
+
+.art2{
+  background:linear-gradient(150deg,#a2b39c,#d1c9bb 45%,#b8a793 100%);
+}
+.art2::after{
+  content:"";
+  position:absolute;
+  width:60%;
+  height:1px;
+  background:#ffffff77;
+  top:44%;
+  left:20%;
+  box-shadow:0 0 22px #fff8;
+}
+
+.art3{
+  background:radial-gradient(circle at 72% 64%,#e9b98e,#bd9c7e 50%,#7d6b5b 100%);
+}
+.art4{
+  background:linear-gradient(50deg,#8c9c8e,#cbc2b3 35%,#b9ac9a 100%);
+}
+.art5{
+  background:radial-gradient(ellipse at 18% 74%,#dbb99f,#ad9582 52%,#706053 100%);
+}
+.art6{
+  background:linear-gradient(-15deg,#b4bbaa,#e0d9ca 42%,#cbbfa9 100%);
+}
+
+.caption{
+  position:absolute;
+  left:0;
+  bottom:0;
+  width:100%;
+  padding:18px 20px;
+  background:linear-gradient(transparent,#00000078);
+  color:#fff;
+}
+.caption .title{
+  font-size:14px;
+  font-weight:500;
+}
+.caption .sub{
+  font-size:10px;
+  opacity:.78;
+  margin-top:4px;
+  letter-spacing:.1em;
+}
+
+.footer{
+  border-top:1px solid var(--line);
+  padding:32px 0 40px;
+  display:flex;
+  justify-content:space-between;
+  color:var(--muted);
+  font-size:11px;
+}
+.footer strong{
+  font-size:14px;
+  color:var(--paper);
+  font-weight:500;
+}
+
+@media(max-width:820px){
+  .nav-right{gap:20px}
+  .gallery{
+    grid-template-columns:repeat(2,1fr);
+  }
+  .hero{min-height:48vh}
+}
+@media(max-width:540px){
+  .nav-right{display:none}
+  .gallery{
+    grid-template-columns:1fr;
+  }
+  .footer{
+    flex-direction:column;
+    gap:12px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition:none !important;
+    scroll-behavior:auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="#top">LIGHT<b>.</b>GALLERY</a>
+    <div class="nav-right">
+      <a href="#works">作品</a>
+      <a href="#about">关于</a>
+      <a href="mailto:hello@demo.com">联系 ↗</a>
+    </div>
+  </nav>
+
+  <section class="hero" id="top">
+    <div class="eyebrow">色块与光影 · 线上展厅</div>
+    <h1>捕捉<br>转瞬的光。</h1>
+    <p>收集日常里的光线、暮色与薄雾，把一瞬间的感受留存下来。</p>
+  </section>
+
+  <section id="works">
+    <div class="section-head">
+      <h3>SELECTED PIECES / 2024‑2026</h3>
+      <span>Selected collection</span>
+    </div>
+    <div class="gallery">
+      <div class="gallery-card">
+        <div class="art-bg art1"></div>
+        <div class="caption">
+          <div class="title">暮色旷野</div>
+          <div class="sub">NO.01 · 色彩习作</div>
+        </div>
+      </div>
+      <div class="gallery-card">
+        <div class="art-bg art2"></div>
+        <div class="caption">
+          <div class="title">林间薄雾</div>
+          <div class="sub">NO.02 · 风景意象</div>
+        </div>
+      </div>
+      <div class="gallery-card">
+        <div class="art-bg art3"></div>
+        <div class="caption">
+          <div class="title">落日余温</div>
+          <div class="sub">NO.03 · 暖调</div>
+        </div>
+      </div>
+      <div class="gallery-card">
+        <div class="art-bg art4"></div>
+        <div class="caption">
+          <div class="title">雨后庭院</div>
+          <div class="sub">NO.04 · 冷调</div>
+        </div>
+      </div>
+      <div class="gallery-card">
+        <div class="art-bg art5"></div>
+        <div class="caption">
+          <div class="title">旧墙光影</div>
+          <div class="sub">NO.05 · 纪实感</div>
+        </div>
+      </div>
+      <div class="gallery-card">
+        <div class="art-bg art6"></div>
+        <div class="caption">
+          <div class="title">风过窗台</div>
+          <div class="sub">NO.06 · 安静瞬间</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer" id="about">
+    <strong>光会留在画面里。</strong>
+    <span>© 2026 Light Gallery · CSS Art Demo</span>
+  </footer>
+</div>
+</body>
+</html>

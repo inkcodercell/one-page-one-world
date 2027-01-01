@@ -1,0 +1,67 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    font-family: "Microsoft Yahei", sans-serif;
+    color: white;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+.container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card {
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 40px 50px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 0 20px rgba(0,0,0,0.25);
+}
+
+h1 {
+    margin-bottom:12px;
+    font-size:28px;
+}
+
+#time {
+    margin-bottom:20px;
+    color:#e8e8e8;
+}
+
+.info p {
+    margin:8px 0;
+    font-size:17px;
+}
+
+button {
+    margin-top:25px;
+    padding:12px 24px;
+    border:none;
+    border-radius:8px;
+    background:#4285F4;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition: 0.2s;
+}
+button:hover {
+    background:#2b6cd8;
+    transform: scale(1.03);
+}

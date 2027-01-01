@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#031019">
+<title>蓝息 · 水母观察缸 | 每日一页 · 2026.12.27</title>
+<style>
+:root{
+  --ink:#e9f6f5;
+  --ink-soft:#c9e3e2;
+  --muted:#86a8ad;
+  --faint:#5d8188;
+  --line:rgba(156,226,230,.14);
+  --line-soft:rgba(156,226,230,.08);
+  --panel:rgba(7,28,39,.58);
+  --panel-deep:rgba(5,20,29,.78);
+  --aqua:#7eead6;
+  --aqua-rgb:126,234,214;
+  --amber:#ffc17a;
+  --amber-rgb:255,193,122;
+  --violet:#b9b7ff;
+  --sans:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",Arial,sans-serif;
+  --latin:"Iowan Old Style","Palatino Linotype","Book Antiqua","Georgia",serif;
+  --num:"Bahnschrift","DIN Alternate","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;color:var(--ink);font-family:var(--sans);line-height:1.6;
+  background:#020c13;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  transition:background .6s ease;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 84% -6%, rgba(76,214,203,.17), transparent 67%),
+    radial-gradient(760px 520px at 2% 64%, rgba(95,104,228,.12), transparent 70%),
+    radial-gradient(700px 460px at 56% 108%, rgba(24,122,142,.13), transparent 70%),
+    linear-gradient(180deg,#03141e 0%,#020d15 55%,#01070c 100%);
+  transition:filter .6s ease;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.32;
+  background-image:radial-gradient(rgba(170,235,240,.28) .7px, transparent .9px);
+  background-size:32px 32px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 62% at 72% 8%, #000 0%, transparent 76%);
+  mask-image:radial-gradient(ellipse 80% 62% at 72% 8%, #000 0%, transparent 76%);
+}
+body.night::before{filter:hue-rotate(8deg) brightness(.72) saturate(1.15)}
+body.night::after{opacity:.2}
+button{font:inherit}
+::selection{background:rgba(126,234,214,.28);color:#fff}
+
+/* ===== 顶部栏 ===== */
+.top,.wrap{position:relative;z-index:1}
+.top{max-width:1180px;margin:0 auto;padding:22px 26px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#96b6ba;white-space:nowrap}
+.brand svg{width:23px;height:23px;color:var(--aqua);filter:drop-shadow(0 0 9px rgba(126,234,214,.45));flex:none}
+.brand .en{font:600 10px/1 var(--num);letter-spacing:.22em;color:#557980;margin-left:3px}
+.date-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:rgba(4,20,28,.42);font:600 11px/1 var(--num);letter-spacing:.12em;color:#a9c8ca;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.date-chip i{width:5px;height:5px;border-radius:50%;background:var(--amber);box-shadow:0 0 9px var(--amber)}
+
+/* ===== 页面容器与开场 ===== */
+.wrap{max-width:1180px;margin:0 auto;padding:0 26px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;padding:clamp(28px,4.6vw,56px) 0 clamp(22px,3.3vw,36px)}
+.hero-main{flex:1;min-width:0}
+.kicker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 15px;font:600 10.5px/1 var(--num);letter-spacing:.2em;color:var(--aqua)}
+.kicker .bar{width:26px;height:1px;background:linear-gradient(90deg,var(--aqua),transparent);opacity:.7}
+.kicker .dim{color:#60878e}
+h1{margin:0;display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px 22px}
+.h-cn{font-family:var(--sans);font-weight:300;font-size:clamp(66px,10.4vw,118px);line-height:.9;letter-spacing:.14em;padding-left:.07em;color:#f1fcfb;text-shadow:0 0 70px rgba(126,234,214,.18)}
+.h-sub{display:flex;flex-direction:column;gap:7px;padding-bottom:clamp(6px,1vw,13px);font-size:clamp(18px,2.2vw,26px);font-weight:500;letter-spacing:.26em;line-height:1.15;color:#d1e9e7;white-space:nowrap}
+.h-sub em{font:italic 400 clamp(11px,1vw,13px)/1.2 var(--latin);letter-spacing:.09em;color:var(--aqua);opacity:.84}
+.lede{max-width:620px;margin:18px 0 0;color:#93b4b9;font-size:clamp(13px,1.35vw,15px);line-height:1.85;letter-spacing:.025em}
+.hero-meta{flex:0 0 auto;display:flex;flex-direction:column;gap:13px;min-width:224px;padding-left:26px;border-left:1px solid var(--line)}
+.mrow{display:flex;flex-direction:column;gap:4px}
+.mrow span{font:600 9px/1 var(--num);letter-spacing:.16em;color:var(--faint)}
+.mrow strong{font-size:12.5px;font-weight:500;letter-spacing:.06em;color:#c9e3e2}
+.mrow strong small{font-size:11px;font-weight:400;color:#7da2a8;margin-left:4px}
+
+/* ===== 主实验区 ===== */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:18px;align-items:start}
+
+/* ===== 观察缸卡片 ===== */
+.tank-card{
+  position:relative;padding:12px;border-radius:26px;
+  background:linear-gradient(180deg,rgba(10,34,46,.76) 0%,rgba(5,20,29,.74) 100%);
+  border:1px solid var(--line);
+  box-shadow:0 34px 90px -34px rgba(0,0,0,.92),0 0 80px -34px rgba(70,210,200,.25),inset 0 1px 0 rgba(255,255,255,.07);
+  transition:border-color .5s ease,box-shadow .5s ease;
+}
+body.night .tank-card{border-color:rgba(136,247,216,.23);box-shadow:0 34px 94px -34px #000,0 0 90px -30px rgba(72,230,205,.34),inset 0 1px 0 rgba(255,255,255,.08)}
+.tank-head{display:flex;align-items:center;justify-content:space-between;gap:10px 12px;flex-wrap:wrap;padding:5px 8px 12px}
+.tank-title{display:flex;align-items:center;gap:8px;font:600 10.5px/1 var(--num);letter-spacing:.17em;color:#9fc1c5;white-space:nowrap}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--aqua);box-shadow:0 0 11px var(--aqua);animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+.tank-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{
+  appearance:none;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.035);color:#cfe8e7;
+  font-size:12px;font-weight:600;letter-spacing:.04em;line-height:1;cursor:pointer;white-space:nowrap;
+  transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease,color .2s ease;
+}
+.btn svg{width:14px;height:14px;flex:none}
+.btn:hover{transform:translateY(-1px);border-color:rgba(126,234,214,.42);background:rgba(126,234,214,.08);color:#edfdfa}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn:focus-visible,.sp-tab:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+.btn.primary{
+  color:#32200c;border-color:transparent;background:linear-gradient(135deg,#ffd797 0%,#ffb965 100%);
+  box-shadow:0 9px 24px -12px rgba(255,184,95,.8),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.btn.primary:hover{color:#2a1a08;background:linear-gradient(135deg,#ffe0a8 0%,#ffc578 100%);border-color:transparent}
+.btn.is-on{border-color:rgba(126,234,214,.42);background:rgba(126,234,214,.13);color:#e9fffb;box-shadow:0 0 22px -10px rgba(126,234,214,.55)}
+
+/* ===== 水体画布 ===== */
+.tank-frame{
+  position:relative;height:clamp(430px,44vw,560px);border-radius:19px;overflow:hidden;
+  border:1px solid rgba(176,238,242,.17);background:#031924;
+  cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.35);
+}
+.tank-frame canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.tank-frame::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse 88% 78% at 50% 45%, transparent 54%, rgba(0,8,14,.52) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.035),inset 0 26px 42px -30px rgba(186,245,250,.34);
+}
+.tank-frame::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(118deg,rgba(228,253,255,.11) 0%,rgba(228,253,255,.025) 13%,transparent 30%,transparent 76%,rgba(228,253,255,.035) 100%);
+  mix-blend-mode:screen;
+}
+.ov{position:absolute;z-index:3;pointer-events:none;font:600 9.5px/1 var(--num);letter-spacing:.16em;color:rgba(211,242,242,.54);white-space:nowrap}
+.ov-tl{left:15px;top:14px}
+.ov-tr{right:15px;top:14px}
+.ov b{font-weight:600;color:rgba(232,250,248,.8)}
+.ov-dim{color:rgba(170,210,213,.38);margin:0 5px}
+.hint{
+  position:absolute;left:50%;bottom:13px;z-index:4;transform:translateX(-50%);
+  display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;white-space:nowrap;pointer-events:none;
+  border:1px solid rgba(185,242,242,.13);background:rgba(2,14,22,.46);color:rgba(224,246,244,.78);
+  font-size:11px;letter-spacing:.03em;line-height:1;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:opacity .6s ease;
+}
+.hint i{width:4px;height:4px;border-radius:50%;background:var(--amber);box-shadow:0 0 7px var(--amber);flex:none}
+.hint.used{opacity:.46}
+.toast{
+  position:absolute;left:50%;top:42px;z-index:5;transform:translate(-50%,-7px);opacity:0;pointer-events:none;
+  padding:8px 14px;border-radius:999px;border:1px solid rgba(126,234,214,.28);background:rgba(3,20,28,.82);
+  color:#e0f9f4;font-size:12px;letter-spacing:.02em;line-height:1.2;white-space:nowrap;
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.8);transition:opacity .25s ease,transform .25s ease;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 数据栏 ===== */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:12px;border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;background:var(--line-soft)}
+.stat{display:flex;flex-direction:column;gap:5px;min-width:0;padding:11px 14px;background:var(--panel-deep)}
+.stat span{font-size:10px;letter-spacing:.12em;color:var(--faint);white-space:nowrap}
+.stat strong{font:600 17px/1 var(--num);letter-spacing:.05em;color:#dff7f4;white-space:nowrap}
+.stat strong small{font:400 10px/1 var(--sans);letter-spacing:0;color:var(--faint);margin-left:2px}
+
+/* ===== 侧栏 ===== */
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{
+  position:relative;overflow:hidden;padding:18px 18px 20px;border-radius:22px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(9,31,42,.6) 0%,rgba(5,20,29,.56) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:border-color .5s ease,background .5s ease;
+}
+body.night .panel{border-color:rgba(144,236,224,.18);background:linear-gradient(180deg,rgba(4,20,31,.68) 0%,rgba(2,12,20,.64) 100%)}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px;font-size:13px;font-weight:600;letter-spacing:.18em;color:#d9f0ee}
+.panel-head span{font:600 9px/1 var(--num);letter-spacing:.2em;color:var(--faint)}
+.sp-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:16px;padding:4px;border:1px solid var(--line-soft);border-radius:14px;background:rgba(0,0,0,.16)}
+.sp-tab{
+  appearance:none;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+  padding:9px 3px;border:1px solid transparent;border-radius:10px;background:transparent;color:#8aadb3;
+  font-size:12px;line-height:1;white-space:nowrap;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease;
+}
+.sp-tab i{width:6px;height:6px;border-radius:50%;background:var(--dot);box-shadow:0 0 8px var(--dot);flex:none}
+.sp-tab:hover{color:#def4f2}
+.sp-tab[aria-selected="true"]{border-color:rgba(126,234,214,.23);background:rgba(126,234,214,.1);color:#f0fcfa;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.species-card{--sp:#b6ddff}
+.sp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sp-latin{margin:3px 0 2px;font:italic 400 13px/1.3 var(--latin);letter-spacing:.02em;color:var(--sp);transition:color .35s ease}
+.sp-name{margin:0;font-size:26px;font-weight:600;line-height:1.25;letter-spacing:.08em;color:#f0fbfa}
+.sp-art{flex:none;width:86px;height:72px;margin-top:-2px;color:var(--sp);filter:drop-shadow(0 8px 16px rgba(126,234,214,.13));transition:color .35s ease}
+.sp-desc{margin:0 0 14px;min-height:96px;font-size:13px;line-height:1.86;color:#a6c4c8}
+.sp-tags{display:flex;flex-wrap:wrap;gap:6px}
+.sp-tag{padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.025);color:#b5d6d7;font-size:11px;line-height:1.2;white-space:nowrap}
+.notes{list-style:none;margin:0;padding:0}
+.notes li{display:grid;grid-template-columns:23px minmax(0,1fr);gap:8px;padding:11px 0;border-top:1px solid var(--line-soft)}
+.notes li:first-child{padding-top:0;border-top:0}
+.notes li:last-child{padding-bottom:0}
+.notes .n{padding-top:2px;font:600 9.5px/1.5 var(--num);letter-spacing:.08em;color:var(--aqua);opacity:.85}
+.notes p{margin:0;font-size:12.5px;line-height:1.76;color:#9ab9be}
+.notes strong{font-weight:600;color:#d8efed}
+.note-quote{margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft);font:italic 400 13px/1.5 var(--latin);letter-spacing:.04em;color:#759ca2}
+
+/* ===== 页脚 ===== */
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px 24px;flex-wrap:wrap;margin-top:26px;padding:18px 0 36px;border-top:1px solid var(--line-soft);font-size:11px;letter-spacing:.08em;line-height:1.7;color:#5f8289}
+.foot b{font-weight:500;color:#9ab9bd}
+.foot .dot-sep{margin:0 7px;color:#385861}
+
+/* ===== 响应式 ===== */
+@media (max-width:980px){
+  .lab{grid-template-columns:minmax(0,1fr)}
+  .tank-frame{height:clamp(430px,72vw,540px)}
+  .side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .sp-desc{min-height:0}
+}
+@media (max-width:860px){
+  .hero{flex-direction:column;align-items:stretch;gap:22px}
+  .hero-meta{flex-direction:row;flex-wrap:wrap;gap:12px 24px;min-width:0;padding:16px 0 0;border-left:0;border-top:1px solid var(--line)}
+  .hero-meta .mrow{flex:1 1 140px}
+}
+@media (max-width:720px){
+  .top{padding:18px 18px 0}
+  .wrap{padding:0 18px}
+  .brand .en{display:none}
+  .side{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-top:28px}
+  .tank-card{padding:9px;border-radius:22px}
+  .tank-frame{border-radius:16px;height:clamp(420px,112vw,520px)}
+  .tank-head{padding:4px 5px 10px}
+  .btn{padding:8px 12px;font-size:11.5px}
+  .stat{padding:10px 11px}
+  .stat strong{font-size:15px}
+  .sp-desc{min-height:0}
+  .foot{padding-bottom:28px}
+}
+@media (max-width:560px){
+  .date-chip{font-size:10px;padding:7px 11px}
+  .kicker{font-size:9.5px;letter-spacing:.15em;gap:8px}
+  h1{gap:6px 14px}
+  .h-sub{letter-spacing:.2em}
+  .lede{font-size:13px}
+  .ov{font-size:8.5px;letter-spacing:.1em}
+  .ov-tl{left:11px;top:12px}
+  .ov-tr{right:11px;top:12px}
+  .hint{font-size:10px;padding:7px 10px;bottom:10px;gap:5px}
+  .stat-row{grid-template-columns:1fr 1fr}
+  .stat{flex-direction:row;align-items:baseline;justify-content:space-between;padding:10px 12px}
+  .stat strong{font-size:16px}
+  .sp-name{font-size:24px}
+  .sp-art{width:78px;height:64px}
+}
+@media (prefers-reduced-motion:reduce){
+  .live-dot{animation:none}
+  .btn,.date-chip{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 顶栏 ===== -->
+<header class="top">
+  <div class="brand" aria-label="每日一页">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 11.2C3.4 6.9 7.2 3.8 12 3.8s8.6 3.1 8.6 7.4c-2.7 1.5-5.6 1.9-8.6 1.9s-5.9-.4-8.6-1.9Z" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M7.3 13.4c-.5 2.4.8 3.6.2 5.3M12 13.6c-.6 2.3.7 3.7 0 5.6M16.7 13.4c-.4 1.9.9 2.9.3 4.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    <span>每日一页</span><span class="en">DAILY ONE PAGE</span>
+  </div>
+  <div class="date-chip"><i></i>2026.12.27 · 周日</div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== 开场 ===== -->
+  <section class="hero">
+    <div class="hero-main">
+      <p class="kicker"><span class="bar"></span><span>MARINE OBSERVATORY</span><span class="dim">/</span><span class="dim">NO. 0127</span></p>
+      <h1>
+        <span class="h-cn">蓝息</span>
+        <span class="h-sub">水母观察缸<em>Jellyfish Observatory</em></span>
+      </h1>
+      <p class="lede">投下一粒光，搅动一小片洋流。看六只水母在深蓝里收拢、舒展，把每一次呼吸都变成光。</p>
+    </div>
+    <div class="hero-meta" aria-label="页面信息">
+      <div class="mrow"><span>DATE / 日期</span><strong>2026.12.27 <small>星期日</small></strong></div>
+      <div class="mrow"><span>THEME / 主题</span><strong>深蓝发光生态缸</strong></div>
+      <div class="mrow"><span>MEDIUM / 媒介</span><strong>Canvas · 原生 JS</strong></div>
+    </div>
+  </section>
+
+  <!-- ===== 实验区 ===== -->
+  <section class="lab" aria-label="水母观察缸交互区">
+
+    <!-- 观察缸 -->
+    <div class="tank-card">
+      <div class="tank-head">
+        <div class="tank-title"><span class="live-dot"></span>水体观测 A-03 / LIVE TANK</div>
+        <div class="tank-tools">
+          <button type="button" class="btn primary" id="feedBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            撒一把浮游生物
+          </button>
+          <button type="button" class="btn" id="nightBtn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 14.6A8.1 8.1 0 0 1 9.4 4.4a8.2 8.2 0 1 0 10.2 10.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <span id="nightLabel">切换夜潜</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="tank-frame" id="tankFrame">
+        <canvas id="tank" aria-label="水母观察缸：轻点水体投喂浮游生物，拖动制造水流，轻触水母让它发光">你的浏览器不支持 Canvas，请使用较新的浏览器打开。</canvas>
+        <div class="ov ov-tl">SECTOR A-03<span class="ov-dim">·</span>DEPTH <b>−18 m</b></div>
+        <div class="ov ov-tr"><span id="modeLabel">DAY SURVEY</span><span class="ov-dim">·</span><b id="tempLabel">12.8°C</b></div>
+        <div class="hint" id="hint"><i></i>轻点投喂 · 拖动水流 · 轻触水母</div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="stat-row" aria-label="观察数据">
+        <div class="stat"><span>观测水母</span><strong id="statJelly">06<small>只</small></strong></div>
+        <div class="stat"><span>进食次数</span><strong id="statFed">00</strong></div>
+        <div class="stat"><span>轻触回应</span><strong id="statTap">00</strong></div>
+        <div class="stat"><span>观察时长</span><strong id="statTime">00:00</strong></div>
+      </div>
+    </div>
+
+    <!-- 侧栏 -->
+    <aside class="side">
+      <section class="panel" aria-label="水母图鉴">
+        <div class="panel-head">图鉴 <span>FIELD GUIDE</span></div>
+        <div class="sp-tabs" role="tablist" aria-label="选择水母种类">
+          <button type="button" class="sp-tab" role="tab" data-sp="moon" aria-selected="true" style="--dot:#b6ddff"><i></i>海月水母</button>
+          <button type="button" class="sp-tab" role="tab" data-sp="lighthouse" aria-selected="false" style="--dot:#ffad96"><i></i>灯塔水母</button>
+          <button type="button" class="sp-tab" role="tab" data-sp="crystal" aria-selected="false" style="--dot:#88f7d8"><i></i>多管水母</button>
+        </div>
+        <article class="species-card" id="speciesCard">
+          <div class="sp-top">
+            <div>
+              <p class="sp-latin" id="spLatin">Aurelia aurita</p>
+              <h2 class="sp-name" id="spName">海月水母</h2>
+            </div>
+            <svg class="sp-art" viewBox="0 0 160 130" aria-hidden="true">
+              <path d="M20 55C20 26 46 12 80 12s60 14 60 43c-18 9-39 12-60 12s-42-3-60-12Z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M30 49c2-15 11-25 21-25 11 0 18 9 18 24 0 4-4 7-18 7-11 0-18-2-21-6ZM91 48c0-15 7-24 18-24 11 0 20 10 21 25-3 4-10 6-21 6-14 0-18-3-18-7Z" fill="none" stroke="currentColor" stroke-width="1.35" opacity=".52"/>
+              <g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" opacity=".64">
+                <path d="M37 66c-3 15 7 21 2 36"/>
+                <path d="M55 70c2 16-6 24 0 41"/>
+                <path d="M78 72c-2 18 3 25-1 42"/>
+                <path d="M102 70c3 17-4 25 1 41"/>
+                <path d="M122 66c-2 15 7 22 1 37"/>
+              </g>
+            </svg>
+          </div>
+          <p class="sp-desc" id="spDesc">广泛漂游于世界各地的温带近海。伞盖像一枚半透明的浅碟，中央四枚马蹄形生殖腺，是辨认它最温柔的小线索。</p>
+          <div class="sp-tags" id="spTags">
+            <span class="sp-tag">伞径 25–40 cm</span><span class="sp-tag">温带近海</span><span class="sp-tag">以浮游动物为食</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel" aria-label="观察手记">
+        <div class="panel-head">观察手记 <span>FIELD NOTES</span></div>
+        <ol class="notes">
+          <li><span class="n">01</span><p><strong>没有心脏的呼吸。</strong>水母身体约 95% 以上是水，没有心脏和大脑；伞盖一张一合，就能推动身体、完成气体交换。</p></li>
+          <li><span class="n">02</span><p><strong>比恐龙更早。</strong>水母类群在地球上已延续 5 亿多年，历经多次大灭绝，至今仍是海洋浮游生态的重要成员。</p></li>
+          <li><span class="n">03</span><p><strong>把生命倒带。</strong>灯塔水母在受伤或环境压力下，成体细胞可转分化回水螅群体，被认为具有“可逆生命周期”。</p></li>
+          <li><span class="n">04</span><p><strong>借蓝绿光说话。</strong>许多发光水母偏爱蓝绿色光，因为它在海水中传播得更远，是深海里的天然信号灯。</p></li>
+        </ol>
+        <div class="note-quote">“慢一点，也在向前。”</div>
+      </section>
+    </aside>
+  </section>
+
+  <!-- ===== 页脚 ===== -->
+  <footer class="foot">
+    <div><b>每日一页</b><span class="dot-sep">/</span>2026.12.27<span class="dot-sep">/</span>主题「蓝息 · 水母观察缸」</div>
+    <div>单文件 · 离线可用 · 原生 HTML / CSS / Canvas</div>
+  </footer>
+</main>
+
+<script>
+/* =========================================================
+   蓝息 · 水母观察缸
+   单文件离线交互：Canvas 2D 手绘水母 + 浮游生物 + 洋流交互
+   ========================================================= */
+(function(){
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const canvas = document.getElementById('tank');
+  const frame = document.getElementById('tankFrame');
+  if (!canvas || !frame) return;
+  const ctx = canvas.getContext('2d');
+
+  const els = {
+    feedBtn: document.getElementById('feedBtn'),
+    nightBtn: document.getElementById('nightBtn'),
+    nightLabel: document.getElementById('nightLabel'),
+    hint: document.getElementById('hint'),
+    toast: document.getElementById('toast'),
+    modeLabel: document.getElementById('modeLabel'),
+    statJelly: document.getElementById('statJelly'),
+    statFed: document.getElementById('statFed'),
+    statTap: document.getElementById('statTap'),
+    statTime: document.getElementById('statTime'),
+    spCard: document.getElementById('speciesCard'),
+    spLatin: document.getElementById('spLatin'),
+    spName: document.getElementById('spName'),
+    spDesc: document.getElementById('spDesc'),
+    spTags: document.getElementById('spTags'),
+    tabs: Array.prototype.slice.call(document.querySelectorAll('.sp-tab'))
+  };
+
+  /* ---------- 物种资料 ---------- */
+  const SPECIES = {
+    moon: {
+      name: '海月水母',
+      latin: 'Aurelia aurita',
+      accent: '#b6ddff',
+      rgb: '150,208,255',
+      rgb2: '184,166,255',
+      rim: '216,240,255',
+      rimRgb: '216,240,255',
+      bell: 0.56,
+      tentacles: 10,
+      tentacleLen: 1.22,
+      tentacleWave: 0.68,
+      arms: 4,
+      armWidth: 0.095,
+      desc: '广泛漂游于世界各地的温带近海。伞盖像一枚半透明的浅碟，中央四枚马蹄形生殖腺，是辨认它最温柔的小线索。',
+      tags: ['伞径 25–40 cm', '温带近海', '以浮游动物为食']
+    },
+    lighthouse: {
+      name: '灯塔水母',
+      latin: 'Turritopsis dohrnii',
+      accent: '#ffad96',
+      rgb: '255,150,132',
+      rgb2: '255,105,112',
+      rim: '255,205,190',
+      rimRgb: '255,205,190',
+      bell: 0.74,
+      tentacles: 8,
+      tentacleLen: 0.94,
+      tentacleWave: 0.9,
+      arms: 3,
+      armWidth: 0.085,
+      desc: '一种只有几毫米的小水母。受伤或环境恶化时，成体细胞可转分化回水螅群体，仿佛把生命倒带重来，因此被称作“生物学上的永生候选”。',
+      tags: ['伞径 4–5 mm', '暖海与港湾', '可逆的生命周期']
+    },
+    crystal: {
+      name: '多管水母',
+      latin: 'Aequorea victoria',
+      accent: '#88f7d8',
+      rgb: '95,246,212',
+      rgb2: '70,190,255',
+      rim: '188,255,241',
+      rimRgb: '188,255,241',
+      bell: 0.58,
+      tentacles: 18,
+      tentacleLen: 1.62,
+      tentacleWave: 0.55,
+      arms: 4,
+      armWidth: 0.078,
+      desc: '北美太平洋沿岸的“发光工匠”。体内的水母发光蛋白与绿色荧光蛋白 GFP，让它成为生命科学实验室里的明星。',
+      tags: ['伞径 5–10 cm', '太平洋沿岸', 'GFP 模式生物']
+    }
+  };
+  const SPECIES_KEYS = ['moon', 'lighthouse', 'crystal'];
+
+  /* 初始六只水母：nx / ny 是相对水体尺寸的位置 */
+  const JELLY_SEEDS = [
+    { sp:'moon',       nx:0.25, ny:0.42, base:74, depth:0.95 },
+    { sp:'moon',       nx:0.68, ny:0.64, base:54, depth:0.72 },
+    { sp:'crystal',    nx:0.52, ny:0.27, base:67, depth:0.90 },
+    { sp:'crystal',    nx:0.83, ny:0.43, base:44, depth:0.62 },
+    { sp:'lighthouse', nx:0.17, ny:0.71, base:41, depth:0.82 },
+    { sp:'lighthouse', nx:0.43, ny:0.76, base:30, depth:0.58 }
+  ];
+
+  /* ---------- 状态 ---------- */
+  let W = 0, H = 0, DPR = 1, scale = 1;
+  let jellies = [], foods = [], dust = [], ripples = [], sparks = [];
+  let night = false, selected = 'moon';
+  let time = 0, elapsed = 0, lastTs = 0, lastSec = -1;
+  let fed = 0, taps = 0;
+  let currentX = 0, currentY = 0;
+  let toastTimer = null, hintUsed = false;
+  const pointer = {
+    down:false, inside:false, hasLast:false,
+    x:0, y:0, lastX:0, lastY:0, startX:0, startY:0, startT:0, moved:0
+  };
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+  const fmt2 = n => String(n).padStart(2, '0');
+
+  /* ---------- 尺寸与初始对象 ---------- */
+  function resize(){
+    const rect = frame.getBoundingClientRect();
+    const w = Math.floor(rect.width);
+    const h = Math.floor(rect.height);
+    if (w < 10 || h < 10) return;
+    const oldW = W, oldH = H;
+    W = w; H = h;
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    scale = clamp(Math.min(W / 760, H / 560), 0.56, 1.14);
+
+    if (!jellies.length) {
+      jellies = JELLY_SEEDS.map((s, i) => ({
+        id: i, sp: s.sp, nx: s.nx, ny: s.ny, base: s.base, depth: s.depth,
+        x: s.nx * W, y: s.ny * H,
+        homeX: s.nx * W, homeY: s.ny * H,
+        size: s.base * scale,
+        vx: rand(-4, 4), vy: rand(-3, 3),
+        phase: rand(0, TAU),
+        pulseSpeed: (s.sp === 'lighthouse' ? 2.05 : s.sp === 'crystal' ? 1.85 : 1.5) + rand(-0.12, 0.22),
+        seed: rand(0, 100),
+        glow: 0, eatFlash: 0
+      }));
+      els.statJelly.innerHTML = fmt2(jellies.length) + '<small>只</small>';
+    } else if (oldW > 0 && oldH > 0) {
+      jellies.forEach(j => {
+        j.x = j.x / oldW * W;
+        j.y = j.y / oldH * H;
+        j.homeX = j.nx * W;
+        j.homeY = j.ny * H;
+        j.size = j.base * scale;
+      });
+      foods.forEach(f => {
+        f.x = f.x / oldW * W;
+        f.y = f.y / oldH * H;
+      });
+    }
+    buildDust();
+  }
+
+  function buildDust(){
+    const count = Math.round(clamp(W * H / 9000, 26, 64));
+    dust = Array.from({ length: count }, () => ({
+      x: rand(0, W), y: rand(0, H),
+      r: rand(0.55, 1.9) * Math.max(0.8, scale),
+      a: rand(0.07, 0.3),
+      vx: rand(-3, 3), vy: rand(-7, -1.5),
+      phase: rand(0, TAU)
+    }));
+  }
+
+  /* ---------- 提示与反馈 ---------- */
+  function markUsed(){
+    if (!hintUsed) { hintUsed = true; els.hint.classList.add('used'); }
+  }
+  function showToast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1700);
+  }
+  function burst(x, y, rgb, count, soft){
+    const n = count || 8;
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, TAU), sp = rand(8, soft ? 24 : 34) * scale;
+      sparks.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 4,
+        life: 1, decay: rand(1.25, 1.9),
+        size: rand(0.9, 2.3) * Math.max(0.75, scale),
+        rgb
+      });
+    }
+    if (sparks.length > 130) sparks.splice(0, sparks.length - 130);
+  }
+
+  /* ---------- 浮游生物 ---------- */
+  function addFood(x, y, count, spread){
+    const n = count || 1, sp = spread || 10;
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, TAU), rr = Math.sqrt(Math.random()) * sp;
+      foods.push({
+        x: clamp(x + Math.cos(a) * rr, 8, W - 8),
+        y: clamp(y + Math.sin(a) * rr, 8, H - 8),
+        vx: rand(-6, 6), vy: rand(1, 6),
+        r: rand(1.15, 2.0) * Math.max(0.8, scale),
+        seed: rand(0, 100), age: 0
+      });
+    }
+    if (foods.length > 90) foods.splice(0, foods.length - 90);
+  }
+
+  /* ---------- 轻触水母 / 点水投喂 ---------- */
+  function handleTap(x, y){
+    let hit = null;
+    for (let i = jellies.length - 1; i >= 0; i--) {
+      const j = jellies[i];
+      const dx = (x - j.x) / (j.size * 1.08);
+      const dy = (y - (j.y - j.size * 0.22)) / (j.size * 0.96);
+      if (dx * dx + dy * dy < 1) { hit = j; break; }
+    }
+    if (hit) {
+      const sp = SPECIES[hit.sp];
+      hit.glow = 1;
+      hit.eatFlash = 0.55;
+      hit.phase += 1.1;
+      taps++;
+      els.statTap.textContent = fmt2(taps);
+      ripples.push({ x: hit.x, y: hit.y - hit.size * 0.14, r: hit.size * 0.5, max: hit.size * 2.5, life: 1, speed: 1.08, color: sp.rimRgb });
+      burst(hit.x, hit.y - hit.size * 0.2, sp.rgb, 11, true);
+      showToast('轻触了' + sp.name + '，它回了一束光');
+      markUsed();
+    } else {
+      addFood(x, y, 4, 11 * Math.max(0.75, scale));
+      ripples.push({ x, y, r: 2, max: 42 * scale, life: 0.8, speed: 1.2, color: '255,210,140' });
+      showToast('投下 4 粒浮游生物');
+      markUsed();
+    }
+  }
+
+  /* ---------- 画布指针交互 ---------- */
+  function getPos(e){
+    const r = frame.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  frame.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    const p = getPos(e);
+    pointer.down = true; pointer.inside = true; pointer.hasLast = true;
+    pointer.x = p.x; pointer.y = p.y;
+    pointer.lastX = p.x; pointer.lastY = p.y;
+    pointer.startX = p.x; pointer.startY = p.y; pointer.startT = performance.now();
+    pointer.moved = 0;
+    frame.style.cursor = 'grabbing';
+    if (frame.setPointerCapture) {
+      try { frame.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+  });
+  frame.addEventListener('pointermove', e => {
+    const p = getPos(e);
+    pointer.x = p.x; pointer.y = p.y; pointer.inside = true;
+    if (!pointer.down) return;
+    const dx = p.x - pointer.lastX, dy = p.y - pointer.lastY;
+    if (pointer.hasLast) {
+      const dist = Math.hypot(dx, dy);
+      pointer.moved += dist;
+      currentX = clamp(currentX * 0.62 + dx * 0.8, -420, 420);
+      currentY = clamp(currentY * 0.62 + dy * 0.8, -420, 420);
+      const reach = Math.max(W, H) * 0.4;
+      const pushJ = clamp(0.14 + dist * 0.008, 0.14, 0.6);
+      for (const j of jellies) {
+        const dd = Math.hypot(j.x - p.x, (j.y - p.y) * 1.25);
+        if (dd < reach) {
+          const fall = 1 - dd / reach;
+          j.vx += dx * pushJ * fall;
+          j.vy += dy * pushJ * fall * 0.85;
+        }
+      }
+      for (const f of foods) {
+        const dd = Math.hypot(f.x - p.x, f.y - p.y);
+        const fr = reach * 0.72;
+        if (dd < fr) {
+          const fall = 1 - dd / fr;
+          f.vx += dx * 0.4 * fall;
+          f.vy += dy * 0.25 * fall;
+        }
+      }
+      if (dist > 2.5 && Math.random() < 0.15 && ripples.length < 26) {
+        ripples.push({ x: p.x, y: p.y, r: 3, max: 46 * scale, life: 0.55, speed: 1.45, color: '190,240,245' });
+      }
+      if (dist > 1) markUsed();
+    }
+    pointer.lastX = p.x; pointer.lastY = p.y; pointer.hasLast = true;
+  });
+  function endPointer(e){
+    if (!pointer.down) return;
+    const p = getPos(e);
+    pointer.down = false; pointer.hasLast = false;
+    frame.style.cursor = 'crosshair';
+    const dt = performance.now() - pointer.startT;
+    if (pointer.moved < 8 && dt < 520) handleTap(p.x, p.y);
+  }
+  frame.addEventListener('pointerup', endPointer);
+  frame.addEventListener('pointercancel', () => {
+    pointer.down = false; pointer.hasLast = false; frame.style.cursor = 'crosshair';
+  });
+  frame.addEventListener('pointerleave', () => {
+    pointer.inside = false;
+    if (!pointer.down) pointer.hasLast = false;
+  });
+
+  /* ---------- 按钮与图鉴 ---------- */
+  els.feedBtn.addEventListener('click', () => {
+    const n = 12;
+    for (let i = 0; i < n; i++) {
+      addFood(rand(W * 0.1, W * 0.9), rand(H * 0.06, H * 0.27), 1, 14 * Math.max(0.75, scale));
+    }
+    for (let i = 0; i < 2; i++) {
+      const a = rand(0, TAU);
+      ripples.push({ x: W * 0.5 + Math.cos(a) * W * 0.15, y: H * 0.1, r: 4, max: 70 * scale, life: 0.9, speed: 1.2, color: '255,210,140' });
+    }
+    showToast('撒下 ' + n + ' 粒浮游生物');
+    markUsed();
+  });
+
+  els.nightBtn.addEventListener('click', () => {
+    night = !night;
+    document.body.classList.toggle('night', night);
+    els.nightBtn.classList.toggle('is-on', night);
+    els.nightBtn.setAttribute('aria-pressed', String(night));
+    els.nightLabel.textContent = night ? '返回日间' : '切换夜潜';
+    els.modeLabel.textContent = night ? 'NIGHT DIVE' : 'DAY SURVEY';
+    showToast(night ? '夜潜模式 · 水母的光更亮了' : '回到日间水体');
+    markUsed();
+  });
+
+  function selectSpecies(key, silent){
+    if (!SPECIES[key]) return;
+    selected = key;
+    els.tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.sp === key ? 'true' : 'false'));
+    const sp = SPECIES[key];
+    els.spCard.style.setProperty('--sp', sp.accent);
+    els.spLatin.textContent = sp.latin;
+    els.spName.textContent = sp.name;
+    els.spDesc.textContent = sp.desc;
+    els.spTags.innerHTML = sp.tags.map(t => '<span class="sp-tag">' + t + '</span>').join('');
+    if (!silent) {
+      jellies.forEach(j => {
+        if (j.sp === key) {
+          j.glow = Math.max(j.glow, 0.85);
+          j.phase += 0.65;
+        }
+      });
+      if (els.spCard.animate) {
+        els.spCard.animate(
+          [{ opacity: 0.45, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }
+        );
+      }
+      showToast('图鉴已切换到 · ' + sp.name);
+      markUsed();
+    }
+  }
+  els.tabs.forEach(btn => btn.addEventListener('click', () => selectSpecies(btn.dataset.sp)));
+
+  /* ---------- 每帧更新 ---------- */
+  function update(dt){
+    currentX *= Math.pow(0.08, dt);
+    currentY *= Math.pow(0.08, dt);
+
+    // 浮游生物：缓慢下沉、摆动、受洋流推动
+    for (let i = foods.length - 1; i >= 0; i--) {
+      const f = foods[i];
+      f.age += dt;
+      f.vy = Math.min(18, f.vy + 4.2 * dt);
+      f.x += (f.vx + Math.sin(time * 1.7 + f.seed) * 5 + currentX * 0.22) * dt;
+      f.y += (f.vy + currentY * 0.22) * dt;
+      if (f.y > H + 24 || f.x < -24 || f.x > W + 24) foods.splice(i, 1);
+    }
+
+    // 水母
+    for (const j of jellies){
+      const sp = SPECIES[j.sp];
+      let target = null, bestD = 1e9;
+      for (const f of foods) {
+        const dx = f.x - j.x, dy = f.y - (j.y - j.size * 0.12);
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestD) { bestD = d2; target = f; }
+      }
+      let tx = 0, ty = 0;
+      const seekLimit = 540 * Math.max(0.65, scale);
+      if (target && bestD < seekLimit * seekLimit) {
+        const dx = target.x - j.x;
+        const dy = target.y - (j.y - j.size * 0.12);
+        const d = Math.hypot(dx, dy) || 1;
+        const speed = (j.sp === 'lighthouse' ? 44 : j.sp === 'crystal' ? 33 : 27) * scale * (0.82 + j.depth * 0.32);
+        tx = dx / d * speed;
+        ty = dy / d * speed;
+      } else {
+        const hx = j.homeX + Math.sin(time * 0.26 + j.seed) * Math.min(26 * scale, W * 0.045);
+        const hy = j.homeY + Math.sin(time * 0.21 + j.seed * 1.7) * Math.min(20 * scale, H * 0.035);
+        tx = (hx - j.x) * 0.46 + Math.cos(time * 0.4 + j.seed) * 2.6 * scale;
+        ty = (hy - j.y) * 0.46 + Math.sin(time * 0.33 + j.seed * 0.7) * 2.4 * scale;
+      }
+      tx += currentX * 0.44;
+      ty += currentY * 0.44;
+      const ease = 1 - Math.exp(-dt * 1.3);
+      j.vx += (tx - j.vx) * ease;
+      j.vy += (ty - j.vy) * ease;
+      j.x += j.vx * dt;
+      j.y += j.vy * dt;
+
+      // 软边界
+      const padX = j.size * 1.05;
+      const topPad = j.size * 0.92;
+      const botPad = j.size * (1.12 + sp.tentacleLen * 0.62);
+      if (j.x < padX) { j.x = padX; if (j.vx < 0) j.vx *= -0.5; }
+      if (j.x > W - padX) { j.x = W - padX; if (j.vx > 0) j.vx *= -0.5; }
+      if (j.y < topPad) { j.y = topPad; if (j.vy < 0) j.vy *= -0.5; }
+      if (j.y > H - botPad) { j.y = H - botPad; if (j.vy > 0) j.vy *= -0.5; }
+
+      // 呼吸节奏
+      const speedFactor = Math.min(1.15, Math.hypot(j.vx, j.vy) / (58 * scale)) * 0.35;
+      j.phase += j.pulseSpeed * (1 + speedFactor + j.glow * 0.5) * dt;
+      j.glow = Math.max(0, j.glow - dt * 0.68);
+      j.eatFlash = Math.max(0, j.eatFlash - dt * 1.9);
+
+      // 吞食浮游生物
+      if (target) {
+        const dd = Math.hypot(target.x - j.x, target.y - (j.y - j.size * 0.12));
+        if (dd < j.size * 0.72 + 8) {
+          const idx = foods.indexOf(target);
+          if (idx >= 0) {
+            const fx = target.x, fy = target.y;
+            foods.splice(idx, 1);
+            fed++;
+            els.statFed.textContent = fmt2(fed);
+            j.glow = 1; j.eatFlash = 1;
+            burst(fx, fy, sp.rgb, 7, true);
+            ripples.push({ x: j.x, y: j.y - j.size * 0.12, r: j.size * 0.4, max: j.size * 2.1, life: 1, speed: 0.95, color: sp.rimRgb });
+            showToast(sp.name + ' 吞下一粒浮游生物');
+          }
+        }
+      }
+    }
+
+    // 悬浮微粒
+    for (const d of dust) {
+      d.x += (d.vx + Math.sin(time * 0.5 + d.phase) * 3 + currentX * 0.045) * dt;
+      d.y += (d.vy + currentY * 0.045) * dt;
+      if (d.y < -6) { d.y = H + 6; d.x = rand(0, W); }
+      if (d.y > H + 6) { d.y = -6; d.x = rand(0, W); }
+      if (d.x < -6) d.x = W + 6;
+      if (d.x > W + 6) d.x = -6;
+    }
+
+    // 涟漪
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const r = ripples[i];
+      r.r += (16 + r.max * 1.15) * r.speed * dt;
+      r.life -= dt * 0.95;
+      if (r.life <= 0) ripples.splice(i, 1);
+    }
+
+    // 粒子火花
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      s.vx *= Math.pow(0.18, dt); s.vy += 5 * dt;
+      s.life -= dt * s.decay;
+      if (s.life <= 0) sparks.splice(i, 1);
+    }
+
+    // 观察时长（仅在页面可见、动画运行时累加）
+    const sec = Math.floor(elapsed);
+    if (sec !== lastSec) {
+      lastSec = sec;
+      els.statTime.textContent = fmt2(Math.floor(sec / 60) % 100) + ':' + fmt2(sec % 60);
+    }
+  }
+
+  /* ---------- 绘制辅助 ---------- */
+  function bellPath(c, w, h){
+    c.beginPath();
+    c.moveTo(-w, 0);
+    c.bezierCurveTo(-w * 1.02, -h * 0.86, -w * 0.64, -h * 1.28, 0, -h * 1.28);
+    c.bezierCurveTo(w * 0.64, -h * 1.28, w * 1.02, -h * 0.86, w, 0);
+    c.bezierCurveTo(w * 0.67, h * 0.2, w * 0.35, h * 0.14, 0, h * 0.14);
+    c.bezierCurveTo(-w * 0.35, h * 0.14, -w * 0.67, h * 0.2, -w, 0);
+    c.closePath();
+  }
+
+  function drawLightShafts(){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const shafts = [
+      { x: 0.15, w: 0.19, skew: 0.08, ph: 0.2, a: 1.0 },
+      { x: 0.46, w: 0.15, skew: -0.04, ph: 1.9, a: 0.65 },
+      { x: 0.74, w: 0.24, skew: 0.1, ph: 3.3, a: 0.82 }
+    ];
+    const base = night ? 0.03 : 0.06;
+    for (const s of shafts) {
+      const sway = Math.sin(time * 0.14 + s.ph) * W * 0.03;
+      const topX = s.x * W + sway;
+      const topW = s.w * W, botW = topW * 1.85;
+      const g = ctx.createLinearGradient(0, 0, 0, H * 0.92);
+      g.addColorStop(0, 'rgba(132,228,240,' + (base * s.a).toFixed(3) + ')');
+      g.addColorStop(0.48, 'rgba(80,185,218,' + (base * 0.44 * s.a).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(45,130,180,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(topX - topW / 2, 0);
+      ctx.lineTo(topX + topW / 2, 0);
+      ctx.lineTo(topX + botW / 2 + s.skew * W, H * 0.92);
+      ctx.lineTo(topX - botW / 2 + s.skew * W, H * 0.92);
+      ctx.closePath();
+      ctx.fill();
+    }
+    const sg = ctx.createLinearGradient(0, 0, W, 0);
+    sg.addColorStop(0, 'rgba(185,245,250,0)');
+    sg.addColorStop(0.5, 'rgba(190,248,250,' + (night ? 0.13 : 0.24) + ')');
+    sg.addColorStop(1, 'rgba(185,245,250,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, W, 1.5);
+    ctx.restore();
+  }
+
+  function drawDust(){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const d of dust) {
+      const tw = 0.6 + 0.4 * Math.sin(time * 0.7 + d.phase);
+      ctx.fillStyle = 'rgba(166,234,238,' + (d.a * tw).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawRipples(){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const r of ripples) {
+      const life = clamp(r.life, 0, 1);
+      ctx.strokeStyle = 'rgba(' + r.color + ',' + (0.36 * life).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(0.8, 1.35 * scale);
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, r.r, r.r * 0.52, 0, 0, TAU);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawFood(){
+    if (!foods.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const f of foods) {
+      const tw = 0.58 + 0.42 * Math.sin(time * 3 + f.seed);
+      const R = f.r * 4.8;
+      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, R);
+      g.addColorStop(0, 'rgba(255,240,194,' + (0.88 * tw).toFixed(3) + ')');
+      g.addColorStop(0.28, 'rgba(255,196,108,' + (0.4 * tw).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,170,70,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, R, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,248,224,' + (0.85 * tw).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, Math.max(0.8, f.r * 0.55), 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawTentacles(j, w, h, sp, focus, depth){
+    const n = sp.tentacles;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const nightBoost = night ? 1.22 : 1;
+    const baseAlpha = (0.19 + depth * 0.15) * focus * nightBoost;
+    const lw = Math.max(0.65, j.size * 0.015);
+    for (let i = 0; i < n; i++) {
+      const u = n === 1 ? 0.5 : i / (n - 1);
+      const sx = (-0.88 + 1.76 * u) * w;
+      const sy = h * 0.1 + Math.sin(u * Math.PI) * h * 0.07;
+      const seed = j.seed * 0.37 + i * 1.93;
+      const len = j.size * sp.tentacleLen * (0.72 + 0.5 * Math.abs(Math.sin(seed * 2.3)));
+      const wave = Math.sin(time * (0.9 + sp.tentacleWave) + seed + u * 1.2);
+      const wave2 = Math.sin(time * 0.55 + seed * 1.7);
+      const sway = wave * j.size * 0.18 * (0.7 + u * 0.4);
+      const sway2 = wave2 * j.size * 0.14;
+      const ex = sx + sway * 0.9 + (u - 0.5) * j.size * 0.22;
+      const ey = sy + len;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.bezierCurveTo(sx + sway * 0.25, sy + len * 0.28, sx - sway * 0.55 + sway2, sy + len * 0.62, ex, ey);
+      const edge = 0.5 + 0.5 * (1 - Math.abs(u - 0.5) * 0.7);
+      ctx.strokeStyle = 'rgba(' + sp.rim + ',' + (baseAlpha * edge).toFixed(3) + ')';
+      ctx.lineWidth = lw * (0.75 + 0.35 * (1 - u));
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+    // 口腕：较宽的飘带
+    for (let k = 0; k < sp.arms; k++) {
+      const t = sp.arms === 1 ? 0.5 : k / (sp.arms - 1);
+      const sx = (-0.36 + 0.72 * t) * w;
+      const sy = h * 0.05;
+      const len = j.size * (0.85 + 0.28 * Math.sin(k * 1.7 + j.seed));
+      const sw = Math.sin(time * 1.05 + k * 1.6 + j.seed) * j.size * 0.16;
+      const sw2 = Math.cos(time * 0.8 + k * 2.1 + j.seed) * j.size * 0.11;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.bezierCurveTo(sx + sw * 0.6, sy + len * 0.28, sx - sw + sw2, sy + len * 0.62, sx + sw * 0.75, sy + len);
+      ctx.strokeStyle = 'rgba(' + sp.rgb + ',' + ((0.105 + depth * 0.065) * focus * nightBoost).toFixed(3) + ')';
+      ctx.lineWidth = j.size * (sp.armWidth + 0.05);
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(' + sp.rim + ',' + ((0.11 + depth * 0.055) * focus).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(1, j.size * 0.03);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawInner(j, w, h, sp, focus){
+    if (j.sp === 'moon') {
+      // 四枚马蹄形生殖腺
+      ctx.save();
+      ctx.translate(0, -h * 0.66);
+      ctx.strokeStyle = 'rgba(' + sp.rim + ',' + (0.36 * focus).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(1.5, j.size * 0.034);
+      ctx.lineCap = 'round';
+      const pos = [
+        [-0.25, -0.11, 0.18], [0.25, -0.11, -0.18],
+        [-0.25, 0.11, 0.18], [0.25, 0.11, -0.18]
+      ];
+      for (const p of pos) {
+        ctx.beginPath();
+        ctx.ellipse(p[0] * w, p[1] * h, w * 0.135, w * 0.1, p[2], Math.PI * 0.12, Math.PI * 1.55);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (j.sp === 'lighthouse') {
+      // 鲜红胃部 + 放射管
+      ctx.save();
+      const cy = -h * 0.63;
+      const rg = ctx.createRadialGradient(0, cy, 0, 0, cy, w * 0.36);
+      rg.addColorStop(0, 'rgba(255,220,190,' + (0.72 * focus).toFixed(3) + ')');
+      rg.addColorStop(0.55, 'rgba(255,118,104,' + (0.5 * focus).toFixed(3) + ')');
+      rg.addColorStop(1, 'rgba(255,110,100,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(0, cy, w * 0.36, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(' + sp.rim + ',' + (0.25 * focus).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(0.9, j.size * 0.016);
+      for (let i = 0; i < 4; i++) {
+        const u = i / 3;
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.quadraticCurveTo((u - 0.5) * w * 0.9, -h * 0.95, (u - 0.5) * w * 1.6, -h * 0.28);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      // 多管水母：放射管 + 中央环
+      ctx.save();
+      bellPath(ctx, w, h);
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(' + sp.rim + ',' + (0.26 * focus).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(0.75, j.size * 0.012);
+      const cx = 0, cy = -h * 0.55;
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * TAU + 0.18;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * w * 0.2, cy + Math.sin(a) * h * 0.16);
+        ctx.lineTo(cx + Math.cos(a) * w * 1.3, cy + Math.sin(a) * h * 1.0);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(' + sp.rim + ',' + (0.34 * focus).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(1.2, j.size * 0.026);
+      ctx.beginPath();
+      ctx.ellipse(0, cy, w * 0.27, h * 0.2, 0, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawJelly(j){
+    const sp = SPECIES[j.sp];
+    const isFocus = j.sp === selected;
+    const focus = isFocus ? 1 : 0.86;
+    const depthA = 0.52 + j.depth * 0.48;
+    const pulse = Math.sin(j.phase);
+    const w = j.size * (1 + 0.1 * pulse);
+    const h = j.size * sp.bell * (1 - 0.065 * pulse);
+    const glowBoost = 1 + j.glow * 1.1 + j.eatFlash * 0.35;
+    const tilt = clamp(j.vx * 0.006, -0.12, 0.12) + Math.sin(time * 0.5 + j.seed) * 0.035;
+
+    ctx.save();
+    ctx.translate(j.x, j.y);
+    ctx.rotate(tilt);
+
+    // 柔光晕
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const haloR = j.size * (2.35 + 0.15 * pulse);
+    const haloA = clamp((0.08 + j.depth * 0.055 + j.glow * 0.16) * glowBoost * focus * (night ? 1.28 : 1), 0, 0.58);
+    const hg = ctx.createRadialGradient(0, -h * 0.45, j.size * 0.08, 0, -h * 0.45, haloR);
+    hg.addColorStop(0, 'rgba(' + sp.rgb + ',' + haloA.toFixed(3) + ')');
+    hg.addColorStop(0.42, 'rgba(' + sp.rgb2 + ',' + (haloA * 0.55).toFixed(3) + ')');
+    hg.addColorStop(1, 'rgba(' + sp.rgb2 + ',0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.arc(0, -h * 0.42, haloR, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    // 触手与口腕（在伞盖后）
+    drawTentacles(j, w, h, sp, focus, depthA);
+
+    // 半透明伞盖
+    bellPath(ctx, w, h);
+    const bg = ctx.createLinearGradient(0, -h * 1.28, 0, h * 0.24);
+    const bAlpha = clamp((0.3 + j.depth * 0.18) * focus * (night ? 1.12 : 1), 0.2, 0.68);
+    bg.addColorStop(0, 'rgba(' + sp.rgb + ',' + bAlpha.toFixed(3) + ')');
+    bg.addColorStop(0.5, 'rgba(' + sp.rgb2 + ',' + (bAlpha * 0.55).toFixed(3) + ')');
+    bg.addColorStop(1, 'rgba(' + sp.rgb2 + ',' + (bAlpha * 0.16).toFixed(3) + ')');
+    ctx.fillStyle = bg;
+    ctx.fill();
+
+    // 伞盖内的高光
+    ctx.save();
+    bellPath(ctx, w, h);
+    ctx.clip();
+    const ig = ctx.createRadialGradient(-w * 0.28, -h * 0.9, 0, -w * 0.2, -h * 0.75, w * 0.78);
+    ig.addColorStop(0, 'rgba(255,255,255,' + (0.22 * focus).toFixed(3) + ')');
+    ig.addColorStop(0.45, 'rgba(255,255,255,0.03)');
+    ig.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = ig;
+    ctx.fillRect(-w * 1.2, -h * 1.5, w * 2.4, h * 2.1);
+    ctx.restore();
+
+    // 伞缘描边
+    ctx.save();
+    bellPath(ctx, w, h);
+    ctx.strokeStyle = 'rgba(' + sp.rim + ',' + clamp(0.4 * focus + j.glow * 0.26, 0, 0.92).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(1, j.size * 0.02);
+    ctx.shadowColor = 'rgba(' + sp.rgb + ',0.72)';
+    ctx.shadowBlur = (7 + j.glow * 12) * scale;
+    ctx.stroke();
+    ctx.restore();
+
+    // 内部结构
+    drawInner(j, w, h, sp, focus);
+
+    // 选中的物种有虚线轨道
+    if (isFocus) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(' + sp.rim + ',0.24)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 7]);
+      ctx.lineDashOffset = -(time * 8 + j.seed);
+      ctx.beginPath();
+      ctx.ellipse(0, -h * 0.3, w * 1.38, w * 1.12, 0, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function render(){
+    // 水体底色
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    if (night) {
+      g.addColorStop(0, '#031329');
+      g.addColorStop(0.45, '#020d1e');
+      g.addColorStop(1, '#01050e');
+    } else {
+      g.addColorStop(0, '#0a3c52');
+      g.addColorStop(0.45, '#052535');
+      g.addColorStop(1, '#02131d');
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // 顶部水光
+    const topGlow = ctx.createRadialGradient(W * 0.5, 0, 0, W * 0.5, 0, H * 0.58);
+    topGlow.addColorStop(0, night ? 'rgba(30,95,130,.25)' : 'rgba(76,174,194,.3)');
+    topGlow.addColorStop(0.55, night ? 'rgba(20,70,110,.08)' : 'rgba(40,130,160,.08)');
+    topGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = topGlow;
+    ctx.fillRect(0, 0, W, H * 0.6);
+
+    drawLightShafts();
+    drawDust();
+    drawRipples();
+    drawFood();
+
+    // 按深度从远到近绘制
+    const sorted = jellies.slice().sort((a, b) => a.depth - b.depth);
+    for (const j of sorted) drawJelly(j);
+
+    // 吞食/轻触产生的小火花
+    if (sparks.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const s of sparks) {
+        ctx.fillStyle = 'rgba(' + s.rgb + ',' + (0.86 * clamp(s.life, 0, 1)).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size * (0.45 + s.life * 0.55), 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function loop(ts){
+    if (!lastTs) lastTs = ts;
+    let dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    dt = Math.min(dt, 0.05);
+    time += dt;
+    elapsed += dt;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- 启动 ---------- */
+  resize();
+  selectSpecies('moon', true);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(resize).observe(frame);
+  }
+  window.addEventListener('resize', resize);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

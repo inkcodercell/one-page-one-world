@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光织机 · 经纬实验室 | 每日一页 · 2026.12.24</title>
+<meta name="description" content="2026年12月24日，每日一页：一台可以亲手拖曳织线的冬日织机，把光与颜色织成一匹布。">
+<style>
+  :root{
+    --paper:#ece4d6;
+    --paper-deep:#dfd3bf;
+    --ink:#1d1c19;
+    --ink-soft:#474238;
+    --muted:#756d5f;
+    --line:rgba(29,28,25,.17);
+    --line-strong:rgba(29,28,25,.36);
+    --accent:#c84d35;
+    --gold:#c7a05a;
+    --night:#0a1725;
+    --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    --mono:"SFMono-Regular","Cascadia Mono","Roboto Mono","DejaVu Sans Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{min-height:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--ink);
+    font-family:var(--serif);
+    background:
+      radial-gradient(circle at 6% 6%, rgba(255,255,255,.72), transparent 30%),
+      radial-gradient(circle at 94% 90%, rgba(199,160,90,.18), transparent 32%),
+      repeating-linear-gradient(0deg, rgba(29,28,25,.026) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(29,28,25,.022) 0 1px, transparent 1px 4px),
+      var(--paper);
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 54%, rgba(59,41,18,.12) 100%);
+    z-index:0;
+  }
+  .topbar, main{position:relative;z-index:1}
+  .topbar{
+    max-width:1380px;
+    margin:0 auto;
+    padding:26px clamp(20px,4vw,62px) 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:18px;
+    border-bottom:1px solid var(--line);
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 0 4px rgba(200,77,53,.13);
+  }
+  .sep{opacity:.4}
+  .date{display:flex;align-items:center;gap:14px;white-space:nowrap}
+  .date span{
+    font-family:var(--sans);
+    font-size:11px;
+    letter-spacing:.22em;
+    opacity:.68;
+  }
+
+  main{
+    max-width:1380px;
+    margin:0 auto;
+    padding:clamp(28px,4vw,54px) clamp(20px,4vw,62px) 42px;
+    display:grid;
+    grid-template-columns:minmax(0,1.05fr) minmax(340px,.7fr);
+    gap:clamp(28px,4.5vw,72px);
+    align-items:start;
+  }
+
+  .stage{min-width:0}
+  .eyebrow{
+    margin:0;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.21em;
+    color:var(--muted);
+    text-transform:uppercase;
+  }
+  .eyebrow::before{
+    content:"";
+    width:34px;height:1px;background:var(--accent);
+  }
+  h1{
+    margin:12px 0 16px;
+    display:flex;
+    align-items:flex-end;
+    gap:18px;
+    font-size:clamp(64px,8.8vw,124px);
+    line-height:.92;
+    letter-spacing:.07em;
+    font-weight:600;
+    color:#171613;
+    text-shadow:0 1px 0 rgba(255,255,255,.55);
+  }
+  .seal{
+    margin-bottom:9px;
+    padding:9px 6px;
+    border:2px solid var(--accent);
+    color:var(--accent);
+    font-family:var(--serif);
+    font-size:14px;
+    line-height:1.15;
+    letter-spacing:.08em;
+    writing-mode:vertical-rl;
+    transform:rotate(2.5deg);
+    opacity:.9;
+  }
+  .lead{
+    margin:0;
+    max-width:500px;
+    font-family:var(--sans);
+    font-size:14px;
+    line-height:1.95;
+    letter-spacing:.035em;
+    color:var(--ink-soft);
+  }
+
+  .loom-wrap{
+    position:relative;
+    margin-top:24px;
+    padding:16px 18px 14px;
+    border:1px solid var(--line-strong);
+    background:
+      linear-gradient(140deg, rgba(255,255,255,.25), transparent 35%),
+      linear-gradient(145deg,#c9b79c 0%, #e8dcc9 42%, #d0bea2 100%);
+    box-shadow:
+      0 28px 64px rgba(51,37,17,.21),
+      inset 0 0 0 1px rgba(255,255,255,.35);
+  }
+  .loom-wrap::before{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border:1px solid rgba(29,28,25,.17);
+    pointer-events:none;
+  }
+  .loom-meta{
+    position:relative;
+    z-index:1;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    padding:0 2px;
+    font-family:var(--mono);
+    font-size:9.5px;
+    letter-spacing:.13em;
+    color:#594e3e;
+    text-transform:uppercase;
+  }
+  .loom-meta b{font-weight:600;color:#2d271f}
+  .canvas-frame{
+    position:relative;
+    z-index:1;
+    margin:11px 0 10px;
+    aspect-ratio:4 / 4.75;
+    background:var(--night);
+    border:1px solid rgba(0,0,0,.55);
+    overflow:hidden;
+    box-shadow:inset 0 0 48px rgba(0,0,0,.55);
+  }
+  .canvas-frame::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border:1px solid rgba(255,255,255,.08);
+    pointer-events:none;
+  }
+  #loom{
+    display:block;
+    width:100%;
+    height:100%;
+    cursor:crosshair;
+    touch-action:none;
+    outline:none;
+  }
+  #loom:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .stage-foot{
+    margin-top:14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.18em;
+    color:var(--muted);
+  }
+  .stage-foot::before{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  .panel{
+    min-width:0;
+    border-top:2px solid var(--ink);
+    padding-top:2px;
+  }
+  .block{
+    padding:18px 0 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .block-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:12px;
+  }
+  .index{
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--accent);
+    letter-spacing:.1em;
+  }
+  h2{
+    margin:0;
+    font-family:var(--sans);
+    font-size:17px;
+    letter-spacing:.08em;
+    font-weight:600;
+  }
+  .badge{
+    margin-left:auto;
+    padding:4px 10px;
+    border:1px solid var(--line-strong);
+    border-radius:999px;
+    font-family:var(--sans);
+    font-size:11px;
+    letter-spacing:.08em;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .intro p{
+    margin:0 0 12px;
+    font-family:var(--sans);
+    font-size:13px;
+    line-height:1.9;
+    color:var(--ink-soft);
+  }
+  .shortcuts{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 14px;
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--muted);
+  }
+  kbd{
+    display:inline-block;
+    padding:2px 5px;
+    border:1px solid var(--line-strong);
+    border-bottom-width:2px;
+    border-radius:3px;
+    background:rgba(255,255,255,.25);
+    font:inherit;
+    color:var(--ink-soft);
+  }
+
+  .palette-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .swatch{
+    width:46px;height:46px;
+    padding:0;
+    border-radius:50%;
+    border:1px solid rgba(29,28,25,.35);
+    background:var(--swatch);
+    box-shadow:inset 0 0 0 3px rgba(236,228,214,.92), 0 2px 6px rgba(42,30,12,.15);
+    cursor:pointer;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .swatch:hover{transform:translateY(-2px)}
+  .swatch[aria-pressed="true"]{
+    border-color:var(--ink);
+    box-shadow:inset 0 0 0 2px var(--paper), 0 0 0 2px var(--ink), 0 4px 10px rgba(42,30,12,.22);
+    transform:translateY(-2px);
+  }
+  .swatch:focus-visible,.btn:focus-visible,input[type="range"]:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+  }
+
+  .range-label{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+    font-family:var(--sans);
+    font-size:12px;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+  }
+  .range-label output{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--ink);
+  }
+  input[type="range"]{
+    width:100%;
+    height:4px;
+    margin:6px 0 16px;
+    accent-color:var(--accent);
+    cursor:pointer;
+  }
+  .stat-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .stat-row div{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.16);
+  }
+  .stat-num{
+    font-family:var(--mono);
+    font-size:22px;
+    line-height:1;
+    color:var(--ink);
+  }
+  .stat-row div span:last-child{
+    font-family:var(--sans);
+    font-size:11px;
+    letter-spacing:.06em;
+    color:var(--muted);
+  }
+
+  .actions-block{padding-bottom:16px}
+  .button-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+  }
+  .btn{
+    appearance:none;
+    border:1px solid var(--line-strong);
+    background:transparent;
+    color:var(--ink);
+    padding:11px 16px;
+    font-family:var(--sans);
+    font-size:12px;
+    letter-spacing:.08em;
+    cursor:pointer;
+    transition:background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .btn:hover{background:rgba(29,28,25,.07);transform:translateY(-1px)}
+  .btn.primary{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+  .btn.primary:hover{background:#343128}
+  .btn.primary.is-on{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff8eb;
+  }
+  .btn.ghost{
+    border-color:var(--line);
+    color:var(--muted);
+  }
+  .status{
+    min-height:2.8em;
+    margin:12px 0 0;
+    font-family:var(--sans);
+    font-size:11px;
+    line-height:1.7;
+    letter-spacing:.03em;
+    color:var(--muted);
+  }
+  .panel-foot{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:8px 14px;
+    padding-top:14px;
+    font-family:var(--mono);
+    font-size:9.5px;
+    letter-spacing:.13em;
+    color:var(--muted);
+    text-transform:uppercase;
+  }
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:26px;
+    z-index:20;
+    padding:10px 16px;
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:999px;
+    font-family:var(--sans);
+    font-size:12px;
+    letter-spacing:.04em;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+    opacity:0;
+    transform:translate(-50%,12px);
+    pointer-events:none;
+    transition:opacity .22s ease, transform .22s ease;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width: 940px){
+    main{grid-template-columns:minmax(0,1fr);gap:30px}
+    .panel{max-width:640px}
+    .stage-head{max-width:640px}
+    h1{font-size:clamp(64px,14vw,104px)}
+    .canvas-frame{aspect-ratio:4 / 4.35}
+  }
+  @media (max-width: 560px){
+    .topbar{padding:18px 18px 14px;font-size:9.5px;letter-spacing:.1em}
+    .date span{display:none}
+    main{padding:26px 18px 34px}
+    h1{font-size:62px;gap:12px;margin:10px 0 14px}
+    .seal{font-size:12px;padding:7px 4px}
+    .lead{font-size:13px;line-height:1.85}
+    .loom-wrap{padding:11px 12px 10px;margin-top:20px}
+    .canvas-frame{aspect-ratio:4 / 4.7}
+    .loom-meta{font-size:8.5px}
+    .stage-foot{font-size:9px}
+    .shortcuts{gap:7px 10px}
+    .stat-row{gap:8px}
+    .btn{padding:10px 13px;flex:1 1 auto}
+    .panel-foot{font-size:8.5px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{transition:none !important;scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="dot" aria-hidden="true"></span>
+    <span>每日一页</span>
+    <span class="sep">/</span>
+    <span>No. 024</span>
+  </div>
+  <div class="date">2026.12.24 <span>星期四</span></div>
+</header>
+
+<main>
+  <section class="stage" aria-labelledby="pageTitle">
+    <p class="eyebrow">Loom No. 01 · 冬夜织物实验</p>
+    <h1 id="pageTitle">光织机<span class="seal" aria-hidden="true">冬织</span></h1>
+    <p class="lead">拖曳鼠标或手指，在深夜的经线上织入光线。每一道线都留在这里，慢慢长成一匹布。</p>
+
+    <div class="loom-wrap">
+      <div class="loom-meta top">
+        <span>经线 <b id="warpCount">—</b></span>
+        <span>2026 / 12 / 24</span>
+      </div>
+      <div class="canvas-frame">
+        <canvas id="loom" tabindex="0" aria-label="光织机画布，按住拖动画线，点击打线结"></canvas>
+      </div>
+      <div class="loom-meta bottom">
+        <span id="loomHint">拖动鼠标 · 开始织第一根线</span>
+        <span>光织机 · 24</span>
+      </div>
+    </div>
+    <div class="stage-foot"><span>经纬之间，光有了形状。</span></div>
+  </section>
+
+  <aside class="panel" aria-label="光织机控制面板">
+    <section class="block intro">
+      <div class="block-head"><span class="index">01</span><h2>怎么玩</h2></div>
+      <p>按住并拖动画布，线会跟着你的手走；点一下可以打一个亮亮的线结。打开“自动织造”，让梭子替你一行一行织下去。</p>
+      <div class="shortcuts">
+        <span><kbd>空格</kbd> 自动 / 暂停</span>
+        <span><kbd>R</kbd> 重新绷线</span>
+        <span><kbd>S</kbd> 保存织片</span>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <span class="index">02</span><h2>今日线色</h2>
+        <span id="paletteName" class="badge">朱砂与金</span>
+      </div>
+      <div class="palette-row" id="paletteRow" role="group" aria-label="选择线色"></div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><span class="index">03</span><h2>织机调节</h2></div>
+      <label class="range-label" for="spacing"><span>纬线间距</span><output id="spacingOut">6</output></label>
+      <input id="spacing" type="range" min="2" max="12" step="1" value="6">
+      <div class="stat-row">
+        <div><span class="stat-num" id="statThreads">0</span><span>道线迹</span></div>
+        <div><span class="stat-num" id="statKnots">0</span><span>个线结</span></div>
+      </div>
+    </section>
+
+    <section class="block actions-block">
+      <div class="button-row">
+        <button id="autoBtn" class="btn primary" type="button" aria-pressed="false">自动织造</button>
+        <button id="saveBtn" class="btn" type="button">收线成匹</button>
+        <button id="clearBtn" class="btn ghost" type="button">重新绷线</button>
+      </div>
+      <p id="status" class="status" aria-live="polite">织机已就绪。拖曳画布，开始织第一根线。</p>
+    </section>
+
+    <footer class="panel-foot">
+      <span>每日一页 · 2026.12.24</span>
+      <span>主题：光织机 / 经纬实验室</span>
+    </footer>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var canvas = document.getElementById('loom');
+  var ctx = canvas.getContext('2d');
+  var weave = document.createElement('canvas');
+  var wctx = weave.getContext('2d');
+  var warpCountEl = document.getElementById('warpCount');
+  var hintEl = document.getElementById('loomHint');
+  var paletteRow = document.getElementById('paletteRow');
+  var paletteName = document.getElementById('paletteName');
+  var spacingInput = document.getElementById('spacing');
+  var spacingOut = document.getElementById('spacingOut');
+  var statThreads = document.getElementById('statThreads');
+  var statKnots = document.getElementById('statKnots');
+  var autoBtn = document.getElementById('autoBtn');
+  var saveBtn = document.getElementById('saveBtn');
+  var clearBtn = document.getElementById('clearBtn');
+  var statusEl = document.getElementById('status');
+  var toastEl = document.getElementById('toast');
+
+  var palettes = [
+    {name:'朱砂与金', accent:'#c84d35', colors:['#ff7a59','#ffce73','#f7efe2','#d94f3d','#9ad1c8']},
+    {name:'青瓷与月', accent:'#1e8178', colors:['#7fe3d4','#b9f3e6','#f5f0d8','#4aa8a1','#8bb8ff']},
+    {name:'紫夜与霓', accent:'#7150a8', colors:['#c69cff','#ff88c2','#7ce0ff','#f6e7ff','#ffc46b']},
+    {name:'松烟与雪', accent:'#6c6253', colors:['#f6f2e9','#cfd6d4','#e7be79','#98a6a3','#ffffff']}
+  ];
+
+  var state = {
+    palette: 0,
+    auto: false,
+    spacing: 6,
+    strokes: 0,
+    knots: 0,
+    warpCount: 0,
+    drawing: false,
+    last: null,
+    currentColor: palettes[0].colors[0],
+    pointer: {x:0, y:0, inside:false},
+    shuttle: {x:14, y:24, dir:1, colorIdx:0, ready:false},
+    W: 0,
+    H: 0,
+    DPR: 1,
+    lastTime: 0,
+    toastTimer: 0
+  };
+
+  function rgba(hex, alpha){
+    var h = hex.replace('#','');
+    if(h.length === 3){ h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; }
+    var r = parseInt(h.slice(0,2),16);
+    var g = parseInt(h.slice(2,4),16);
+    var b = parseInt(h.slice(4,6),16);
+    return 'rgba('+r+','+g+','+b+','+alpha+')';
+  }
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function updateStats(){
+    statThreads.textContent = String(state.strokes);
+    statKnots.textContent = String(state.knots);
+  }
+
+  function pickColor(offset){
+    var colors = palettes[state.palette].colors;
+    return colors[(state.strokes + (offset || 0)) % colors.length];
+  }
+
+  function buildPalettes(){
+    palettes.forEach(function(p, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch';
+      b.title = p.name;
+      b.setAttribute('aria-label', p.name);
+      b.setAttribute('aria-pressed', i === state.palette ? 'true' : 'false');
+      var stops = p.colors.map(function(c, j){
+        var n = p.colors.length;
+        return c + ' ' + (j * 100 / n) + '% ' + ((j + 1) * 100 / n) + '%';
+      }).join(', ');
+      b.style.setProperty('--swatch', 'conic-gradient(' + stops + ', ' + stops + ')');
+      b.addEventListener('click', function(){ selectPalette(i); });
+      paletteRow.appendChild(b);
+    });
+  }
+
+  function selectPalette(i, silent){
+    state.palette = i;
+    var p = palettes[i];
+    paletteName.textContent = p.name;
+    document.documentElement.style.setProperty('--accent', p.accent || p.colors[0]);
+    state.currentColor = p.colors[0];
+    Array.prototype.forEach.call(paletteRow.children, function(b, idx){
+      b.setAttribute('aria-pressed', idx === i ? 'true' : 'false');
+    });
+    if(silent) return;
+    statusEl.textContent = '线轴换成「' + p.name + '」，新织下的线会使用这组颜色。';
+    toast('换线：' + p.name);
+  }
+
+  function drawRibbon(target, x0, y0, x1, y1, color, width, alpha, glow){
+    target.save();
+    target.globalCompositeOperation = 'lighter';
+    target.globalAlpha = alpha;
+    target.strokeStyle = color;
+    target.lineWidth = width;
+    target.lineCap = 'round';
+    if(glow){
+      target.shadowColor = color;
+      target.shadowBlur = 8;
+    }
+    target.beginPath();
+    var cx = (x0 + x1) / 2;
+    var cy = (y0 + y1) / 2;
+    if(Math.abs(x1 - x0) >= Math.abs(y1 - y0)){
+      target.moveTo(x0, y0);
+      target.quadraticCurveTo(cx, cy - 3.5, x1, y1);
+    }else{
+      target.moveTo(x0, y0);
+      target.quadraticCurveTo(cx + 3.5, cy, x1, y1);
+    }
+    target.stroke();
+    target.restore();
+  }
+
+  function threadSegment(x0, y0, x1, y1, color, width){
+    drawRibbon(wctx, x0, y0, x1, y1, color, width || 1.35, 0.9, true);
+    drawRibbon(wctx, x0 + 1, y0 - 1, x1 + 1, y1 - 1, '#fff8e8', 0.55, 0.32, false);
+    var dx = x1 - x0;
+    var dy = y1 - y0;
+    var len = Math.hypot(dx, dy);
+    if(len > 7){
+      var nx = -dy / len;
+      var ny = dx / len;
+      var mx = (x0 + x1) / 2;
+      var my = (y0 + y1) / 2;
+      wctx.save();
+      wctx.globalCompositeOperation = 'lighter';
+      wctx.globalAlpha = 0.42;
+      wctx.strokeStyle = color;
+      wctx.lineWidth = 0.8;
+      wctx.beginPath();
+      wctx.moveTo(mx - nx * 4.2, my - ny * 4.2);
+      wctx.lineTo(mx + nx * 4.2, my + ny * 4.2);
+      wctx.stroke();
+      wctx.restore();
+    }
+  }
+
+  function burst(x, y, color){
+    wctx.save();
+    wctx.globalCompositeOperation = 'lighter';
+    wctx.shadowColor = color;
+    wctx.shadowBlur = 14;
+    wctx.strokeStyle = color;
+    wctx.fillStyle = color;
+    wctx.globalAlpha = 0.9;
+    wctx.lineWidth = 1.4;
+    wctx.beginPath();
+    wctx.arc(x, y, 4.5, 0, Math.PI * 2);
+    wctx.fill();
+    wctx.globalAlpha = 0.55;
+    for(var i = 0; i < 10; i++){
+      var a = i * Math.PI / 5 + (state.knots % 7) * 0.17;
+      var r1 = 8 + (i % 3) * 2;
+      var r2 = r1 + 7 + (i % 2) * 3;
+      wctx.beginPath();
+      wctx.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1);
+      wctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2);
+      wctx.stroke();
+    }
+    wctx.restore();
+  }
+
+  function initWeave(){
+    if(!state.W || !state.H) return;
+    var W = state.W, H = state.H;
+    wctx.clearRect(0, 0, W, H);
+
+    var bg = wctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0a1826');
+    bg.addColorStop(0.55, '#0d2032');
+    bg.addColorStop(1, '#06101a');
+    wctx.fillStyle = bg;
+    wctx.fillRect(0, 0, W, H);
+
+    var glow = wctx.createRadialGradient(W * 0.5, H * 0.27, 8, W * 0.5, H * 0.27, H * 0.82);
+    glow.addColorStop(0, 'rgba(95,148,184,.30)');
+    glow.addColorStop(0.52, 'rgba(31,69,102,.12)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    wctx.fillStyle = glow;
+    wctx.fillRect(0, 0, W, H);
+
+    state.warpCount = Math.max(28, Math.floor(W / 9));
+    warpCountEl.textContent = String(state.warpCount);
+
+    wctx.save();
+    wctx.globalCompositeOperation = 'lighter';
+    for(var i = 0; i < state.warpCount; i++){
+      var x = (i + 0.5) * W / state.warpCount;
+      wctx.strokeStyle = i % 4 === 0 ? 'rgba(255,226,174,.15)' : 'rgba(223,212,188,.07)';
+      wctx.lineWidth = 1;
+      wctx.beginPath();
+      wctx.moveTo(x, 0);
+      wctx.lineTo(x, H);
+      wctx.stroke();
+    }
+    for(var gy = 14; gy < H; gy += 14){
+      wctx.strokeStyle = 'rgba(194,220,235,.035)';
+      wctx.lineWidth = 1;
+      wctx.beginPath();
+      wctx.moveTo(0, gy);
+      wctx.lineTo(W, gy);
+      wctx.stroke();
+    }
+    wctx.restore();
+
+    var colors = palettes[state.palette].colors;
+    var baseY = [0.16, 0.25, 0.37, 0.46, 0.61, 0.72, 0.84];
+    baseY.forEach(function(ratio, idx){
+      var y = H * ratio;
+      var c = colors[idx % 4];
+      wctx.save();
+      wctx.globalCompositeOperation = 'lighter';
+      wctx.globalAlpha = 0.2;
+      wctx.strokeStyle = c;
+      wctx.lineWidth = 1.2;
+      wctx.shadowColor = c;
+      wctx.shadowBlur = 6;
+      wctx.beginPath();
+      wctx.moveTo(14, y);
+      for(var px = 14; px <= W - 14; px += 10){
+        var py = y + Math.sin(px * 0.035 + idx) * 3;
+        if(px === 14){ wctx.moveTo(px, py); }
+        else { wctx.lineTo(px, py); }
+      }
+      wctx.stroke();
+      wctx.restore();
+    });
+  }
+
+  function resize(){
+    var rect = canvas.getBoundingClientRect();
+    if(rect.width < 20 || rect.height < 20) return;
+    state.W = rect.width;
+    state.H = rect.height;
+    state.DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(state.W * state.DPR);
+    canvas.height = Math.round(state.H * state.DPR);
+    ctx.setTransform(state.DPR, 0, 0, state.DPR, 0, 0);
+    weave.width = canvas.width;
+    weave.height = canvas.height;
+    wctx.setTransform(state.DPR, 0, 0, state.DPR, 0, 0);
+    state.shuttle.x = 14;
+    state.shuttle.y = 24;
+    state.shuttle.dir = 1;
+    state.shuttle.ready = false;
+    initWeave();
+  }
+
+  function pointFromEvent(e){
+    var rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (state.W / rect.width),
+      y: (e.clientY - rect.top) * (state.H / rect.height)
+    };
+  }
+
+  function onPointerDown(e){
+    if(e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    var p = pointFromEvent(e);
+    state.drawing = true;
+    state.last = p;
+    state.currentColor = pickColor(0);
+    state.strokes += 1;
+    updateStats();
+    burst(p.x, p.y, state.currentColor);
+    state.knots += 1;
+    updateStats();
+    try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+    hintEl.textContent = '正在织线 · 松手收住这一根';
+    statusEl.textContent = '线已经接上经纬，继续拖动可以织出弯曲的光线。';
+    if(!state.auto){
+      autoBtn.classList.remove('is-on');
+    }
+  }
+
+  function onPointerMove(e){
+    var p = pointFromEvent(e);
+    state.pointer.x = p.x;
+    state.pointer.y = p.y;
+    state.pointer.inside = true;
+    if(!state.drawing || !state.last) return;
+    var dx = p.x - state.last.x;
+    var dy = p.y - state.last.y;
+    if(dx * dx + dy * dy < 1.2) return;
+    threadSegment(state.last.x, state.last.y, p.x, p.y, state.currentColor, 1.35);
+    state.last = p;
+  }
+
+  function endDrawing(){
+    if(state.drawing){
+      state.drawing = false;
+      state.last = null;
+      hintEl.textContent = '拖动鼠标 · 继续织下一根线';
+      statusEl.textContent = '这一根线织好了。可以继续拖，或者打开“自动织造”。';
+    }
+  }
+
+  function onPointerEnter(e){
+    var p = pointFromEvent(e);
+    state.pointer.x = p.x;
+    state.pointer.y = p.y;
+    state.pointer.inside = true;
+  }
+
+  function onPointerLeave(){
+    state.pointer.inside = false;
+  }
+
+  function resetWeave(){
+    state.strokes = 0;
+    state.knots = 0;
+    state.shuttle.x = 14;
+    state.shuttle.y = 24;
+    state.shuttle.dir = 1;
+    state.shuttle.colorIdx = 0;
+    state.shuttle.ready = false;
+    state.drawing = false;
+    state.last = null;
+    updateStats();
+    initWeave();
+    hintEl.textContent = '拖动鼠标 · 开始织第一根线';
+    statusEl.textContent = '已重新绷好经线，线轴也归零了。';
+    toast('织机已重新绷线');
+  }
+
+  function toggleAuto(){
+    state.auto = !state.auto;
+    autoBtn.setAttribute('aria-pressed', state.auto ? 'true' : 'false');
+    autoBtn.textContent = state.auto ? '暂停织造' : '自动织造';
+    autoBtn.classList.toggle('is-on', state.auto);
+    if(state.auto){
+      state.shuttle.ready = false;
+      state.shuttle.x = state.shuttle.dir > 0 ? 14 : state.W - 14;
+      hintEl.textContent = '梭子自动织造中 · 也可以随时接手';
+      statusEl.textContent = '梭子开始一行一行织下去，间距 ' + state.spacing + ' 像素。';
+      toast('自动织造：开始');
+    }else{
+      hintEl.textContent = '拖动鼠标 · 继续织下一根线';
+      statusEl.textContent = '自动织造已暂停，画布交还给你。';
+      toast('自动织造：暂停');
+    }
+  }
+
+  function updateAuto(dt){
+    if(!state.auto || !state.W || !state.H) return;
+    var W = state.W, H = state.H;
+    var colors = palettes[state.palette].colors;
+    var sh = state.shuttle;
+    if(!sh.ready){
+      sh.x = sh.dir > 0 ? 14 : W - 14;
+      sh.ready = true;
+      return;
+    }
+    var speed = 150;
+    var nx = sh.x + sh.dir * speed * (dt / 1000);
+    var clampedNext = Math.max(14, Math.min(W - 14, nx));
+    var y0 = sh.y + Math.sin(sh.x * 0.04) * 2.2;
+    var y1 = sh.y + Math.sin(clampedNext * 0.04) * 2.2;
+    var color = colors[sh.colorIdx % colors.length];
+    threadSegment(sh.x, y0, clampedNext, y1, color, 1.3);
+
+    if(nx >= W - 14 || nx <= 14){
+      sh.dir *= -1;
+      sh.y += state.spacing;
+      sh.colorIdx += 1;
+      state.strokes += 1;
+      updateStats();
+      sh.ready = false;
+      if(sh.y > H - 24){
+        sh.y = 24;
+      }
+    }else{
+      sh.x = nx;
+    }
+  }
+
+  function drawFrame(now){
+    if(!state.lastTime) state.lastTime = now;
+    var dt = Math.min(48, now - state.lastTime);
+    state.lastTime = now;
+    updateAuto(dt);
+
+    var W = state.W, H = state.H;
+    if(W && H){
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(weave, 0, 0, W, H);
+
+      var t = now * 0.00011;
+      var sheen = ctx.createLinearGradient(0, H * (0.16 + Math.sin(t) * 0.05), W, H * (0.72 + Math.cos(t) * 0.05));
+      sheen.addColorStop(0, 'rgba(255,255,255,0)');
+      sheen.addColorStop(0.48, 'rgba(255,255,255,.035)');
+      sheen.addColorStop(0.53, 'rgba(255,255,255,.05)');
+      sheen.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(0, 0, W, H);
+
+      if(state.auto){
+        var colors = palettes[state.palette].colors;
+        var sc = colors[state.shuttle.colorIdx % colors.length];
+        var sx = state.shuttle.x;
+        var sy = state.shuttle.y + Math.sin(sx * 0.04) * 2.2;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        var sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, 30);
+        sg.addColorStop(0, 'rgba(255,247,225,.95)');
+        sg.addColorStop(0.22, rgba(sc, 0.62));
+        sg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff5dd';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, 10, 3.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if(state.pointer.inside){
+        var px = state.pointer.x;
+        var py = state.pointer.y;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = rgba(state.currentColor, state.drawing ? 0.75 : 0.38);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(px, py, state.drawing ? 13 : 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = rgba(state.currentColor, 0.75);
+        ctx.beginPath();
+        ctx.arc(px, py, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    requestAnimationFrame(drawFrame);
+  }
+
+  function exportWeave(){
+    if(!state.W || !state.H){ return; }
+    var EW = 1200, EH = 1500;
+    var c = document.createElement('canvas');
+    c.width = EW;
+    c.height = EH;
+    var x = c.getContext('2d');
+    x.fillStyle = '#0a1725';
+    x.fillRect(0, 0, EW, EH);
+    x.drawImage(weave, 0, 0, EW, EH);
+    x.strokeStyle = 'rgba(247,232,205,.56)';
+    x.lineWidth = 3;
+    x.strokeRect(26, 26, EW - 52, EH - 52);
+    x.fillStyle = 'rgba(247,232,205,.9)';
+    x.font = '500 25px "Songti SC","STSong","SimSun",serif';
+    x.fillText('光织机 · 经纬实验室', 48, EH - 48);
+    x.textAlign = 'right';
+    x.fillStyle = 'rgba(247,232,205,.7)';
+    x.font = '18px "DejaVu Sans Mono",Consolas,monospace';
+    x.fillText('2026.12.24', EW - 48, EH - 48);
+    if(c.toBlob){
+      c.toBlob(function(blob){
+        if(!blob){ toast('浏览器没有生成图片，请再试一次'); return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = '光织机-2026-12-24.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 1800);
+        toast('织片已收好：光织机-2026-12-24.png');
+        statusEl.textContent = '织片已保存为图片（1200 × 1500），可以交作业或当壁纸。';
+      }, 'image/png');
+    }else{
+      var url2 = c.toDataURL('image/png');
+      var a2 = document.createElement('a');
+      a2.href = url2;
+      a2.download = '光织机-2026-12-24.png';
+      document.body.appendChild(a2);
+      a2.click();
+      a2.remove();
+      toast('织片已收好：光织机-2026-12-24.png');
+    }
+  }
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', endDrawing);
+  canvas.addEventListener('pointercancel', endDrawing);
+  canvas.addEventListener('pointerenter', onPointerEnter);
+  canvas.addEventListener('pointerleave', onPointerLeave);
+  canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+  autoBtn.addEventListener('click', toggleAuto);
+  clearBtn.addEventListener('click', resetWeave);
+  saveBtn.addEventListener('click', exportWeave);
+
+  spacingInput.addEventListener('input', function(){
+    state.spacing = parseInt(spacingInput.value, 10) || 6;
+    spacingOut.textContent = String(state.spacing);
+  });
+
+  window.addEventListener('keydown', function(e){
+    var tag = (e.target && e.target.tagName) || '';
+    if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+    if(e.code === 'Space'){
+      e.preventDefault();
+      toggleAuto();
+    }else if(e.key && e.key.toLowerCase() === 'r'){
+      resetWeave();
+    }else if(e.key && e.key.toLowerCase() === 's'){
+      exportWeave();
+    }
+  });
+
+  var resizeTimer = 0;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 180);
+  });
+
+  buildPalettes();
+  selectPalette(0, true);
+  updateStats();
+  resize();
+  // 首次进入时的小提示
+  setTimeout(function(){
+    if(state.strokes === 0){
+      hintEl.textContent = '拖动鼠标 · 开始织第一根线';
+    }
+  }, 800);
+  requestAnimationFrame(drawFrame);
+})();
+</script>
+</body>
+</html>

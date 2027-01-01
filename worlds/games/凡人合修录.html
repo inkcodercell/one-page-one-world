@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06171a">
+<meta name="description" content="凡人合修录：凡人修仙传同人合成小游戏，两个相同境界的道友合成为更高境界，一路从凡人合到道祖。单文件离线可玩。">
+<title>凡人合修录 · 凡人修仙传同人合成游戏</title>
+<style>
+:root{
+  --bg:#06171a;
+  --bg2:#0a2222;
+  --panel:rgba(13,38,37,.8);
+  --line:rgba(232,205,150,.18);
+  --line-strong:rgba(232,205,150,.36);
+  --text:#f4ecd9;
+  --muted:#a3bab2;
+  --dim:#78928b;
+  --gold:#e6c47e;
+  --gold-hi:#ffe3a8;
+  --gold-deep:#b58b4a;
+  --jade:#62d4b2;
+  --jade-hi:#b6f7e2;
+  --cinnabar:#de5d42;
+  --serif:"Noto Serif SC","Source Han Serif SC","STSong","Songti SC","SimSun",serif;
+  --sans:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  --mono:Consolas,"SFMono-Regular","Cascadia Mono",monospace;
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{overflow-x:hidden;background:var(--bg)}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  font-family:var(--sans);
+  background:var(--bg);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font:inherit;color:inherit}
+[hidden]{display:none !important}
+::selection{background:rgba(232,196,125,.28);color:#fff9ea}
+
+/* ---------- 背景山水 ---------- */
+.bg{
+  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(1100px 720px at 84% -12%,rgba(54,135,119,.36),transparent 62%),
+    radial-gradient(900px 640px at 4% 34%,rgba(198,146,76,.13),transparent 64%),
+    linear-gradient(180deg,#07171b 0%,#0a2021 46%,#06171a 100%);
+}
+.bg-glow{position:absolute;border-radius:50%;filter:blur(8px)}
+.glow-a{width:62vw;height:62vw;right:-22vw;top:-28vw;background:radial-gradient(circle,rgba(67,155,136,.34),transparent 66%)}
+.glow-b{width:52vw;height:52vw;left:-22vw;bottom:-24vw;background:radial-gradient(circle,rgba(206,152,82,.14),transparent 66%)}
+.bg-moon{
+  position:absolute;width:clamp(280px,34vw,470px);aspect-ratio:1;right:5vw;top:-10vw;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%,rgba(255,231,174,.2),rgba(232,196,125,.08) 44%,transparent 70%);
+  border:1px solid rgba(232,196,125,.11);
+  box-shadow:0 0 130px rgba(232,196,125,.08);
+}
+.stars{position:absolute;inset:0}
+.star{position:absolute;border-radius:50%;background:#f8ecc9;opacity:.5;animation:twinkle var(--d,4s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes twinkle{0%,100%{opacity:.18;transform:scale(.8)}50%{opacity:.95;transform:scale(1.18)}}
+.cloud{position:absolute;width:66vw;height:20vw;background:radial-gradient(ellipse at center,rgba(180,232,216,.075),transparent 66%);filter:blur(14px);animation:drift 90s linear infinite}
+.cloud-a{top:30%;left:-34vw}
+.cloud-b{top:62%;right:-38vw;animation-duration:120s;animation-direction:reverse}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(24vw)}}
+.mountains{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(38vh,370px);opacity:.9}
+
+/* ---------- 页面骨架 ---------- */
+.app{position:relative;z-index:1;width:min(1120px,calc(100% - 40px));margin:0 auto;padding:16px 0 26px}
+
+.topbar{display:flex;align-items:center;gap:16px;min-height:52px}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;min-width:0}
+.brand-mark{
+  width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;
+  font-family:var(--serif);font-weight:900;font-size:22px;color:#fff1d6;
+  background:linear-gradient(145deg,#e26446,#9c3025);
+  box-shadow:inset 0 0 0 2px rgba(255,228,180,.35),0 8px 18px rgba(222,93,66,.3);
+}
+.brand-copy{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-copy strong{font-family:var(--serif);font-size:18px;font-weight:800;letter-spacing:.12em;color:var(--gold-hi);white-space:nowrap}
+.brand-copy small{font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;color:var(--dim);margin-top:3px;white-space:nowrap}
+.stats{display:flex;gap:8px}
+.stat{
+  display:flex;align-items:center;gap:8px;padding:5px 12px 5px 7px;min-height:44px;border-radius:14px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(232,205,150,.12);
+}
+.stat-ico{
+  width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;
+  background:rgba(232,196,125,.12);color:var(--gold);font-family:var(--serif);font-size:14px;font-weight:700;
+}
+.stat > div{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.stat small{font-size:10px;color:var(--dim);letter-spacing:.04em;white-space:nowrap}
+.stat b{font-size:15px;font-weight:700;color:var(--gold-hi);white-space:nowrap;font-variant-numeric:tabular-nums;font-family:var(--serif)}
+#statRealm{font-size:14px}
+.tools{display:flex;gap:7px;flex:none}
+.icon-btn{
+  width:40px;height:40px;flex:none;border-radius:12px;cursor:pointer;display:grid;place-items:center;
+  background:rgba(255,255,255,.04);border:1px solid rgba(232,205,150,.16);color:var(--gold);
+  transition:transform .16s ease,background .16s ease,border-color .16s ease,color .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.icon-btn:hover{background:rgba(232,196,125,.12);border-color:var(--line-strong);transform:translateY(-1px)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn .sound-off{display:none}
+.icon-btn[aria-pressed="false"]{color:var(--dim)}
+.icon-btn[aria-pressed="false"] .sound-on{display:none}
+.icon-btn[aria-pressed="false"] .sound-off{display:block}
+.icon-btn .qmark{font-family:var(--serif);font-size:19px;font-weight:800;line-height:1}
+
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:12px 2px 20px}
+.hero-copy{min-width:0}
+.eyebrow{margin:0 0 5px;display:flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.2em;color:var(--gold);font-weight:500}
+.eyebrow i{display:inline-block;width:24px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);flex:none}
+.hero h1{
+  margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(3rem,5.1vw,4.5rem);line-height:1.06;letter-spacing:.04em;
+  color:#fbf3df;text-shadow:0 4px 24px rgba(0,0,0,.45);
+}
+.hero h1 span{
+  background:linear-gradient(100deg,#ffe8b0 0%,#c5f3dc 52%,#62d4b2 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lede{margin:10px 0 0;max-width:590px;color:var(--muted);font-size:14px;line-height:1.72;letter-spacing:.02em}
+.hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none;padding-bottom:4px}
+.hero-path{display:flex;align-items:center;padding:8px 13px;border-radius:999px;background:rgba(5,21,23,.55);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.path-step{
+  width:27px;height:27px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--serif);font-size:12px;font-weight:700;color:var(--dim);
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);transition:transform .25s ease,box-shadow .25s ease,background .25s ease,color .25s ease;
+}
+.path-step.reached{color:#fff8e8;background:linear-gradient(150deg,var(--c1),var(--c2));border-color:rgba(255,239,200,.5);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.path-step.current{box-shadow:0 0 0 2px var(--gold-hi),0 0 16px rgba(255,220,150,.45);transform:scale(1.12);z-index:1}
+.path-link{width:9px;height:1px;flex:none;background:rgba(232,205,150,.22)}
+.path-step.reached + .path-link{background:rgba(232,205,150,.6)}
+.hero-motto{margin:0;font-family:var(--serif);color:var(--gold);letter-spacing:.38em;font-size:12px;opacity:.82}
+
+.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:20px;align-items:start}
+
+/* ---------- 通用玻璃卡片 ---------- */
+.glass{
+  position:relative;border-radius:var(--radius);border:1px solid var(--line);
+  background:linear-gradient(155deg,rgba(18,48,45,.87),rgba(6,23,26,.92));
+  box-shadow:0 26px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.055);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+
+/* ---------- 棋盘区 ---------- */
+.board-panel{padding:20px 22px 18px}
+.board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;min-height:44px}
+.panel-kicker{display:block;font-size:10.5px;letter-spacing:.2em;color:var(--gold);opacity:.88;font-weight:500;margin-bottom:3px}
+h2{margin:0;font-family:var(--serif);font-weight:800;font-size:1.5rem;letter-spacing:.06em;line-height:1.2}
+.badge{
+  display:inline-block;vertical-align:middle;margin-left:6px;padding:3px 8px;border-radius:999px;
+  border:1px solid rgba(232,205,150,.22);background:rgba(255,255,255,.03);color:var(--muted);
+  font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.06em;
+}
+.combo-badge{
+  min-width:84px;text-align:right;font-family:var(--serif);font-weight:900;font-size:14px;color:var(--gold-hi);
+  opacity:0;transform:translateY(4px) scale(.9);transition:opacity .2s ease,transform .2s ease;pointer-events:none;white-space:nowrap;
+}
+.combo-badge.show{opacity:1;transform:none;animation:comboPop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes comboPop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+.board-frame{
+  position:relative;width:100%;max-width:520px;margin:0 auto;padding:clamp(8px,2vw,11px);
+  border-radius:clamp(17px,3vw,22px);
+  background:radial-gradient(circle at 50% 0%,rgba(87,171,151,.16),transparent 55%),linear-gradient(160deg,#0a2423,#061618);
+  border:1px solid rgba(232,205,150,.23);
+  box-shadow:inset 0 0 44px rgba(0,0,0,.5),0 18px 36px rgba(0,0,0,.25);
+}
+.board-frame::before{content:"";position:absolute;inset:5px;border-radius:inherit;border:1px solid rgba(232,205,150,.075);pointer-events:none;z-index:2}
+.board{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,2vw,10px);container-type:inline-size}
+.cell{
+  position:relative;aspect-ratio:1/1;border-radius:clamp(10px,2.8vw,15px);
+  background:linear-gradient(160deg,rgba(255,255,255,.038),rgba(0,0,0,.1));
+  box-shadow:inset 0 0 0 1px rgba(232,205,150,.065),inset 0 8px 16px rgba(0,0,0,.2);
+  transition:background .18s ease,box-shadow .18s ease;
+}
+.cell::before{content:"";position:absolute;inset:24%;border-radius:50%;border:1px solid rgba(232,205,150,.07);pointer-events:none}
+.cell.over{background:rgba(232,196,125,.1);box-shadow:inset 0 0 0 1px var(--gold),0 0 16px rgba(232,196,125,.18)}
+.cell.drop-hint.empty{background:rgba(98,212,178,.085);box-shadow:inset 0 0 0 1px rgba(98,212,178,.32)}
+.cell.drop-hint:not(.empty) .tile{animation:matchPulse 1s ease-in-out infinite}
+
+.tile{
+  position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;padding:3px 3px 5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;
+  border-radius:inherit;border:1px solid rgba(255,244,214,.26);
+  background:linear-gradient(155deg,var(--c1),var(--c2));
+  box-shadow:0 6px 12px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.18);
+  color:#fff7e5;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+.tile::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 28% 16%,rgba(255,255,255,.28),transparent 42%),linear-gradient(180deg,transparent 55%,rgba(0,0,0,.3) 100%);
+}
+.tile > *{position:relative;z-index:1}
+.tile-art{width:82%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.tile-art svg{width:100%;height:100%;display:block;overflow:visible}
+.tile-name{
+  display:block;max-width:100%;padding:1px 6px 2px;border-radius:999px;
+  background:rgba(4,15,17,.67);border:1px solid rgba(255,240,205,.16);
+  font-family:var(--serif);font-weight:700;font-size:clamp(10px,2.65cqw,13.5px);line-height:1.35;letter-spacing:.02em;
+  white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5);
+}
+.tile.lv-high::after{
+  content:"";position:absolute;top:-40%;left:-70%;width:44%;height:180%;z-index:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,248,220,.33),transparent);
+  transform:rotate(22deg);animation:tileSheen 4.4s ease-in-out infinite;
+}
+@keyframes tileSheen{0%,62%{left:-70%}100%{left:130%}}
+@media (hover:hover) and (pointer:fine){
+  .tile:hover{transform:translateY(-2px);box-shadow:0 10px 18px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22)}
+}
+.tile:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.tile.selected{
+  z-index:4;transform:translateY(-2px) scale(1.025);
+  box-shadow:0 0 0 2px var(--gold-hi),0 0 0 4px rgba(232,196,125,.24),0 0 28px var(--glow),0 10px 20px rgba(0,0,0,.3);
+}
+.tile.dragging{opacity:.28;transform:scale(.96)}
+.tile.spawn{animation:tileSpawn .34s cubic-bezier(.2,1.4,.4,1) both}
+.tile.merged{animation:tileMerge .5s cubic-bezier(.2,1.3,.3,1) both;z-index:4}
+.tile.blessed{animation:tileBless .7s ease both;z-index:4}
+.tile.moved{animation:tileMoved .22s ease both}
+.tile.shake{animation:tileShake .32s ease}
+@keyframes tileSpawn{0%{transform:scale(.4) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes tileMerge{0%{transform:scale(.7);filter:brightness(1.65)}45%{transform:scale(1.14);filter:brightness(1.35)}70%{transform:scale(.96)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes tileBless{0%{transform:scale(1);filter:brightness(1)}35%{transform:scale(1.12) rotate(-2deg);filter:brightness(1.55) saturate(1.25)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes tileMoved{0%{transform:scale(.88);opacity:.6}100%{transform:scale(1);opacity:1}}
+@keyframes tileShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes matchPulse{0%,100%{box-shadow:0 0 0 2px var(--gold-hi),0 0 14px rgba(255,218,150,.38)}50%{box-shadow:0 0 0 3px #fff3d0,0 0 26px rgba(255,218,150,.82)}}
+
+.drag-ghost{
+  position:fixed !important;inset:auto !important;z-index:9999 !important;margin:0 !important;pointer-events:none !important;
+  transform:scale(1.06) rotate(-2deg);opacity:.96;
+  box-shadow:0 20px 36px rgba(0,0,0,.5),0 0 0 2px var(--gold-hi),0 0 24px var(--glow);
+  cursor:grabbing;transition:none !important;animation:none !important;
+}
+
+.fx-layer{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:visible}
+.fx-ring{
+  position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;
+  border:2px solid var(--accent);box-shadow:0 0 18px var(--accent),inset 0 0 12px var(--accent);
+  animation:ringBurst .62s ease-out forwards;
+}
+.fx-ring.big{width:24px;height:24px;margin:-12px 0 0 -12px;border-width:3px}
+@keyframes ringBurst{0%{transform:scale(.3);opacity:1}100%{transform:scale(6);opacity:0}}
+.fx-spark{
+  position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;
+  animation:sparkFly .68s cubic-bezier(.15,.7,.3,1) forwards;
+}
+@keyframes sparkFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}}
+.fx-orb{
+  position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;z-index:2;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--accent) 55%,transparent 76%);
+  filter:drop-shadow(0 0 10px var(--accent));
+  animation:orbFly .26s ease-in forwards;
+}
+@keyframes orbFly{0%{transform:translate(0,0) scale(1);opacity:.95}100%{transform:translate(var(--dx),var(--dy)) scale(.35);opacity:.2}}
+.fx-float{
+  position:absolute;transform:translate(-50%,-50%);font-family:var(--serif);font-weight:900;font-size:15px;
+  color:var(--gold-hi);text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 14px rgba(232,196,125,.6);
+  white-space:nowrap;pointer-events:none;z-index:3;animation:floatUp 1.05s ease-out forwards;
+}
+.fx-float.jade{color:var(--jade-hi);text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 14px rgba(98,212,178,.6)}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}20%{opacity:1;transform:translate(-50%,-72%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-190%) scale(.95)}}
+
+.hint{margin:11px 3px 12px;min-height:18px;text-align:center;font-size:12px;line-height:1.5;color:var(--muted);letter-spacing:.02em}
+.hint b{color:var(--gold-hi);font-weight:600}
+.actions{display:grid;grid-template-columns:1.08fr .92fr;gap:10px}
+.btn{
+  position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:58px;padding:10px 14px;
+  border-radius:16px;border:1px solid transparent;cursor:pointer;text-align:left;overflow:hidden;
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease,opacity .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.btn-glyph{
+  width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;
+  font-family:var(--serif);font-size:18px;font-weight:900;background:rgba(6,20,20,.27);border:1px solid rgba(255,255,255,.16);
+}
+.btn-copy{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.btn-copy b{font-family:var(--serif);font-size:16px;font-weight:800;letter-spacing:.05em;white-space:nowrap}
+.btn-copy small{margin-top:3px;font-size:10.5px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--sans)}
+.btn-primary{
+  color:#fff5e2;border-color:rgba(255,220,180,.28);
+  background:linear-gradient(135deg,#d96645,#a63a2d);
+  box-shadow:0 10px 22px rgba(190,76,53,.3),inset 0 1px 0 rgba(255,255,255,.2);
+}
+.btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 28px rgba(190,76,53,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn-gold{
+  color:var(--gold-hi);border-color:rgba(232,196,125,.35);
+  background:linear-gradient(150deg,rgba(232,196,125,.2),rgba(232,196,125,.07));
+}
+.btn-gold:hover:not(:disabled){background:linear-gradient(150deg,rgba(232,196,125,.3),rgba(232,196,125,.12));transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.55);transform:none !important;box-shadow:none}
+.btn-ghost{background:rgba(255,255,255,.045);border-color:rgba(232,205,150,.22);color:var(--text)}
+.btn-ghost:hover{background:rgba(232,196,125,.1);transform:translateY(-1px)}
+.btn-danger{background:linear-gradient(135deg,#c65742,#8f2f28);color:#fff3e4;border-color:rgba(255,200,170,.25);box-shadow:0 8px 18px rgba(160,55,45,.28)}
+.btn-danger:hover{transform:translateY(-1px)}
+.btn-jade{
+  color:#f0fff9;border-color:rgba(170,255,225,.25);
+  background:linear-gradient(135deg,#2c9d86,#17665c);
+  box-shadow:0 8px 18px rgba(24,120,105,.3),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn-jade:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 22px rgba(24,120,105,.42)}
+.btn-jade:disabled{background:rgba(255,255,255,.045);color:var(--dim);border-color:rgba(255,255,255,.08);box-shadow:none;cursor:not-allowed;opacity:1;filter:none}
+
+/* ---------- 右侧栏 ---------- */
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{padding:16px 18px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.card h3{margin:0;font-family:var(--serif);font-size:1.18rem;font-weight:800;letter-spacing:.04em;line-height:1.25}
+
+.bottle-card{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;overflow:hidden}
+.bottle-card::after{
+  content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;
+  background:radial-gradient(circle,rgba(98,212,178,.12),transparent 68%);pointer-events:none;
+}
+.bottle-visual{position:relative;width:104px;height:138px;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.bottle-aura{position:absolute;inset:12% 4%;border-radius:50%;background:radial-gradient(circle,rgba(98,212,178,.3),transparent 68%);filter:blur(6px)}
+.bottle-svg{position:relative;width:90px;height:128px;overflow:visible;filter:drop-shadow(0 8px 12px rgba(0,0,0,.35));transition:filter .3s ease}
+.bottle-card.ready .bottle-svg{filter:drop-shadow(0 0 10px rgba(98,212,178,.55)) drop-shadow(0 0 26px rgba(98,212,178,.36));animation:bottleBreathe 2.4s ease-in-out infinite}
+@keyframes bottleBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.025)}}
+#bottleLiquid{transform-box:fill-box;transform-origin:bottom;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.bottle-body{min-width:0;position:relative;z-index:1}
+.bottle-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:1px}
+.bottle-pct{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--jade-hi);white-space:nowrap}
+.bottle-body p{margin:7px 0 9px;font-size:11.5px;line-height:1.65;color:var(--muted)}
+.bottle-meter{height:7px;margin-bottom:10px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.05)}
+.bottle-meter i{display:block;width:0%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#1e8c77,#62d4b2,#c5ffe9);box-shadow:0 0 10px rgba(98,212,178,.5);transition:width .4s ease}
+.bottle-body .btn{width:100%;min-height:38px;padding:7px 10px;justify-content:center;text-align:center;border-radius:12px;font-family:var(--serif);font-size:13px;font-weight:700;letter-spacing:.05em}
+
+.task-card p{margin:7px 0 10px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.reward-chip{
+  flex:none;padding:4px 9px;border-radius:999px;white-space:nowrap;
+  background:rgba(232,196,125,.13);border:1px solid rgba(232,196,125,.28);color:var(--gold-hi);font-size:11px;font-weight:700;
+}
+.task-meter{height:6px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.07)}
+.task-meter i{display:block;width:0%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b78742,#f1d18a);transition:width .4s ease}
+.task-foot{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.task-card.task-complete .reward-chip{background:rgba(98,212,178,.14);border-color:rgba(98,212,178,.32);color:var(--jade-hi)}
+
+.path-count{flex:none;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--gold-hi);white-space:nowrap}
+.codex{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:11px}
+.codex-node{
+  aspect-ratio:1/1;border-radius:9px;display:grid;place-items:center;
+  font-family:var(--serif);font-weight:800;font-size:12px;color:var(--dim);
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+}
+.codex-node.got{color:#fff8e6;background:linear-gradient(150deg,var(--c1),var(--c2));border-color:rgba(255,240,205,.24);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.codex-node.locked{opacity:.55;font-family:var(--sans);font-weight:400;font-size:11px}
+.codex-node.current{box-shadow:0 0 0 2px var(--gold-hi),0 0 12px rgba(232,196,125,.35)}
+.path-note{margin:9px 0 0;font-size:11px;line-height:1.5;color:var(--muted)}
+
+.footer{margin-top:15px;text-align:center;font-size:10.5px;line-height:1.75;color:var(--dim);letter-spacing:.04em}
+.footer b{color:var(--gold);font-weight:500}
+
+/* ---------- 浮层：提示 / 突破 / 弹窗 ---------- */
+.toast{
+  position:fixed;left:50%;bottom:24px;z-index:80;max-width:calc(100vw - 28px);
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  padding:10px 18px;border-radius:999px;text-align:center;
+  background:rgba(7,25,26,.95);border:1px solid rgba(232,205,150,.34);color:var(--gold-hi);
+  font-size:13px;line-height:1.4;box-shadow:0 14px 30px rgba(0,0,0,.45);
+  transition:opacity .25s ease,transform .25s ease;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.breakthrough{
+  position:fixed;left:50%;top:22%;z-index:70;pointer-events:none;white-space:nowrap;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 34px 15px;border-radius:20px;
+  background:radial-gradient(circle at 50% 0%,rgba(50,120,104,.58),rgba(5,20,22,.94) 72%);
+  border:1px solid rgba(232,205,150,.4);
+  box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 40px rgba(232,196,125,.18),inset 0 1px 0 rgba(255,255,255,.12);
+  opacity:0;transform:translate(-50%,-50%) scale(.9);
+  transition:opacity .25s ease,transform .3s cubic-bezier(.2,1.4,.4,1);
+}
+.breakthrough.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.bt-kicker{font-size:10px;letter-spacing:.3em;color:var(--gold);opacity:.9}
+.breakthrough strong{font-family:var(--serif);font-size:clamp(26px,4vw,36px);font-weight:900;line-height:1.2;letter-spacing:.08em;color:var(--gold-hi);text-shadow:0 0 22px rgba(255,218,150,.35)}
+.bt-sub{font-family:var(--serif);font-size:13px;letter-spacing:.08em;color:var(--jade-hi);opacity:.95}
+
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;opacity:0;transition:opacity .22s ease}
+.modal.open{opacity:1}
+.modal-backdrop{position:absolute;inset:0;background:rgba(2,10,12,.76);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal-card{
+  position:relative;z-index:1;width:min(560px,100%);max-height:calc(100vh - 30px);overflow-y:auto;
+  padding:26px 26px 22px;border-radius:24px;
+  background:linear-gradient(160deg,#123632,#071b1d 72%);
+  border:1px solid rgba(232,205,150,.34);
+  box-shadow:0 30px 80px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);
+  transform:translateY(14px) scale(.97);transition:transform .25s cubic-bezier(.2,1.2,.3,1);
+}
+.modal.open .modal-card{transform:none}
+.modal-x{
+  position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;cursor:pointer;
+  display:grid;place-items:center;font-size:20px;line-height:1;color:var(--muted);
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);
+  transition:background .16s ease,color .16s ease;
+}
+.modal-x:hover{background:rgba(255,255,255,.09);color:var(--text)}
+.modal-x:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.modal-kicker{display:block;margin-bottom:6px;font-size:10.5px;font-weight:500;letter-spacing:.24em;color:var(--gold)}
+.modal-card h2{margin:0 0 8px;font-family:var(--serif);font-weight:900;font-size:clamp(1.65rem,5vw,2.15rem);line-height:1.2;letter-spacing:.04em;color:var(--gold-hi)}
+.modal-lede{margin:0 0 16px;font-size:13.5px;line-height:1.7;color:var(--muted)}
+.rules{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:9px}
+.rules li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.032);border:1px solid rgba(232,205,150,.1);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.rules li > span{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(232,196,125,.13);color:var(--gold);font-family:var(--mono);font-size:10px;font-weight:700}
+.rules li b{display:block;margin-bottom:1px;color:var(--text);font-family:var(--serif);font-size:14px}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.modal-actions .btn{flex:1 1 160px;justify-content:center;text-align:center;min-height:48px;padding:10px 16px;font-family:var(--serif);font-size:15px;font-weight:800;letter-spacing:.06em}
+.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.result-grid > div{padding:10px 6px;border-radius:13px;text-align:center;background:rgba(255,255,255,.035);border:1px solid rgba(232,205,150,.12)}
+.result-grid small{display:block;margin-bottom:3px;font-size:10px;color:var(--dim)}
+.result-grid b{font-family:var(--serif);font-size:16px;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.win-crest{
+  width:64px;height:64px;margin:0 0 12px;border-radius:20px;display:grid;place-items:center;
+  font-family:var(--serif);font-weight:900;font-size:32px;color:#fff3d8;
+  background:linear-gradient(145deg,#e5ad4a,#b43b2c 64%,#6d1e1b);
+  box-shadow:inset 0 0 0 2px rgba(255,235,190,.45),0 0 34px rgba(232,170,90,.36);
+  transform:rotate(-4deg);
+}
+.win-modal h2{margin-bottom:5px}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1020px){
+  .layout{grid-template-columns:1fr}
+  .board-panel{width:100%;max-width:640px;margin:0 auto}
+  .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:640px;margin:0 auto}
+  .path-card{grid-column:1/-1}
+  .hero-side{display:none}
+}
+@media (max-width:760px){
+  .app{width:calc(100% - 24px);padding:10px 0 22px}
+  .topbar{flex-wrap:wrap;gap:8px 10px;min-height:0}
+  .brand{margin-right:auto}
+  .tools{order:2;margin-left:auto;gap:6px}
+  .stats{order:3;width:100%;display:grid;grid-template-columns:1.35fr .9fr 1fr;gap:7px}
+  .brand-mark{width:34px;height:34px;border-radius:10px;font-size:19px}
+  .brand-copy strong{font-size:16px}
+  .brand-copy small{font-size:8px;letter-spacing:.14em}
+  .icon-btn{width:36px;height:36px;border-radius:11px}
+  .stat{padding:5px 8px 5px 6px;gap:6px;min-height:40px;border-radius:12px}
+  .stat-ico{width:24px;height:24px;border-radius:8px;font-size:12px}
+  .stat small{font-size:9px}
+  .stat b{font-size:13.5px}
+  #statRealm{font-size:12.5px}
+  .hero{padding:12px 2px 14px;gap:10px}
+  .eyebrow{margin-bottom:4px;font-size:10px;letter-spacing:.14em;gap:7px}
+  .eyebrow i{width:18px}
+  .hero h1{font-size:clamp(2.55rem,12vw,3.6rem)}
+  .lede{margin-top:7px;max-width:100%;font-size:12.5px;line-height:1.62}
+  .board-panel{padding:14px 12px 14px;border-radius:19px}
+  .board-head{margin-bottom:9px;min-height:36px}
+  .panel-kicker{font-size:9.5px;margin-bottom:2px}
+  .board-head h2{font-size:1.25rem}
+  .combo-badge{font-size:12.5px;min-width:70px}
+  .hint{margin:9px 2px 10px;font-size:11px;min-height:16px}
+  .actions{gap:8px}
+  .btn{gap:8px;min-height:52px;padding:8px 10px;border-radius:14px}
+  .btn-glyph{width:30px;height:30px;border-radius:9px;font-size:16px}
+  .btn-copy b{font-size:14px}
+  .btn-copy small{font-size:9.5px;margin-top:2px}
+  .side{display:flex;flex-direction:column;gap:12px}
+  .card{padding:14px;border-radius:19px}
+  .bottle-card{grid-template-columns:88px minmax(0,1fr);gap:10px}
+  .bottle-visual{width:88px;height:118px}
+  .bottle-svg{width:78px;height:110px}
+  .card h3{font-size:1.08rem}
+  .codex-node{font-size:11px;border-radius:8px}
+  .footer{margin-top:13px;font-size:9.5px}
+  .breakthrough{top:18%;padding:13px 24px 12px}
+  .bt-sub{font-size:12px}
+  .modal-card{padding:22px 18px 18px;border-radius:21px}
+  .rules li{font-size:12px;padding:9px 10px}
+}
+@media (max-width:370px){
+  .actions{grid-template-columns:1fr}
+  .btn{min-height:46px;padding:7px 12px}
+  .hero h1{font-size:2.45rem}
+  .stat{padding:5px 6px;gap:5px}
+  .stat-ico{width:22px;height:22px;font-size:11px}
+  #statRealm{font-size:12px}
+  .stat b{font-size:12.5px}
+  .tile-name{font-size:9.5px;padding:1px 4px 2px}
+  .result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modal-actions .btn{flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="bg-glow glow-a"></div>
+  <div class="bg-glow glow-b"></div>
+  <div class="bg-moon"></div>
+  <div class="stars" id="stars"></div>
+  <div class="cloud cloud-a"></div>
+  <div class="cloud cloud-b"></div>
+  <svg class="mountains" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 420 L0 302 C120 260 196 206 326 248 C430 282 506 198 646 232 C772 260 842 144 1004 218 C1120 270 1262 198 1440 248 L1440 420Z" fill="#0c2d2c" opacity=".85"/>
+    <path d="M0 420 L0 348 C140 316 258 300 402 330 C560 364 652 288 820 320 C980 350 1100 296 1242 330 C1342 352 1400 334 1440 346 L1440 420Z" fill="#071e21"/>
+    <path d="M0 420 L0 382 C170 356 320 372 500 388 C700 406 890 362 1080 378 C1230 390 1350 376 1440 386 L1440 420Z" fill="#051619"/>
+  </svg>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">凡</span>
+      <span class="brand-copy">
+        <strong>凡人合修录</strong>
+        <small>MERGE TO IMMORTAL</small>
+      </span>
+    </div>
+    <div class="stats" aria-label="修行数据">
+      <div class="stat">
+        <span class="stat-ico" aria-hidden="true">境</span>
+        <div><small>最高境界</small><b id="statRealm">炼气一层</b></div>
+      </div>
+      <div class="stat">
+        <span class="stat-ico" aria-hidden="true">石</span>
+        <div><small>灵石</small><b id="statStones">20</b></div>
+      </div>
+      <div class="stat">
+        <span class="stat-ico" aria-hidden="true">修</span>
+        <div><small>修为</small><b id="statScore">0</b></div>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="soundBtn" class="icon-btn" type="button" aria-label="关闭音效" aria-pressed="true" title="音效开关">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>
+          <path class="sound-on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>
+          <path class="sound-off" d="M16 9l5 6M21 9l-5 6"/>
+        </svg>
+      </button>
+      <button id="helpBtn" class="icon-btn" type="button" aria-label="玩法说明" title="玩法说明"><span class="qmark" aria-hidden="true">?</span></button>
+      <button id="restartBtn" class="icon-btn" type="button" aria-label="重新开始" title="重新开始">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><i></i>凡人修仙传 · 同人合成游戏</p>
+      <h1>凡人<span>合修</span>录</h1>
+      <p class="lede">一介凡人，一只掌天瓶。两相同境，合而破境——从凡骨一路合到道祖飞升。</p>
+    </div>
+    <div class="hero-side" aria-hidden="true">
+      <div class="hero-path" id="heroPath"></div>
+      <p class="hero-motto">两相同境 · 合而登仙</p>
+    </div>
+  </section>
+
+  <main class="layout">
+    <section class="board-panel glass" aria-label="合修棋盘">
+      <div class="board-head">
+        <div>
+          <span class="panel-kicker">洞府 · 炼心台</span>
+          <h2>四象合修台 <span class="badge">4 × 4</span></h2>
+        </div>
+        <div class="combo-badge" id="comboBadge" aria-hidden="true"></div>
+      </div>
+      <div class="board-wrap">
+        <div class="board-frame" id="boardFrame">
+          <div id="board" class="board" role="grid" aria-label="四乘四合修棋盘"></div>
+          <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+        </div>
+      </div>
+      <p class="hint" id="hintText">点选或拖动两位<b>同境界</b>道友合体；拖到空格可以换位。</p>
+      <div class="actions">
+        <button class="btn btn-primary" id="summonBtn" type="button" title="快捷键：空格">
+          <span class="btn-glyph" aria-hidden="true">缘</span>
+          <span class="btn-copy"><b>寻仙缘</b><small>免费 · 随机招募一位道友</small></span>
+        </button>
+        <button class="btn btn-gold" id="favorBtn" type="button">
+          <span class="btn-glyph" aria-hidden="true">赐</span>
+          <span class="btn-copy"><b>仙缘赐福</b><small><span id="favorCost">30</span> 灵石 · <span id="favorLevel">炼气一层</span></small></span>
+        </button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card bottle-card glass" id="bottleCard" aria-label="掌天瓶">
+        <div class="bottle-visual" aria-hidden="true">
+          <div class="bottle-aura"></div>
+          <svg class="bottle-svg" viewBox="0 0 120 170">
+            <defs>
+              <linearGradient id="bottleShell" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#2a9583" stop-opacity=".62"/>
+                <stop offset=".52" stop-color="#0f4c45" stop-opacity=".74"/>
+                <stop offset="1" stop-color="#082626" stop-opacity=".9"/>
+              </linearGradient>
+              <linearGradient id="bottleLiquidGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#bcffec"/>
+                <stop offset=".45" stop-color="#4be0b8"/>
+                <stop offset="1" stop-color="#128a76"/>
+              </linearGradient>
+              <clipPath id="bottleClip">
+                <path d="M47 29 h26 v13 c0 7 22 15 22 43 v47 c0 15 -13 24 -35 24 s-35 -9 -35 -24 v-47 c0 -28 22 -36 22 -43 z"/>
+              </clipPath>
+            </defs>
+            <ellipse cx="60" cy="159" rx="38" ry="6" fill="#000" opacity=".38"/>
+            <path d="M47 29 h26 v13 c0 7 22 15 22 43 v47 c0 15 -13 24 -35 24 s-35 -9 -35 -24 v-47 c0 -28 22 -36 22 -43 z" fill="url(#bottleShell)" stroke="#e8cf99" stroke-width="2"/>
+            <g clip-path="url(#bottleClip)">
+              <rect id="bottleLiquid" x="22" y="86" width="76" height="76" fill="url(#bottleLiquidGrad)" opacity=".92"/>
+              <path d="M22 92 Q40 84 59 92 T98 91" fill="none" stroke="#dcfff2" stroke-width="1.5" opacity=".6"/>
+              <circle class="bubble b1" cx="45" cy="122" r="3" fill="#d9fff2" opacity=".55"/>
+              <circle class="bubble b2" cx="70" cy="112" r="2.2" fill="#d9fff2" opacity=".5"/>
+              <circle class="bubble b3" cx="62" cy="138" r="2.6" fill="#d9fff2" opacity=".45"/>
+            </g>
+            <rect x="44" y="11" width="32" height="19" rx="6" fill="#8e6a3c" stroke="#e8cf99" stroke-width="1.6"/>
+            <rect x="45" y="28" width="30" height="8" rx="3" fill="#dfbf7d" opacity=".88"/>
+            <path d="M35 61 C30 76 30 104 33 128" fill="none" stroke="#fff" stroke-width="2.4" opacity=".2" stroke-linecap="round"/>
+            <circle cx="78" cy="76" r="2" fill="#fff3c9" opacity=".6"/>
+            <circle cx="84" cy="94" r="1.4" fill="#b6f7e2" opacity=".65"/>
+          </svg>
+        </div>
+        <div class="bottle-body">
+          <span class="panel-kicker">掌天瓶</span>
+          <div class="bottle-title-row"><h3>灵液催熟</h3><span class="bottle-pct" id="bottlePct">0%</span></div>
+          <p>每次合体凝聚绿液。蓄满后可点化场上至多 3 位最低境界道友，各升一境。</p>
+          <div class="bottle-meter" id="bottleMeter" role="progressbar" aria-label="掌天瓶绿液" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bottleFill"></i></div>
+          <button class="btn btn-jade" id="bottleBtn" type="button" disabled>掌天瓶 · 尚需凝聚</button>
+        </div>
+      </section>
+
+      <section class="card task-card glass" id="taskCard" aria-label="宗门悬赏">
+        <div class="card-head">
+          <div><span class="panel-kicker">宗门悬赏</span><h3 id="taskTitle">初入仙途</h3></div>
+          <span class="reward-chip" id="taskReward">+30 灵石</span>
+        </div>
+        <p id="taskDesc">炼成 1 位「炼气一层」道友</p>
+        <div class="task-meter"><i id="taskFill"></i></div>
+        <div class="task-foot"><span id="taskProgressText">0 / 1</span><span id="taskCounter">悬赏 1 / 17</span></div>
+      </section>
+
+      <section class="card path-card glass" aria-label="修仙图鉴">
+        <div class="card-head">
+          <div><span class="panel-kicker">修仙图鉴</span><h3>十八重境界</h3></div>
+          <span class="path-count" id="codexCount">2 / 18</span>
+        </div>
+        <div id="codex" class="codex"></div>
+        <p class="path-note" id="nextRealmNote"></p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    凡人修仙传 · 同人合成小游戏（非官方作品）<br>
+    <b>纯 HTML / CSS / JS 单文件</b> · 离线可玩 · 进度自动保存在本机
+  </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="banner" class="breakthrough" aria-live="polite">
+  <span class="bt-kicker" id="btKicker">境界突破</span>
+  <strong id="btName"></strong>
+  <span class="bt-sub" id="btSub"></span>
+</div>
+<div id="modal" class="modal" hidden>
+  <div class="modal-backdrop" data-action="backdrop"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-x" id="modalClose" type="button" aria-label="关闭" data-action="close">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============ 一、境界数据 ============ */
+  const LEVELS = [
+    { full: '凡人', short: '凡人', glyph: '凡', family: 0, c1: '#7a8580', c2: '#3c4a48', accent: '#eadcbc' },
+    { full: '炼气一层', short: '炼气一层', glyph: '气', family: 1, c1: '#3f9473', c2: '#1b473c', accent: '#a9efcb' },
+    { full: '炼气四层', short: '炼气四层', glyph: '气', family: 1, c1: '#339e86', c2: '#144b47', accent: '#96f4df' },
+    { full: '炼气七层', short: '炼气七层', glyph: '气', family: 1, c1: '#2d9f99', c2: '#0f454c', accent: '#8bf5f3' },
+    { full: '炼气大圆满', short: '炼气圆满', glyph: '满', family: 1, c1: '#77ad53', c2: '#2b5734', accent: '#e9f89a' },
+    { full: '筑基初期', short: '筑基初期', glyph: '基', family: 2, c1: '#4383c2', c2: '#1a3a66', accent: '#9fd7ff' },
+    { full: '筑基后期', short: '筑基后期', glyph: '基', family: 2, c1: '#506ed0', c2: '#202b6b', accent: '#b8c6ff' },
+    { full: '结丹初期', short: '结丹初期', glyph: '丹', family: 3, c1: '#bf8c31', c2: '#5a3914', accent: '#ffe28e' },
+    { full: '结丹后期', short: '结丹后期', glyph: '丹', family: 3, c1: '#dc9d32', c2: '#6b3412', accent: '#ffe8a3' },
+    { full: '元婴初期', short: '元婴初期', glyph: '婴', family: 4, c1: '#cf608c', c2: '#601e45', accent: '#ffb1d6' },
+    { full: '元婴后期', short: '元婴后期', glyph: '婴', family: 4, c1: '#b94a94', c2: '#47164a', accent: '#ffa6e8' },
+    { full: '化神期', short: '化神', glyph: '神', family: 5, c1: '#8060de', c2: '#2d206b', accent: '#d0bcff' },
+    { full: '炼虚期', short: '炼虚', glyph: '虚', family: 6, c1: '#3195bb', c2: '#103b58', accent: '#92eaff' },
+    { full: '合体期', short: '合体', glyph: '合', family: 7, c1: '#dc6351', c2: '#5e1e22', accent: '#ffb5a2' },
+    { full: '大乘期', short: '大乘', glyph: '乘', family: 8, c1: '#dc8d3a', c2: '#682a12', accent: '#ffd58f' },
+    { full: '渡劫期', short: '渡劫', glyph: '劫', family: 9, c1: '#5760c4', c2: '#171b4b', accent: '#bdc9ff' },
+    { full: '真仙', short: '真仙', glyph: '仙', family: 10, c1: '#d2b061', c2: '#5f4d23', accent: '#fff5c8' },
+    { full: '道祖', short: '道祖', glyph: '祖', family: 11, c1: '#e0aa31', c2: '#6b1c15', accent: '#ffecad' }
+  ];
+  const MAX_LEVEL = LEVELS.length - 1;
+  const SIZE = 4;
+  const CELLS = SIZE * SIZE;
+  const SAVE_KEY = 'fanren-merge-save-v1';
+  const BEST_KEY = 'fanren-merge-best-v1';
+  const SOUND_KEY = 'fanren-merge-sound-v1';
+
+  const BREAK_SUB = [
+    '凡骨初成，仙途始启',
+    '引气入体，凡骨初蜕',
+    '气息渐厚，炼气四层',
+    '灵脉通畅，炼气七层',
+    '炼气圆满，只差一步',
+    '筑就道基，脱胎换骨',
+    '道基稳固，筑基后期',
+    '一粒金丹吞入腹',
+    '丹成九转，金光内蕴',
+    '元婴出窍，神游四方',
+    '元婴后期，半步化神',
+    '化神一念，神游太虚',
+    '炼虚合道，虚空可炼',
+    '形神合一，万法归一',
+    '大乘之境，俯瞰人间',
+    '九重雷劫，向死而生',
+    '羽化真仙，霞举飞升',
+    '凡人终成道祖，飞升仙界'
+  ];
+
+  const TASKS = [
+    { level: 1, count: 1, reward: 30, title: '初入仙途', desc: '炼成 1 位「炼气一层」道友' },
+    { level: 2, count: 2, reward: 45, title: '气感渐深', desc: '累计炼成 2 位「炼气四层」道友' },
+    { level: 3, count: 2, reward: 60, title: '灵脉初通', desc: '累计炼成 2 位「炼气七层」道友' },
+    { level: 4, count: 1, reward: 80, title: '炼气圆满', desc: '炼成 1 位「炼气大圆满」道友' },
+    { level: 5, count: 1, reward: 100, title: '筑就道基', desc: '炼成 1 位「筑基初期」道友' },
+    { level: 6, count: 1, reward: 120, title: '道基稳固', desc: '炼成 1 位「筑基后期」道友' },
+    { level: 7, count: 1, reward: 140, title: '丹成一粒', desc: '炼成 1 位「结丹初期」道友' },
+    { level: 8, count: 1, reward: 160, title: '金丹九转', desc: '炼成 1 位「结丹后期」道友' },
+    { level: 9, count: 1, reward: 190, title: '元婴出窍', desc: '炼成 1 位「元婴初期」道友' },
+    { level: 10, count: 1, reward: 220, title: '神游四方', desc: '炼成 1 位「元婴后期」道友' },
+    { level: 11, count: 1, reward: 260, title: '一念化神', desc: '炼成 1 位「化神期」道友' },
+    { level: 12, count: 1, reward: 300, title: '炼虚合道', desc: '炼成 1 位「炼虚期」道友' },
+    { level: 13, count: 1, reward: 340, title: '形神合一', desc: '炼成 1 位「合体期」道友' },
+    { level: 14, count: 1, reward: 390, title: '大乘之境', desc: '炼成 1 位「大乘期」道友' },
+    { level: 15, count: 1, reward: 450, title: '九重雷劫', desc: '炼成 1 位「渡劫期」道友' },
+    { level: 16, count: 1, reward: 520, title: '羽化真仙', desc: '炼成 1 位「真仙」道友' },
+    { level: 17, count: 1, reward: 888, title: '道祖飞升', desc: '合成 1 位「道祖」，飞升仙界' }
+  ];
+
+  const MAJOR = [
+    { level: 0, name: '凡人' }, { level: 1, name: '炼气' }, { level: 5, name: '筑基' }, { level: 7, name: '结丹' },
+    { level: 9, name: '元婴' }, { level: 11, name: '化神' }, { level: 12, name: '炼虚' }, { level: 13, name: '合体' },
+    { level: 14, name: '大乘' }, { level: 15, name: '渡劫' }, { level: 16, name: '真仙' }, { level: 17, name: '道祖' }
+  ];
+
+  /* ============ 二、工具与音效 ============ */
+  const $ = (id) => document.getElementById(id);
+  const randInt = (n) => Math.floor(Math.random() * n);
+  const formatNum = (n) => Number(n || 0).toLocaleString('zh-CN');
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function formatTime(seconds) {
+    seconds = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+    if (h > 0) return h + ' 时 ' + m + ' 分';
+    return m + ' 分 ' + String(s).padStart(2, '0') + ' 秒';
+  }
+
+  const Sfx = (() => {
+    let ctx = null, master = null, enabled = true;
+    function ensure() {
+      if (!enabled) return null;
+      try {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          master = ctx.createGain();
+          master.gain.value = 0.55;
+          master.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      } catch (e) { return null; }
+    }
+    function tone(freq, dur, type, vol, delay, slideTo) {
+      const c = ensure();
+      if (!c) return;
+      try {
+        const t = c.currentTime + (delay || 0);
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.04), t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(master);
+        o.start(t); o.stop(t + dur + 0.04);
+      } catch (e) { /* 忽略音频异常 */ }
+    }
+    return {
+      setEnabled(v) { enabled = !!v; if (enabled) ensure(); },
+      isEnabled() { return enabled; },
+      tap() { tone(560, 0.06, 'sine', 0.028); },
+      select(lv) { tone(380 + lv * 16, 0.08, 'sine', 0.032); },
+      spawn() { tone(500, 0.11, 'triangle', 0.03, 0, 720); },
+      move() { tone(340, 0.07, 'sine', 0.028); },
+      error() { tone(170, 0.16, 'sawtooth', 0.026, 0, 110); },
+      merge(lv) {
+        const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+        const base = scale[lv % scale.length] * (1 + Math.floor(lv / scale.length));
+        tone(base, 0.16, 'triangle', 0.055);
+        tone(base * 1.5, 0.22, 'sine', 0.032, 0.05);
+        if (lv >= 6) tone(base * 2, 0.25, 'sine', 0.024, 0.11);
+      },
+      bottle() {
+        [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.3, 'sine', 0.05, i * 0.07));
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093].forEach((f, i) => {
+          tone(f, 0.5, 'triangle', 0.052, i * 0.12);
+          tone(f / 2, 0.55, 'sine', 0.028, i * 0.12);
+        });
+      }
+    };
+  })();
+
+  /* ============ 三、道友立绘（纯内联 SVG） ============ */
+  function portraitSVG(lv) {
+    const L = LEVELS[lv];
+    const fam = L.family, a = L.accent, c1 = L.c1, c2 = L.c2;
+    const gid = 'rb' + lv, hid = 'hl' + lv, oid = 'ob' + lv;
+    let back = '';
+
+    if (lv >= 1) back += '<circle cx="50" cy="46" r="' + (31 + Math.min(8, Math.floor(lv / 2))) + '" fill="url(#' + hid + ')"/>';
+    if (lv >= 5) back += '<circle cx="50" cy="46" r="35" fill="none" stroke="' + a + '" stroke-width="1" opacity=".42" stroke-dasharray="' + (lv % 2 ? '4 5' : '2 4') + '"/>';
+    if (lv >= 11) back += '<circle cx="50" cy="46" r="40" fill="none" stroke="' + a + '" stroke-width=".9" opacity=".32" stroke-dasharray="1 6" stroke-linecap="round"/>';
+
+    if (fam === 1) {
+      back += '<path d="M16 62 Q9 50 19 40 Q20 50 27 47 Q23 56 28 64Z" fill="' + a + '" opacity=".28"/><path d="M84 62 Q91 50 81 40 Q80 50 73 47 Q77 56 72 64Z" fill="' + a + '" opacity=".28"/>';
+    }
+    if (fam === 2) {
+      back += '<path d="M8 88 Q28 78 50 88 T92 88" fill="none" stroke="' + a + '" stroke-width="1.6" opacity=".4"/><path d="M10 95 Q30 86 50 95 T90 95" fill="none" stroke="' + a + '" stroke-width="1" opacity=".26"/>';
+    }
+    if (fam === 3) {
+      back += '<path d="M18 68 Q9 48 21 28 Q25 44 33 34 Q28 53 35 62Z" fill="' + a + '" opacity=".34"/><path d="M82 68 Q91 48 79 28 Q75 44 67 34 Q72 53 65 62Z" fill="' + a + '" opacity=".34"/>';
+    }
+    if (fam === 4) {
+      back += '<g opacity=".42" fill="' + a + '">';
+      for (let i = 0; i < 8; i++) {
+        back += '<ellipse cx="50" cy="18" rx="5" ry="12" transform="rotate(' + (i * 45) + ' 50 46)"/>';
+      }
+      back += '</g><circle cx="50" cy="46" r="17" fill="' + a + '" opacity=".18"/>';
+    }
+    if (fam === 5) {
+      back += '<g fill="' + a + '" opacity=".48">';
+      const pts = [[18,30],[82,28],[15,62],[85,62],[28,16],[72,16]];
+      pts.forEach(function (p) { back += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.5"/>'; });
+      back += '</g>';
+    }
+    if (fam === 6) {
+      back += '<ellipse cx="50" cy="44" rx="39" ry="17" fill="none" stroke="' + a + '" stroke-width="1.5" opacity=".55" transform="rotate(-18 50 44)"/><ellipse cx="50" cy="44" rx="39" ry="17" fill="none" stroke="#e9fbff" stroke-width=".7" opacity=".3" transform="rotate(22 50 44)"/>';
+    }
+    if (fam === 7) {
+      back += '<ellipse cx="50" cy="46" rx="40" ry="22" fill="none" stroke="' + a + '" stroke-width="1.3" opacity=".5" transform="rotate(18 50 46)"/><ellipse cx="50" cy="46" rx="40" ry="22" fill="none" stroke="#ffe0a6" stroke-width="1.1" opacity=".36" transform="rotate(-38 50 46)"/>';
+    }
+    if (fam === 8) {
+      back += '<g stroke="' + a + '" stroke-width="1.2" opacity=".38" stroke-linecap="round">';
+      for (let i = 0; i < 16; i++) {
+        const ang = (i * 22.5) * Math.PI / 180;
+        const x1 = 50 + Math.cos(ang) * 34, y1 = 46 + Math.sin(ang) * 34;
+        const x2 = 50 + Math.cos(ang) * 43, y2 = 46 + Math.sin(ang) * 43;
+        back += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+      }
+      back += '</g>';
+    }
+    if (fam === 9) {
+      back += '<path d="M12 16 L22 34 L13 35 L23 58" fill="none" stroke="#c5d0ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/><path d="M88 16 L78 34 L87 35 L77 58" fill="none" stroke="#c5d0ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/><path d="M8 24 Q18 18 26 24 M74 24 Q82 18 92 24" fill="none" stroke="' + a + '" stroke-width="2.6" opacity=".35" stroke-linecap="round"/>';
+    }
+    if (fam === 10) {
+      back += '<path d="M28 74 C6 66 1 46 7 30 C15 43 24 48 35 56Z" fill="' + a + '" opacity=".4"/><path d="M72 74 C94 66 99 46 93 30 C85 43 76 48 65 56Z" fill="' + a + '" opacity=".4"/><path d="M27 76 C12 70 8 58 10 48 M73 76 C88 70 92 58 90 48" fill="none" stroke="#fff8df" stroke-width="1" opacity=".5"/>';
+    }
+    if (fam === 11) {
+      back += '<g stroke="' + a + '" stroke-width="1.4" opacity=".46" stroke-linecap="round">';
+      for (let i = 0; i < 24; i++) {
+        const ang = (i * 15) * Math.PI / 180;
+        const x1 = 50 + Math.cos(ang) * 37, y1 = 46 + Math.sin(ang) * 37;
+        const x2 = 50 + Math.cos(ang) * 47, y2 = 46 + Math.sin(ang) * 47;
+        back += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+      }
+      back += '</g>';
+    }
+
+    let hair = '<path d="M32.5 40 C31 24 40 16 50 16 C60 16 69 24 67.5 40 C63 32 58 30 50 30 C42 30 37 32 32.5 40Z" fill="#1b1722"/>' +
+      '<path d="M32.5 38 C30.5 45 31.5 50 34.5 52 L36.5 41Z" fill="#1b1722"/><path d="M67.5 38 C69.5 45 68.5 50 65.5 52 L63.5 41Z" fill="#1b1722"/>';
+    if (lv >= 9) {
+      hair += '<path d="M31 40 C27 53 28 64 32 73 L38 68 C35 58 34 48 36 41Z" fill="#1b1722"/><path d="M69 40 C73 53 72 64 68 73 L62 68 C65 58 66 48 64 41Z" fill="#1b1722"/>';
+    }
+
+    let front = '';
+    if (lv >= 1) {
+      front += '<circle cx="50" cy="14" r="6.2" fill="#1b1722"/><path d="M40.5 14 L59.5 14" stroke="' + a + '" stroke-width="2" stroke-linecap="round"/>';
+      front += '<circle cx="40" cy="14" r="1.6" fill="' + a + '"/><circle cx="60" cy="14" r="1.6" fill="' + a + '"/>';
+    }
+    if (fam === 2) {
+      front += '<circle cx="50" cy="82" r="3.2" fill="' + a + '"/><path d="M50 85 L50 92" stroke="' + a + '" stroke-width="1.4" stroke-linecap="round"/><circle cx="50" cy="94" r="1.7" fill="' + a + '"/>';
+    }
+    if (lv >= 7) {
+      const r = lv >= 11 ? 5.8 : 5;
+      front += '<circle cx="50" cy="84" r="' + r + '" fill="url(#' + oid + ')"/><circle cx="50" cy="84" r="' + (r + 1.8) + '" fill="none" stroke="#fff3c9" stroke-width=".8" opacity=".75"/>';
+    }
+    if (fam === 5 || lv >= 12) {
+      front += '<path d="M50 32 l2.6 4.3 -2.6 4.3 -2.6 -4.3Z" fill="' + a + '" opacity=".95"/>';
+    }
+    if (lv >= 16) {
+      front += '<path d="M36 24 L41 12 L46 19.5 L50 9 L54 19.5 L59 12 L64 24 Z" fill="#ffe3a0" stroke="#fff7dd" stroke-width=".8" stroke-linejoin="round"/>';
+    } else if (lv >= 9) {
+      front += '<path d="M39 21 Q50 13 61 21" fill="none" stroke="' + a + '" stroke-width="2.2" stroke-linecap="round"/><circle cx="50" cy="17" r="2.2" fill="' + a + '"/>';
+    }
+    if (fam === 1 && lv <= 4) {
+      front += '<path d="M10 58 Q17 52 23 58" fill="none" stroke="' + a + '" stroke-width="1.6" stroke-linecap="round" opacity=".75"/><path d="M77 58 Q83 52 90 58" fill="none" stroke="' + a + '" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>';
+    }
+
+    return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+      '<linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient>' +
+      '<radialGradient id="' + hid + '" cx="50%" cy="42%" r="55%"><stop offset="0" stop-color="' + a + '" stop-opacity=".56"/><stop offset="1" stop-color="' + a + '" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="' + oid + '" cx="35%" cy="30%" r="76%"><stop offset="0" stop-color="#fff9dc"/><stop offset=".55" stop-color="' + a + '"/><stop offset="1" stop-color="' + c2 + '"/></radialGradient>' +
+      '</defs>' +
+      back +
+      '<path d="M13 100 C16 84 31 72 50 72 C69 72 84 84 87 100 Z" fill="url(#' + gid + ')" stroke="' + a + '" stroke-width="1" stroke-opacity=".45"/>' +
+      '<path d="M27 100 C29 89 35 82 42 77" fill="none" stroke="#fff" stroke-width="1.2" opacity=".14" stroke-linecap="round"/>' +
+      '<path d="M73 100 C71 89 65 82 58 77" fill="none" stroke="#000" stroke-width="1.4" opacity=".16" stroke-linecap="round"/>' +
+      '<rect x="45.5" y="56" width="9" height="10" rx="4" fill="#e7b997"/>' +
+      '<circle cx="50" cy="41" r="16.5" fill="#f5d7bb"/>' +
+      hair +
+      '<circle cx="50" cy="14" r="6.2" fill="#1b1722"/>' +
+      '<path d="M32.5 40 C31 24 40 16 50 16 C60 16 69 24 67.5 40 C63 32 58 30 50 30 C42 30 37 32 32.5 40Z" fill="#1b1722"/>' +
+      '<path d="M32.5 38 C30.5 45 31.5 50 34.5 52 L36.5 41Z" fill="#1b1722"/><path d="M67.5 38 C69.5 45 68.5 50 65.5 52 L63.5 41Z" fill="#1b1722"/>' +
+      '<path d="M40.5 39.5 Q44 38 47.2 39.6" fill="none" stroke="#3a2a2c" stroke-width="1.1" stroke-linecap="round" opacity=".65"/>' +
+      '<path d="M52.8 39.6 Q56 38 59.5 39.5" fill="none" stroke="#3a2a2c" stroke-width="1.1" stroke-linecap="round" opacity=".65"/>' +
+      '<path d="M40.8 44.6 Q44 47 47.2 44.6" fill="none" stroke="#2b2230" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M52.8 44.6 Q56 47 59.2 44.6" fill="none" stroke="#2b2230" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<ellipse cx="37.8" cy="49.2" rx="3" ry="1.6" fill="#e98b7f" opacity=".3"/><ellipse cx="62.2" cy="49.2" rx="3" ry="1.6" fill="#e98b7f" opacity=".3"/>' +
+      '<path d="M47.8 51.8 Q50 53.6 52.2 51.8" fill="none" stroke="#8a4f48" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<path d="M41 72 L50 88 L59 72" fill="none" stroke="' + a + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M44 72 L50 83 L56 72 Z" fill="#f7ead4" opacity=".92"/>' +
+      front +
+      '</svg>';
+  }
+
+  /* ============ 四、状态与存档 ============ */
+  let state = null;
+  let selectedIndex = -1;
+  let activeDrag = null;
+  let modalOpen = false;
+  let modalKind = null;
+  let comboCount = 0;
+  let lastMergeAt = 0;
+  let toastTimer = null;
+  let bannerTimer = null;
+  let comboTimer = null;
+  let modalTimer = null;
+  let soundOn = true;
+
+  function newState() {
+    const board = new Array(CELLS).fill(null);
+    const spots = shuffle(Array.from({ length: CELLS }, function (_, i) { return i; })).slice(0, 4);
+    [0, 0, 1, 1].forEach(function (lv, i) { board[spots[i]] = lv; });
+    const discovered = new Array(LEVELS.length).fill(false);
+    discovered[0] = true; discovered[1] = true;
+    return {
+      v: 1, board: board, highest: 1, score: 0, stones: 20, merges: 0, maxCombo: 0,
+      created: new Array(LEVELS.length).fill(0), discovered: discovered,
+      taskIndex: 0, bottle: 0, bottleUses: 0, startedAt: Date.now(), won: false, over: false, moves: 0
+    };
+  }
+
+  function isValidSave(d) {
+    if (!d || d.v !== 1 || !Array.isArray(d.board) || d.board.length !== CELLS) return false;
+    if (!d.board.every(function (v) { return v === null || (Number.isInteger(v) && v >= 0 && v <= MAX_LEVEL); })) return false;
+    if (!Number.isInteger(d.highest) || d.highest < 0 || d.highest > MAX_LEVEL) return false;
+    if (!Array.isArray(d.created) || d.created.length !== LEVELS.length) return false;
+    if (!Array.isArray(d.discovered) || d.discovered.length !== LEVELS.length) return false;
+    if (!Number.isFinite(d.stones) || !Number.isFinite(d.score)) return false;
+    if (!Number.isInteger(d.taskIndex) || d.taskIndex < 0 || d.taskIndex > TASKS.length) return false;
+    if (d.won || d.over) return false;
+    return true;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (!isValidSave(d)) return null;
+      d.board = d.board.map(function (v) { return v === null ? null : v; });
+      d.created = d.created.map(function (v) { return Number(v) || 0; });
+      d.discovered = d.discovered.map(Boolean);
+      d.bottle = Math.max(0, Math.min(100, Number(d.bottle) || 0));
+      d.bottleUses = Number(d.bottleUses) || 0;
+      d.merges = Number(d.merges) || 0;
+      d.moves = Number(d.moves) || 0;
+      d.maxCombo = Number(d.maxCombo) || 0;
+      d.startedAt = Number(d.startedAt) || Date.now();
+      d.won = false; d.over = false;
+      return d;
+    } catch (e) { return null; }
+  }
+
+  function loadBest() {
+    try {
+      const b = JSON.parse(localStorage.getItem(BEST_KEY) || '{}');
+      return { level: Number.isInteger(b.level) ? b.level : 0, score: Number(b.score) || 0 };
+    } catch (e) { return { level: 0, score: 0 }; }
+  }
+
+  function save() {
+    if (!state) return;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* 忽略 */ }
+    updateBest();
+  }
+
+  function updateBest() {
+    try {
+      const b = loadBest();
+      let changed = false;
+      if (state.highest > b.level) { b.level = state.highest; changed = true; }
+      if (state.score > b.score) { b.score = state.score; changed = true; }
+      if (changed) localStorage.setItem(BEST_KEY, JSON.stringify(b));
+    } catch (e) { /* 忽略 */ }
+  }
+
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* 忽略 */ }
+  }
+
+  /* ============ 五、渲染 ============ */
+  const boardEl = $('board');
+  const boardFrame = $('boardFrame');
+  const fxLayer = $('fxLayer');
+  const comboBadge = $('comboBadge');
+  const bannerEl = $('banner');
+
+  function tileHTML(lv, i, extraClasses) {
+    const L = LEVELS[lv];
+    const isSel = i === selectedIndex;
+    let cls = 'tile';
+    if (isSel) cls += ' selected';
+    if (lv >= 11) cls += ' lv-high';
+    if (extraClasses) cls += ' ' + extraClasses;
+    return '<button type="button" class="' + cls + '" data-index="' + i + '" data-level="' + lv + '"' +
+      ' aria-label="' + L.full + '，第 ' + (i + 1) + ' 格' + (isSel ? '，已选中' : '') + '"' + (isSel ? ' aria-pressed="true"' : '') +
+      ' style="--c1:' + L.c1 + ';--c2:' + L.c2 + ';--accent:' + L.accent + ';--glow:' + L.accent + '">' +
+      '<span class="tile-art">' + portraitSVG(lv) + '</span><span class="tile-name">' + L.short + '</span></button>';
+  }
+
+  function renderBoard(anim) {
+    anim = anim || {};
+    let html = '';
+    for (let i = 0; i < CELLS; i++) {
+      const lv = state.board[i];
+      if (lv === null) {
+        html += '<div class="cell empty" data-index="' + i + '" role="gridcell"></div>';
+      } else {
+        let extra = '';
+        if (anim.spawnAt === i) extra += ' spawn';
+        if (anim.merge && anim.merge.to === i) extra += ' merged';
+        if (anim.blessed && anim.blessed.indexOf(i) !== -1) extra += ' blessed';
+        if (anim.movedTo === i) extra += ' moved';
+        if (anim.shakeAt === i) extra += ' shake';
+        html += '<div class="cell" data-index="' + i + '" role="gridcell">' + tileHTML(lv, i, extra.trim()) + '</div>';
+      }
+    }
+    boardEl.innerHTML = html;
+  }
+
+  function renderStats() {
+    $('statRealm').textContent = LEVELS[state.highest].full;
+    $('statStones').textContent = formatNum(state.stones);
+    $('statScore').textContent = formatNum(state.score);
+  }
+
+  function renderBottle() {
+    const pct = Math.max(0, Math.min(100, Math.round(state.bottle)));
+    const ready = pct >= 100;
+    $('bottleFill').style.width = pct + '%';
+    $('bottlePct').textContent = pct + '%';
+    $('bottleMeter').setAttribute('aria-valuenow', String(pct));
+    $('bottleCard').classList.toggle('ready', ready);
+    const liquid = $('bottleLiquid');
+    if (liquid) liquid.style.transform = 'scaleY(' + Math.max(0.12, pct / 100).toFixed(2) + ')';
+    const btn = $('bottleBtn');
+    btn.disabled = !ready || state.won || state.over;
+    btn.textContent = ready ? '掌天瓶 · 灵液催熟' : '掌天瓶 · 还差 ' + (100 - pct) + '%';
+    btn.setAttribute('aria-label', ready ? '掌天瓶已蓄满，点击催熟三位低境界道友' : '掌天瓶尚未蓄满，当前 ' + pct + '%');
+  }
+
+  function renderTask() {
+    const t = TASKS[state.taskIndex];
+    const card = $('taskCard');
+    if (!t) {
+      card.classList.add('task-complete');
+      $('taskTitle').textContent = '悬赏圆满';
+      $('taskDesc').textContent = '十七道悬赏皆已完成，道祖之路就在脚下。';
+      $('taskReward').textContent = '功德圆满';
+      $('taskFill').style.width = '100%';
+      $('taskProgressText').textContent = '全部完成';
+      $('taskCounter').textContent = '悬赏 ' + TASKS.length + ' / ' + TASKS.length;
+      return;
+    }
+    card.classList.remove('task-complete');
+    const have = Math.min(t.count, state.created[t.level] || 0);
+    $('taskTitle').textContent = t.title;
+    $('taskDesc').textContent = t.desc;
+    $('taskReward').textContent = '+' + t.reward + ' 灵石';
+    $('taskFill').style.width = Math.round(have / t.count * 100) + '%';
+    $('taskProgressText').textContent = have + ' / ' + t.count;
+    $('taskCounter').textContent = '悬赏 ' + (state.taskIndex + 1) + ' / ' + TASKS.length;
+  }
+
+  function renderCodex() {
+    let html = '';
+    let got = 0;
+    for (let i = 0; i < LEVELS.length; i++) {
+      const L = LEVELS[i];
+      const has = !!state.discovered[i];
+      if (has) got++;
+      let cls = 'codex-node ' + (has ? 'got' : 'locked');
+      if (i === state.highest) cls += ' current';
+      html += '<span class="' + cls + '" style="--c1:' + L.c1 + ';--c2:' + L.c2 + ';--accent:' + L.accent + '" title="' + L.full + (has ? '' : ' · 尚未遇见') + '">' + (has ? L.glyph : '？') + '</span>';
+    }
+    $('codex').innerHTML = html;
+    $('codexCount').textContent = got + ' / ' + LEVELS.length;
+    if (state.highest >= MAX_LEVEL) {
+      $('nextRealmNote').textContent = '已至道祖之境，仙途圆满。';
+    } else {
+      $('nextRealmNote').textContent = '下一境：' + LEVELS[state.highest + 1].full + ' · 再合修一重即可破境';
+    }
+  }
+
+  function updateHeroPath() {
+    const steps = document.querySelectorAll('#heroPath .path-step');
+    steps.forEach(function (el) {
+      const lv = Number(el.dataset.level);
+      el.classList.toggle('reached', state.highest >= lv);
+      el.classList.toggle('current', state.highest >= lv && (state.highest < lv + 1 || lv === MAX_LEVEL));
+    });
+    // 更准确的高亮：当前已达成的大境界
+    let currentMajor = 0;
+    MAJOR.forEach(function (m, idx) { if (state.highest >= m.level) currentMajor = idx; });
+    steps.forEach(function (el, idx) {
+      el.classList.toggle('current', idx === currentMajor);
+    });
+  }
+
+  function renderButtons() {
+    const ended = state.won || state.over;
+    $('summonBtn').disabled = ended;
+    $('favorBtn').disabled = ended;
+    const top = getTopSpawn();
+    const cost = favorCost();
+    $('favorCost').textContent = String(cost);
+    $('favorLevel').textContent = LEVELS[top].full;
+    $('favorBtn').title = '花费 ' + cost + ' 灵石，招募一位「' + LEVELS[top].full + '」道友';
+    if (!ended && state.stones < cost) {
+      $('favorBtn').disabled = true;
+    }
+  }
+
+  function renderHint() {
+    const el = $('hintText');
+    if (state.won) { el.innerHTML = '道友已登道祖之位，仙途圆满。'; return; }
+    if (state.over) { el.innerHTML = '棋盘已满，且无同境可合。'; return; }
+    if (selectedIndex >= 0 && state.board[selectedIndex] !== null) {
+      const lv = state.board[selectedIndex];
+      el.innerHTML = '已选中 <b>' + LEVELS[lv].full + '</b>，再点一位同境界道友合体；点自己可取消。';
+    } else {
+      el.innerHTML = '点选或拖动两位<b>同境界</b>道友合体；拖到空格可以换位。';
+    }
+  }
+
+  function renderMeta() {
+    renderStats();
+    renderBottle();
+    renderTask();
+    renderCodex();
+    updateHeroPath();
+    renderButtons();
+    renderHint();
+  }
+
+  function renderAll(anim) {
+    renderBoard(anim);
+    renderMeta();
+  }
+
+  /* ============ 六、规则核心 ============ */
+  function getTopSpawn() {
+    return Math.min(12, Math.max(1, state.highest - 2));
+  }
+  function favorCost() {
+    return 20 + getTopSpawn() * 10;
+  }
+  function randomSpawnLevel() {
+    const top = getTopSpawn();
+    const decay = 0.72;
+    const weights = [];
+    let sum = 0;
+    for (let l = 0; l <= top; l++) {
+      const w = Math.pow(decay, top - l);
+      weights.push(w); sum += w;
+    }
+    let r = Math.random() * sum;
+    for (let l = 0; l <= top; l++) {
+      r -= weights[l];
+      if (r <= 0) return l;
+    }
+    return top;
+  }
+  function emptyCells() {
+    const out = [];
+    for (let i = 0; i < CELLS; i++) if (state.board[i] === null) out.push(i);
+    return out;
+  }
+  function isBlocked() {
+    return !!(state.won || state.over || modalOpen);
+  }
+
+  function completeTasks() {
+    const msgs = [];
+    let guard = 0;
+    while (state.taskIndex < TASKS.length && guard++ <= TASKS.length + 1) {
+      const t = TASKS[state.taskIndex];
+      if ((state.created[t.level] || 0) >= t.count) {
+        state.stones += t.reward;
+        msgs.push('悬赏完成 · ' + t.title + '（灵石 +' + t.reward + '）');
+        state.taskIndex++;
+      } else break;
+    }
+    return msgs;
+  }
+
+  function summonRandom() {
+    if (isBlocked()) return;
+    const empty = emptyCells();
+    if (!empty.length) {
+      Sfx.error(); showToast('棋盘已满，先合体腾出空位'); return;
+    }
+    const idx = empty[randInt(empty.length)];
+    const lv = randomSpawnLevel();
+    state.board[idx] = lv;
+    state.moves++;
+    state.discovered[lv] = true;
+    selectedIndex = -1;
+    Sfx.spawn();
+    renderAll({ spawnAt: idx });
+    save();
+    checkDeadlock();
+  }
+
+  function favor() {
+    if (isBlocked()) return;
+    const cost = favorCost();
+    if (state.stones < cost) {
+      Sfx.error();
+      showToast('灵石不足，还差 ' + (cost - state.stones) + ' 灵石');
+      return;
+    }
+    const empty = emptyCells();
+    if (!empty.length) {
+      Sfx.error(); showToast('棋盘已满，先合体腾出空位'); return;
+    }
+    state.stones -= cost;
+    const idx = empty[randInt(empty.length)];
+    const lv = getTopSpawn();
+    state.board[idx] = lv;
+    state.moves++;
+    state.discovered[lv] = true;
+    selectedIndex = -1;
+    Sfx.spawn();
+    renderAll({ spawnAt: idx });
+    save();
+    checkDeadlock();
+  }
+
+  function handleTap(idx) {
+    if (isBlocked()) return;
+    const lv = state.board[idx];
+    if (lv === null || lv === undefined) return;
+    if (selectedIndex === -1) {
+      selectedIndex = idx;
+      Sfx.select(lv);
+      renderBoard();
+      renderHint();
+      return;
+    }
+    if (selectedIndex === idx) {
+      selectedIndex = -1;
+      Sfx.tap();
+      renderBoard();
+      renderHint();
+      return;
+    }
+    if (state.board[selectedIndex] === lv) {
+      const from = selectedIndex;
+      selectedIndex = -1;
+      mergeUnits(from, idx);
+    } else {
+      selectedIndex = idx;
+      Sfx.select(lv);
+      renderBoard();
+      renderHint();
+    }
+  }
+
+  function mergeUnits(from, to) {
+    const lv = state.board[from];
+    if (lv === null || state.board[to] !== lv) return;
+    const fromEl = boardEl.querySelector('.tile[data-index="' + from + '"]');
+    const toEl = boardEl.querySelector('.tile[data-index="' + to + '"]');
+    const frameRect = boardFrame.getBoundingClientRect();
+    const fromRect = fromEl ? fromEl.getBoundingClientRect() : null;
+    const toRect = toEl ? toEl.getBoundingClientRect() : null;
+
+    const nl = lv + 1;
+    state.board[to] = nl;
+    state.board[from] = null;
+    selectedIndex = -1;
+    state.merges++;
+    state.created[nl] = (state.created[nl] || 0) + 1;
+    state.discovered[nl] = true;
+    const prevHighest = state.highest;
+    const newHighest = nl > prevHighest;
+    if (newHighest) state.highest = nl;
+
+    const now = performance.now();
+    if (lastMergeAt > 0 && now - lastMergeAt < 5000) comboCount = Math.min(9, comboCount + 1);
+    else comboCount = 1;
+    lastMergeAt = now;
+    state.maxCombo = Math.max(state.maxCombo, comboCount);
+    const comboBonus = comboCount >= 2 ? (comboCount - 1) * 2 : 0;
+    const gainStones = 4 + nl * 3 + comboBonus;
+    const gainScore = (nl + 1) * 12 + (comboCount - 1) * 6;
+    state.stones += gainStones;
+    state.score += gainScore;
+    const bottleGain = 4 + Math.round(nl * 1.2);
+    state.bottle = Math.min(100, state.bottle + bottleGain);
+
+    renderAll({ merge: { to: to, nl: nl } });
+    updateComboBadge();
+    if (fromRect && toRect && frameRect) playMergeFX(fromRect, toRect, frameRect, nl, gainStones, comboCount);
+    Sfx.merge(nl);
+    if (nl >= 5 && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { /* 忽略 */ } }
+
+    const msgs = completeTasks();
+    if (msgs.length) showToast(msgs.join(' · '));
+    if (msgs.length) renderMeta();
+
+    if (nl >= MAX_LEVEL) {
+      handleWin();
+      return;
+    }
+    if (newHighest) showBreakthrough(nl);
+    save();
+  }
+
+  function useBottle() {
+    if (state.won || state.over) return;
+    if (state.bottle < 100) {
+      Sfx.error(); showToast('掌天瓶尚未蓄满'); return;
+    }
+    const cand = state.board.map(function (lv, i) { return { lv: lv, i: i }; })
+      .filter(function (o) { return o.lv !== null && o.lv < MAX_LEVEL - 1; })
+      .sort(function (a, b) { return a.lv - b.lv || a.i - b.i; })
+      .slice(0, 3);
+    if (!cand.length) {
+      showToast('场上道友境界已高，无需再催熟'); return;
+    }
+    const prevHighest = state.highest;
+    const indices = [];
+    cand.forEach(function (o) {
+      const nl = o.lv + 1;
+      state.board[o.i] = nl;
+      state.created[nl] = (state.created[nl] || 0) + 1;
+      state.discovered[nl] = true;
+      if (nl > state.highest) state.highest = nl;
+      indices.push(o.i);
+    });
+    state.bottle = 0;
+    state.bottleUses = (state.bottleUses || 0) + 1;
+    state.score += cand.length * 18;
+    Sfx.bottle();
+    renderAll({ blessed: indices });
+    playBottleFX(indices);
+    const msgs = completeTasks();
+    if (msgs.length) { showToast(msgs.join(' · ')); renderMeta(); }
+    if (state.highest > prevHighest) showBreakthrough(state.highest);
+    if (state.highest >= MAX_LEVEL) { handleWin(); return; }
+    save();
+    checkDeadlock();
+  }
+
+  function checkDeadlock() {
+    if (state.won || state.over || modalOpen) return false;
+    const full = state.board.every(function (v) { return v !== null; });
+    if (!full) return false;
+    const unique = new Set(state.board);
+    if (unique.size < CELLS) return false;
+    // 棋盘已满且 16 格境界各不相同
+    if (state.bottle >= 100) {
+      openRescueModal();
+      return true;
+    }
+    state.over = true;
+    updateBest();
+    clearSave();
+    renderMeta();
+    openLoseModal();
+    return true;
+  }
+
+  function handleWin() {
+    state.won = true;
+    updateBest();
+    clearSave();
+    renderMeta();
+    Sfx.win();
+    showBanner('道祖现世', LEVELS[MAX_LEVEL].full, BREAK_SUB[MAX_LEVEL], 1900);
+    if (navigator.vibrate) { try { navigator.vibrate([20, 40, 30]); } catch (e) { /* 忽略 */ } }
+    setTimeout(function () { if (state.won && !modalOpen) openWinModal(); }, 950);
+  }
+
+  function updateComboBadge() {
+    if (comboCount >= 2) {
+      comboBadge.textContent = '连合 ×' + comboCount;
+      comboBadge.classList.remove('show');
+      void comboBadge.offsetWidth;
+      comboBadge.classList.add('show');
+      clearTimeout(comboTimer);
+      comboTimer = setTimeout(function () { comboBadge.classList.remove('show'); }, 5000);
+    } else {
+      comboBadge.classList.remove('show');
+    }
+  }
+
+  /* ============ 七、特效 ============ */
+  function centerOf(rect, frameRect) {
+    return { x: rect.left - frameRect.left + rect.width / 2, y: rect.top - frameRect.top + rect.height / 2 };
+  }
+  function playMergeFX(fromRect, toRect, frameRect, nl, gain, combo) {
+    const L = LEVELS[nl];
+    const f = centerOf(fromRect, frameRect);
+    const t = centerOf(toRect, frameRect);
+    const orb = document.createElement('span');
+    orb.className = 'fx-orb';
+    orb.style.left = f.x + 'px'; orb.style.top = f.y + 'px';
+    orb.style.setProperty('--accent', L.accent);
+    orb.style.setProperty('--dx', (t.x - f.x) + 'px');
+    orb.style.setProperty('--dy', (t.y - f.y) + 'px');
+    fxLayer.appendChild(orb);
+    setTimeout(function () { orb.remove(); }, 320);
+
+    const ring = document.createElement('span');
+    ring.className = 'fx-ring' + (nl >= 10 ? ' big' : '');
+    ring.style.left = t.x + 'px'; ring.style.top = t.y + 'px';
+    ring.style.setProperty('--accent', L.accent);
+    fxLayer.appendChild(ring);
+    setTimeout(function () { ring.remove(); }, 680);
+
+    const count = nl >= 11 ? 14 : 9;
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement('i');
+      sp.className = 'fx-spark';
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 22 + Math.random() * 42;
+      sp.style.left = t.x + 'px'; sp.style.top = t.y + 'px';
+      sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      sp.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+      sp.style.background = i % 3 === 0 ? '#fff3c9' : L.accent;
+      sp.style.boxShadow = '0 0 8px ' + L.accent;
+      fxLayer.appendChild(sp);
+      (function (el) { setTimeout(function () { el.remove(); }, 740); })(sp);
+    }
+    const fl = document.createElement('span');
+    fl.className = 'fx-float';
+    fl.style.left = t.x + 'px'; fl.style.top = Math.max(18, t.y - 6) + 'px';
+    fl.textContent = (combo >= 2 ? '+' + gain + ' 灵石 · 连合×' + combo : '+' + gain + ' 灵石');
+    fxLayer.appendChild(fl);
+    setTimeout(function () { fl.remove(); }, 1120);
+  }
+  function playBottleFX(indices) {
+    const frameRect = boardFrame.getBoundingClientRect();
+    indices.forEach(function (idx, k) {
+      const cell = boardEl.querySelector('.tile[data-index="' + idx + '"]');
+      if (!cell) return;
+      const c = centerOf(cell.getBoundingClientRect(), frameRect);
+      setTimeout(function () {
+        const ring = document.createElement('span');
+        ring.className = 'fx-ring';
+        ring.style.left = c.x + 'px'; ring.style.top = c.y + 'px';
+        ring.style.setProperty('--accent', '#8ff1d7');
+        fxLayer.appendChild(ring);
+        setTimeout(function () { ring.remove(); }, 680);
+        for (let i = 0; i < 7; i++) {
+          const sp = document.createElement('i');
+          sp.className = 'fx-spark';
+          sp.style.left = c.x + 'px'; sp.style.top = c.y + 'px';
+          sp.style.setProperty('--dx', ((Math.random() - 0.5) * 54).toFixed(1) + 'px');
+          sp.style.setProperty('--dy', (-18 - Math.random() * 46).toFixed(1) + 'px');
+          sp.style.background = i % 2 ? '#bdfbe9' : '#58d9bb';
+          sp.style.boxShadow = '0 0 8px #62d4b2';
+          fxLayer.appendChild(sp);
+          (function (el) { setTimeout(function () { el.remove(); }, 760); })(sp);
+        }
+        const fl = document.createElement('span');
+        fl.className = 'fx-float jade';
+        fl.style.left = c.x + 'px'; fl.style.top = Math.max(18, c.y - 4) + 'px';
+        fl.textContent = '灵液催熟 · +1 境';
+        fxLayer.appendChild(fl);
+        setTimeout(function () { fl.remove(); }, 1150);
+      }, k * 110);
+    });
+  }
+
+  /* ============ 八、提示、横幅与弹窗 ============ */
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2500);
+  }
+  function showBreakthrough(lv) {
+    showBanner('境界突破', LEVELS[lv].full, BREAK_SUB[lv] || '', 1750);
+  }
+  function showBanner(kicker, name, sub, dur) {
+    $('btKicker').textContent = kicker;
+    $('btName').textContent = name;
+    $('btSub').textContent = sub;
+    bannerEl.classList.remove('show');
+    void bannerEl.offsetWidth;
+    bannerEl.classList.add('show');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { bannerEl.classList.remove('show'); }, dur || 1750);
+  }
+
+  const modalEl = $('modal');
+  const modalBody = $('modalBody');
+  const modalCloseBtn = $('modalClose');
+
+  function openModal(kind, html, opts) {
+    opts = opts || {};
+    modalKind = kind;
+    modalOpen = true;
+    modalBody.innerHTML = html;
+    modalCloseBtn.hidden = opts.closable === false;
+    modalEl.hidden = false;
+    modalEl.classList.remove('open');
+    clearTimeout(modalTimer);
+    requestAnimationFrame(function () {
+      modalEl.classList.add('open');
+      if (opts.closable !== false) {
+        const primary = modalBody.querySelector('.btn');
+        if (primary) { try { primary.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ } }
+      }
+    });
+  }
+  function closeModal() {
+    if (!modalOpen) return;
+    modalOpen = false;
+    modalKind = null;
+    modalEl.classList.remove('open');
+    clearTimeout(modalTimer);
+    modalTimer = setTimeout(function () { if (!modalOpen) modalEl.hidden = true; }, 230);
+  }
+
+  function openHelpModal() {
+    openModal('help',
+      '<span class="modal-kicker">修行指南</span>' +
+      '<h2 id="modalTitle">凡人也配修仙？</h2>' +
+      '<p class="modal-lede">两相同境，合而破境。点一点或拖一拖，就能送道友踏上更高一重境界。</p>' +
+      '<ul class="rules">' +
+      '<li><span>01</span><div><b>合修破境</b>点选一位道友，再点另一位同境界的；或者直接拖过去，二者合成更高一境。</div></li>' +
+      '<li><span>02</span><div><b>寻仙缘</b>免费招募一位随机境界的道友；境界越高，能招到的道友境界也会水涨船高。空格键同样可以招募。</div></li>' +
+      '<li><span>03</span><div><b>仙缘赐福</b>花费灵石，直接招募一位当前可招募最高境界的道友，用来冲关破境。</div></li>' +
+      '<li><span>04</span><div><b>掌天瓶</b>每次合体都会凝聚绿液。蓄满 100% 后，可点化场上至多 3 位最低境界道友各升一境；棋盘无路可走时，满瓶还能护主破局。</div></li>' +
+      '<li><span>05</span><div><b>道祖之路</b>从凡人一路合到道祖即飞升成功。棋盘 16 格全满且没有两位同境道友时，这一世便走到尽头。</div></li>' +
+      '</ul>' +
+      '<div class="modal-actions"><button class="btn btn-primary" type="button" data-action="close">开始修行</button></div>',
+      { closable: true });
+  }
+
+  function openRestartModal() {
+    openModal('restart',
+      '<span class="modal-kicker">重入轮回</span>' +
+      '<h2 id="modalTitle">确定重新开始？</h2>' +
+      '<p class="modal-lede">当前棋盘与这一世的进度会清空，历史最佳修为仍会保留。</p>' +
+      '<div class="modal-actions"><button class="btn btn-ghost" type="button" data-action="close">继续修行</button><button class="btn btn-danger" type="button" data-action="new-game">重新开始</button></div>',
+      { closable: true });
+  }
+
+  function openRescueModal() {
+    openModal('rescue',
+      '<span class="modal-kicker">掌天瓶护主</span>' +
+      '<h2 id="modalTitle">无路可走？绿液未干</h2>' +
+      '<p class="modal-lede">棋盘已满，且没有两位同境道友可以合体。好在掌天瓶已然蓄满——滴下绿液，催熟三位低境道友，便能破开此局。</p>' +
+      '<div class="modal-actions"><button class="btn btn-jade" type="button" data-action="rescue-bottle">滴液催熟 · 继续修行</button><button class="btn btn-ghost" type="button" data-action="new-game">重入轮回</button></div>',
+      { closable: false });
+  }
+
+  function openLoseModal() {
+    const b = loadBest();
+    openModal('lose',
+      '<span class="modal-kicker">仙途遇阻</span>' +
+      '<h2 id="modalTitle">这一世，止步于此</h2>' +
+      '<p class="modal-lede">棋盘十六格皆已占满，且没有两位同境道友可以合体。道友这一世走到了「' + LEVELS[state.highest].full + '」。</p>' +
+      '<div class="result-grid">' +
+      '<div><small>最高境界</small><b>' + LEVELS[state.highest].full + '</b></div>' +
+      '<div><small>合体次数</small><b>' + state.merges + '</b></div>' +
+      '<div><small>修为</small><b>' + formatNum(state.score) + '</b></div>' +
+      '</div>' +
+      '<p class="modal-lede" style="margin-bottom:12px">历史最佳：' + LEVELS[Math.max(b.level, state.highest)].full + ' · 修为 ' + formatNum(Math.max(b.score, state.score)) + '</p>' +
+      '<div class="modal-actions"><button class="btn btn-primary" type="button" data-action="new-game">重入轮回</button></div>',
+      { closable: false });
+  }
+
+  function openWinModal() {
+    const b = loadBest();
+    const elapsed = Math.max(1, Math.floor((Date.now() - state.startedAt) / 1000));
+    openModal('win',
+      '<div class="win-modal">' +
+      '<div class="win-crest" aria-hidden="true">道</div>' +
+      '<span class="modal-kicker">道祖现世 · 飞升仙界</span>' +
+      '<h2 id="modalTitle">凡人，终成道祖</h2>' +
+      '<p class="modal-lede">从一介凡人到万古道祖，这一世你没有等三百年。</p>' +
+      '<div class="result-grid">' +
+      '<div><small>用时</small><b>' + formatTime(elapsed) + '</b></div>' +
+      '<div><small>合体次数</small><b>' + state.merges + '</b></div>' +
+      '<div><small>最高连合</small><b>×' + Math.max(1, state.maxCombo) + '</b></div>' +
+      '<div><small>掌天瓶催熟</small><b>' + (state.bottleUses || 0) + ' 次</b></div>' +
+      '<div><small>修为</small><b>' + formatNum(state.score) + '</b></div>' +
+      '<div><small>历史最佳修为</small><b>' + formatNum(Math.max(b.score, state.score)) + '</b></div>' +
+      '</div>' +
+      '<div class="modal-actions"><button class="btn btn-primary" type="button" data-action="new-game">再修一世</button><button class="btn btn-ghost" type="button" data-action="close">留在仙界看看</button></div>' +
+      '</div>',
+      { closable: true });
+  }
+
+  function startNewGame(announce) {
+    clearSave();
+    state = newState();
+    selectedIndex = -1;
+    comboCount = 0;
+    lastMergeAt = 0;
+    activeDrag = null;
+    if (fxLayer) fxLayer.innerHTML = '';
+    comboBadge.classList.remove('show');
+    bannerEl.classList.remove('show');
+    closeModal();
+    renderAll();
+    save();
+    if (announce) showToast('重入轮回，新的一世开始了');
+  }
+
+  function handleModalAction(act) {
+    if (act === 'backdrop') {
+      if (modalKind === 'help' || modalKind === 'restart' || modalKind === 'win') closeModal();
+      return;
+    }
+    if (act === 'close') {
+      if (modalKind === 'help' || modalKind === 'restart' || modalKind === 'win') closeModal();
+      return;
+    }
+    if (act === 'new-game') {
+      startNewGame(true);
+      return;
+    }
+    if (act === 'rescue-bottle') {
+      closeModal();
+      useBottle();
+      return;
+    }
+  }
+
+  /* ============ 九、拖拽与点击 ============ */
+  function clearDropHints() {
+    boardEl.querySelectorAll('.cell.over,.cell.drop-hint').forEach(function (c) {
+      c.classList.remove('over', 'drop-hint');
+    });
+  }
+  function highlightMatches(srcIdx) {
+    const lv = state.board[srcIdx];
+    boardEl.querySelectorAll('.cell').forEach(function (cell) {
+      const i = Number(cell.dataset.index);
+      if (i === srcIdx) return;
+      const v = state.board[i];
+      if (v === lv || v === null) cell.classList.add('drop-hint');
+    });
+  }
+  function removeWindowDragListeners() {
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerCancel);
+  }
+  function cancelActiveDrag() {
+    if (!activeDrag) return;
+    if (activeDrag.ghost) activeDrag.ghost.remove();
+    activeDrag = null;
+    removeWindowDragListeners();
+    clearDropHints();
+    boardEl.querySelectorAll('.tile.dragging').forEach(function (t) { t.classList.remove('dragging'); });
+  }
+
+  function onPointerDown(e) {
+    if (isBlocked()) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (activeDrag) return;
+    const tile = e.target.closest ? e.target.closest('.tile') : null;
+    if (!tile || !boardEl.contains(tile)) return;
+    const idx = Number(tile.dataset.index);
+    if (state.board[idx] === null) return;
+    activeDrag = {
+      idx: idx, startX: e.clientX, startY: e.clientY, pointerId: e.pointerId,
+      moved: false, tileEl: tile, ghost: null
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+  }
+
+  function onPointerMove(e) {
+    if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+    const dx = e.clientX - activeDrag.startX;
+    const dy = e.clientY - activeDrag.startY;
+    if (!activeDrag.moved && Math.hypot(dx, dy) > 7) {
+      activeDrag.moved = true;
+      selectedIndex = -1;
+      activeDrag.tileEl.classList.add('dragging');
+      boardEl.querySelectorAll('.tile.selected').forEach(function (t) { t.classList.remove('selected'); });
+      const rect = activeDrag.tileEl.getBoundingClientRect();
+      const ghost = activeDrag.tileEl.cloneNode(true);
+      ghost.classList.remove('selected', 'dragging');
+      ghost.classList.add('drag-ghost');
+      ghost.removeAttribute('aria-label');
+      ghost.style.inset = 'auto';
+      ghost.style.width = rect.width + 'px';
+      ghost.style.height = rect.height + 'px';
+      document.body.appendChild(ghost);
+      activeDrag.ghost = ghost;
+      highlightMatches(activeDrag.idx);
+    }
+    if (activeDrag.moved) {
+      e.preventDefault();
+      const ghost = activeDrag.ghost;
+      const w = parseFloat(ghost.style.width) || 60;
+      const h = parseFloat(ghost.style.height) || 60;
+      ghost.style.left = (e.clientX - w / 2) + 'px';
+      ghost.style.top = (e.clientY - h / 2) + 'px';
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = el && el.closest ? el.closest('.cell') : null;
+      boardEl.querySelectorAll('.cell.over').forEach(function (c) { c.classList.remove('over'); });
+      if (cell && boardEl.contains(cell)) cell.classList.add('over');
+    }
+  }
+
+  function onPointerUp(e) {
+    if (!activeDrag || (e.pointerId !== undefined && e.pointerId !== activeDrag.pointerId)) return;
+    const d = activeDrag;
+    activeDrag = null;
+    removeWindowDragListeners();
+    if (d.moved) {
+      if (d.ghost) d.ghost.remove();
+      boardEl.querySelectorAll('.tile.dragging').forEach(function (t) { t.classList.remove('dragging'); });
+      clearDropHints();
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = el && el.closest ? el.closest('.cell') : null;
+      if (cell && boardEl.contains(cell)) {
+        const to = Number(cell.dataset.index);
+        if (to !== d.idx) attemptDrop(d.idx, to);
+        else renderBoard();
+      } else {
+        renderBoard();
+      }
+      renderHint();
+    } else {
+      handleTap(d.idx);
+    }
+  }
+
+  function onPointerCancel() {
+    cancelActiveDrag();
+    if (state) { renderBoard(); renderHint(); }
+  }
+
+  function attemptDrop(from, to) {
+    if (isBlocked()) { renderBoard(); return; }
+    const a = state.board[from];
+    const b = state.board[to];
+    if (a === null) { renderBoard(); return; }
+    if (b === null) {
+      state.board[to] = a;
+      state.board[from] = null;
+      selectedIndex = -1;
+      Sfx.move();
+      renderAll({ movedTo: to });
+      save();
+      return;
+    }
+    if (a === b) {
+      selectedIndex = -1;
+      mergeUnits(from, to);
+      return;
+    }
+    selectedIndex = -1;
+    Sfx.error();
+    showToast('境界不同，无法合体');
+    renderBoard({ shakeAt: to });
+  }
+
+  /* ============ 十、初始化与事件绑定 ============ */
+  function initStars() {
+    const wrap = $('stars');
+    let html = '';
+    for (let i = 0; i < 46; i++) {
+      const size = Math.random() < 0.16 ? 2.4 : 1.5;
+      html += '<span class="star" style="left:' + (Math.random() * 100).toFixed(2) + '%;top:' + (Math.random() * 72).toFixed(2) + '%;width:' + size + 'px;height:' + size + 'px;--d:' + (3 + Math.random() * 5).toFixed(1) + 's;--dl:' + (-Math.random() * 8).toFixed(1) + 's;opacity:' + (0.25 + Math.random() * 0.5).toFixed(2) + '"></span>';
+    }
+    wrap.innerHTML = html;
+  }
+
+  function initHeroPath() {
+    const wrap = $('heroPath');
+    let html = '';
+    MAJOR.forEach(function (m, i) {
+      if (i > 0) html += '<i class="path-link" aria-hidden="true"></i>';
+      const L = LEVELS[m.level];
+      html += '<span class="path-step" data-level="' + m.level + '" style="--c1:' + L.c1 + ';--c2:' + L.c2 + ';--accent:' + L.accent + '" title="' + m.name + '">' + L.glyph + '</span>';
+    });
+    wrap.innerHTML = html;
+  }
+
+  function updateSoundUI() {
+    const btn = $('soundBtn');
+    btn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    btn.setAttribute('aria-label', soundOn ? '关闭音效' : '开启音效');
+  }
+
+  function bindEvents() {
+    $('summonBtn').addEventListener('click', function () { summonRandom(); });
+    $('favorBtn').addEventListener('click', function () { favor(); });
+    $('bottleBtn').addEventListener('click', function () { useBottle(); });
+    $('helpBtn').addEventListener('click', function () { Sfx.tap(); openHelpModal(); });
+    $('restartBtn').addEventListener('click', function () { Sfx.tap(); openRestartModal(); });
+    $('soundBtn').addEventListener('click', function () {
+      soundOn = !soundOn;
+      Sfx.setEnabled(soundOn);
+      try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch (e) { /* 忽略 */ }
+      updateSoundUI();
+      if (soundOn) Sfx.select(2);
+    });
+
+    boardEl.addEventListener('pointerdown', onPointerDown);
+    boardEl.addEventListener('click', function (e) {
+      if (e.detail !== 0) return; // 键盘触发的 click 才走这里；指针点击由 pointerup 处理
+      const tile = e.target.closest ? e.target.closest('.tile') : null;
+      if (tile && boardEl.contains(tile)) handleTap(Number(tile.dataset.index));
+    });
+    boardEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+    modalEl.addEventListener('click', function (e) {
+      const btn = e.target.closest ? e.target.closest('[data-action]') : null;
+      if (!btn) return;
+      handleModalAction(btn.dataset.action);
+    });
+
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modalOpen && (modalKind === 'help' || modalKind === 'restart' || modalKind === 'win')) {
+        closeModal(); return;
+      }
+      if (e.code === 'Space' && !modalOpen && !e.repeat) {
+        const t = e.target;
+        const tag = t && t.tagName ? t.tagName : '';
+        if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        e.preventDefault();
+        summonRandom();
+      }
+    });
+  }
+
+  function init() {
+    initStars();
+    initHeroPath();
+    try { soundOn = localStorage.getItem(SOUND_KEY) !== '0'; } catch (e) { soundOn = true; }
+    Sfx.setEnabled(soundOn);
+    updateSoundUI();
+    const loaded = loadState();
+    if (loaded) {
+      state = loaded;
+    } else {
+      state = newState();
+    }
+    bindEvents();
+    renderAll();
+    if (!loaded) save();
+    else showToast('已续接上次修行');
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

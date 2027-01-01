@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>风吹过的时候 · 白龙少女与加菲</title>
+<style>
+  :root {
+    --cream: #fffaf0;
+    --gold: #ffe7a6;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #cfe3a0;
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  }
+
+  /* ============ 插画底图（cover 铺满） ============ */
+  .bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-user-select: none;
+  }
+  .bg-base { z-index: 0; }
+
+  /* 白发飘动层：复制一份底图，只露出右侧飘散的长发区域，随风轻摆 */
+  .bg-hair {
+    z-index: 1;
+    will-change: transform;
+    transform-origin: 63% 42%;
+    -webkit-mask-image:
+      radial-gradient(ellipse 19% 24% at 82% 47%, #000 30%, rgba(0,0,0,0) 100%),
+      radial-gradient(ellipse 7% 10% at 60% 37%, #000 20%, rgba(0,0,0,0) 100%);
+    mask-image:
+      radial-gradient(ellipse 19% 24% at 82% 47%, #000 30%, rgba(0,0,0,0) 100%),
+      radial-gradient(ellipse 7% 10% at 60% 37%, #000 20%, rgba(0,0,0,0) 100%);
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+    animation: hairSway 4.4s ease-in-out infinite alternate;
+  }
+  @keyframes hairSway {
+    0%   { transform: translate3d(-3px, 1px, 0) skewX(0.9deg)  scaleX(0.994); }
+    45%  { transform: translate3d(4px, -2px, 0) skewX(-0.5deg) scaleX(1.006); }
+    100% { transform: translate3d(10px, 1px, 0) skewX(-1.5deg) scaleX(1.016); }
+  }
+
+  /* 加菲的尾巴与围巾流苏：单独一片区域，轻轻摇动 */
+  .bg-fur {
+    z-index: 1;
+    will-change: transform;
+    transform-origin: 64% 72%;
+    -webkit-mask-image:
+      radial-gradient(ellipse 10% 9% at 68.5% 74%, #000 28%, rgba(0,0,0,0) 100%),
+      radial-gradient(ellipse 9% 6% at 63.5% 61%, #000 22%, rgba(0,0,0,0) 100%);
+    mask-image:
+      radial-gradient(ellipse 10% 9% at 68.5% 74%, #000 28%, rgba(0,0,0,0) 100%),
+      radial-gradient(ellipse 9% 6% at 63.5% 61%, #000 22%, rgba(0,0,0,0) 100%);
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+    animation: furSway 2.2s ease-in-out infinite alternate;
+  }
+  @keyframes furSway {
+    0%   { transform: translate3d(-2px, 0, 0) rotate(-0.35deg); }
+    100% { transform: translate3d(5px, 1px, 0) rotate(0.5deg); }
+  }
+
+  /* 动态风场画布：蒲公英、花瓣、光尘、前景草叶、风痕 */
+  #fx {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* 光照与暗角 */
+  .sunwash {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 55% at 12% 6%, rgba(255, 244, 190, 0.38), rgba(255, 244, 190, 0) 70%),
+      linear-gradient(to bottom, rgba(22, 46, 18, 0.42) 0%, rgba(22, 46, 18, 0) 26%),
+      linear-gradient(to top, rgba(16, 38, 14, 0.42) 0%, rgba(16, 38, 14, 0) 20%);
+    mix-blend-mode: normal;
+    animation: sunBreath 7s ease-in-out infinite alternate;
+  }
+  @keyframes sunBreath {
+    0%   { opacity: 0.82; }
+    100% { opacity: 1; }
+  }
+
+  /* ============ 左上标题 ============ */
+  .hud {
+    position: fixed;
+    top: 34px;
+    left: 38px;
+    z-index: 5;
+    pointer-events: none;
+    user-select: none;
+    color: var(--cream);
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.46em;
+    color: rgba(255, 246, 214, 0.9);
+    text-shadow: 0 1px 10px rgba(30, 60, 20, 0.6);
+  }
+  .hud h1 {
+    margin: 12px 0 0;
+    font-family: "STKaiti", "KaiTi", "Kaiti SC", "STSong", "SimSun", serif;
+    font-weight: 700;
+    font-size: clamp(34px, 4.6vw, 62px);
+    letter-spacing: 0.1em;
+    line-height: 1.15;
+    color: #fffdf6;
+    text-shadow:
+      0 2px 0 rgba(120, 86, 30, 0.28),
+      0 4px 26px rgba(24, 52, 16, 0.62),
+      0 0 40px rgba(255, 240, 180, 0.35);
+  }
+  .hud p {
+    margin: 12px 0 0;
+    font-size: 13.5px;
+    letter-spacing: 0.28em;
+    color: rgba(255, 250, 232, 0.92);
+    text-shadow: 0 1px 12px rgba(24, 52, 16, 0.7);
+  }
+  .hud .rule {
+    margin-top: 14px;
+    width: 54px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #fff3c4, rgba(255, 243, 196, 0));
+  }
+
+  /* ============ 底部提示 ============ */
+  .hint {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    z-index: 5;
+    padding: 9px 22px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    letter-spacing: 0.26em;
+    white-space: nowrap;
+    color: rgba(255, 252, 238, 0.95);
+    background: rgba(20, 44, 18, 0.32);
+    border: 1px solid rgba(255, 248, 215, 0.25);
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+    user-select: none;
+    text-shadow: 0 1px 8px rgba(16, 38, 12, 0.6);
+    opacity: 0;
+    animation: hintIn 1.4s ease 0.9s forwards, hintOut 2.6s ease 10s forwards;
+  }
+  @keyframes hintIn  { to { opacity: 1; } }
+  @keyframes hintOut { to { opacity: 0; } }
+
+  /* ============ 右下风力计 ============ */
+  .wind-chip {
+    position: fixed;
+    right: 32px;
+    bottom: 28px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(20, 44, 18, 0.32);
+    border: 1px solid rgba(255, 248, 215, 0.22);
+    backdrop-filter: blur(6px);
+    color: rgba(255, 250, 232, 0.92);
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    pointer-events: none;
+    user-select: none;
+    text-shadow: 0 1px 8px rgba(16, 38, 12, 0.6);
+  }
+  .wind-chip b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    min-width: 62px;
+    text-align: right;
+  }
+  .wind-bar {
+    width: 56px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+  }
+  .wind-bar i {
+    display: block;
+    height: 100%;
+    width: 20%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #e9f7a8, #fff6cf);
+    transition: width 0.18s ease-out;
+  }
+
+  @media (max-width: 720px) {
+    .hud { top: 20px; left: 20px; }
+    .hud p { font-size: 11.5px; letter-spacing: 0.2em; }
+    .hint { font-size: 11px; letter-spacing: 0.14em; padding: 8px 14px; bottom: 22px; }
+    .wind-chip { right: 16px; bottom: 70px; font-size: 10.5px; padding: 6px 10px; }
+    .wind-bar { width: 40px; }
+    .wind-chip b { min-width: 52px; }
+  }
+</style>
+</head>
+<body>
+
+<img class="bg bg-base" src="assets/grass-hug.jpg" alt="白龙少女与加菲在草地上相拥" draggable="false">
+<img class="bg bg-hair" src="assets/grass-hug.jpg" alt="" aria-hidden="true" draggable="false">
+<img class="bg bg-fur" src="assets/grass-hug.jpg" alt="" aria-hidden="true" draggable="false">
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="sunwash" aria-hidden="true"></div>
+
+<header class="hud">
+  <div class="eyebrow">A SUNNY AFTERNOON</div>
+  <h1>风吹过的时候</h1>
+  <p>白龙少女　与　加菲</p>
+  <div class="rule"></div>
+</header>
+
+<div class="hint">移动鼠标，风跟着你走　·　点击草地，吹起一阵大风</div>
+
+<div class="wind-chip" aria-hidden="true">
+  <span>风</span>
+  <b id="windVal">0.0 m/s</b>
+  <span class="wind-bar"><i id="windBar"></i></span>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TAU = Math.PI * 2;
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  var canvas = document.getElementById('fx');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, DPR = 1;
+
+  // 与原图一致的像素尺寸，用于把画布坐标映射到插画里的位置
+  var IMG_W = 1881, IMG_H = 1254;
+  var view = { s: 1, ox: 0, oy: 0 };
+
+  var blades = [];   // 前景草叶
+  var seeds = [];    // 蒲公英种子
+  var petals = [];   // 飘飞的花瓣
+  var motes = [];    // 光尘
+  var gusts = [];    // 风痕
+
+  var pointer = { x: -9999, y: -9999, vx: 0, active: false };
+  var lastMoveT = 0;
+
+  var clock = 0;
+  var gustExtra = 0;          // 点击带来的额外阵风
+  var windVal = 0.6;
+  var meterTimer = 0;
+
+  var elWindVal = document.getElementById('windVal');
+  var elWindBar = document.getElementById('windBar');
+
+  /* ============================================================
+     柔光贴图（蒲公英头部光晕）
+     ============================================================ */
+  var glowSprite = (function () {
+    var s = 64;
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = s;
+    var x = cv.getContext('2d');
+    var h = s / 2;
+    var g = x.createRadialGradient(h, h, 0, h, h, h);
+    g.addColorStop(0.00, 'rgba(255,253,240,0.95)');
+    g.addColorStop(0.18, 'rgba(255,248,214,0.42)');
+    g.addColorStop(0.5, 'rgba(255,244,200,0.10)');
+    g.addColorStop(1.00, 'rgba(255,244,200,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, s, s);
+    return cv;
+  })();
+
+  /* ============================================================
+     风
+     ============================================================ */
+  function windBase(t) {
+    return 0.62
+         + 0.30 * Math.sin(t * 0.52)
+         + 0.16 * Math.sin(t * 1.23 + 1.3)
+         + 0.08 * Math.sin(t * 2.10 + 0.4);
+  }
+
+  function pointerGustAt(x) {
+    if (!pointer.active) return 0;
+    var sigma = 165 + W * 0.05;
+    var d = (x - pointer.x) / sigma;
+    return clamp(pointer.vx / 700, -1.2, 2.8) * Math.exp(-d * d);
+  }
+
+  /* ============================================================
+     构建
+     ============================================================ */
+  function buildBlades() {
+    blades = [];
+    var count = Math.round(clamp(W / 8.5, 90, 210));
+    var pal = [
+      [28, 62, 32],
+      [40, 82, 38],
+      [58, 104, 46],
+      [80, 128, 54],
+      [118, 156, 64]
+    ];
+
+    for (var i = 0; i < count; i++) {
+      var x = rand(-24, W + 24);
+      var h = H * (0.055 + Math.pow(Math.random(), 1.9) * 0.215);
+      var depth = clamp((h - H * 0.055) / (H * 0.215), 0, 1);
+      var c = pal[Math.floor(Math.pow(Math.random(), 1.35) * pal.length)];
+      var rim = depth > 0.25 && Math.random() < 0.46;
+
+      blades.push({
+        x: x,
+        baseY: H + rand(2, 8),
+        h: h,
+        lean: rand(-0.06, 0.22),
+        flex: rand(0.18, 0.42) * (0.7 + 0.5 * depth),
+        ph: rand(0, TAU),
+        sp: rand(0.5, 1.4),
+        col: 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')',
+        width: 1.8 + depth * 3.8,
+        rim: rim,
+        rimCol: 'rgba(242,238,150,' + rand(0.22, 0.46).toFixed(2) + ')'
+      });
+    }
+    // 矮的（远的）先画
+    blades.sort(function (a, b) { return a.h - b.h; });
+  }
+
+  function makeSeed(init, x, y) {
+    var z = rand(0.55, 1.25);
+    return {
+      x: x !== undefined ? x : (init ? rand(0, W) : rand(-80, -30)),
+      y: y !== undefined ? y : rand(H * 0.08, H * 0.72),
+      z: z,
+      vx: x !== undefined ? rand(120, 260) : rand(30, 80) * z,
+      vy: y !== undefined ? rand(-60, 20) : 0,
+      rot: rand(-0.4, 0.4),
+      ph: rand(0, TAU),
+      spin: rand(0.5, 1.3) * (Math.random() < 0.5 ? -1 : 1),
+      a: rand(0.6, 0.95)
+    };
+  }
+
+  function makePetal(init, x, y) {
+    var cols = ['#fff8e0', '#ffeaa6', '#e8f7b0', '#ffffff', '#f9e2c0'];
+    return {
+      x: x !== undefined ? x : (init ? rand(0, W) : rand(-40, -15)),
+      y: y !== undefined ? y : rand(H * 0.06, H * 0.80),
+      z: rand(0.6, 1.35),
+      vx: x !== undefined ? rand(-40, 260) : rand(40, 110),
+      vy: y !== undefined ? rand(-140, 30) : 0,
+      rot: rand(0, TAU),
+      spin: rand(-3.2, 3.2),
+      ph: rand(0, TAU),
+      col: cols[Math.floor(Math.random() * cols.length)],
+      w: rand(5, 10),
+      h: rand(2.6, 4.6),
+      a: rand(0.65, 0.95)
+    };
+  }
+
+  function makeMote(init) {
+    return {
+      x: init ? rand(0, W) : rand(-20, -5),
+      y: rand(0, H),
+      r: rand(0.9, 2.8),
+      a: rand(0.25, 0.8),
+      ph: rand(0, TAU),
+      sp: rand(0.6, 1.8)
+    };
+  }
+
+  function buildParticles() {
+    seeds = [];
+    petals = [];
+    motes = [];
+    for (var i = 0; i < 9; i++) seeds.push(makeSeed(true));
+    for (var j = 0; j < 16; j++) petals.push(makePetal(true));
+    for (var k = 0; k < 46; k++) motes.push(makeMote(true));
+  }
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    // 与 CSS object-fit: cover 完全一致的映射
+    var s = Math.max(W / IMG_W, H / IMG_H);
+    view.s = s;
+    view.ox = (W - IMG_W * s) / 2;
+    view.oy = (H - IMG_H * s) / 2;
+
+    buildBlades();
+    buildParticles();
+  }
+
+  /* ============================================================
+     绘制：草叶
+     ============================================================ */
+  function drawBlades(t, wv) {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.lineCap = 'round';
+
+    for (var i = 0; i < blades.length; i++) {
+      var b = blades[i];
+      var pg = pointerGustAt(b.x);
+      var bend = wv * b.flex
+               + pg * b.flex * 1.4
+               + Math.sin(t * b.sp + b.ph + b.x * 0.01) * 0.018;
+
+      var bx = b.x, by = b.baseY, h = b.h;
+      var cpx = bx + (b.lean * 0.45 + bend * 0.38) * h;
+      var cpy = by - h * 0.56;
+      var tx = bx + (b.lean + bend) * h;
+      var ty = by - h * (0.95 - Math.min(0.34, Math.abs(bend) * 0.13));
+
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = b.col;
+      ctx.lineWidth = b.width;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(cpx, cpy, tx, ty);
+      ctx.stroke();
+
+      // 叶尖逆光
+      if (b.rim) {
+        var s = 0.5;
+        var a0x = bx + (cpx - bx) * s,   a0y = by + (cpy - by) * s;
+        var a1x = cpx + (tx - cpx) * s,  a1y = cpy + (ty - cpy) * s;
+        var p0x = a0x + (a1x - a0x) * s, p0y = a0y + (a1y - a0y) * s;
+        ctx.strokeStyle = b.rimCol;
+        ctx.lineWidth = b.width * 0.45;
+        ctx.beginPath();
+        ctx.moveTo(p0x, p0y);
+        ctx.quadraticCurveTo(a1x, a1y, tx, ty);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ============================================================
+     绘制：蒲公英种子
+     ============================================================ */
+  function drawSeed(s, k) {
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(s.rot);
+    ctx.scale(k, k);
+
+    var gs = 40;
+    ctx.globalAlpha = 0.26 * s.a;
+    ctx.drawImage(glowSprite, -gs / 2, -gs / 2, gs, gs);
+
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(255,252,238,' + (0.72 * s.a).toFixed(3) + ')';
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    for (var i = 0; i < 9; i++) {
+      var ang = -Math.PI / 2 + (i - 4) * 0.27;
+      var len = 12.5 + (i % 2 ? -1.6 : 1.6);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(214,196,150,' + (0.6 * s.a).toFixed(3) + ')';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 8.5);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(190,160,110,' + (0.85 * s.a).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.ellipse(0, 9.2, 1.25, 2.1, 0, 0, TAU);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function updateSeeds(dt, t, wv) {
+    var k = clamp(Math.min(W, H) / 900, 0.7, 1.45);
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (var i = 0; i < seeds.length; i++) {
+      var s = seeds[i];
+      var targetVx = (34 + wv * 82) * s.z;
+      var targetVy = Math.sin(t * 0.9 + s.ph) * 16 * s.z - 4;
+
+      // 指针附近：被气流带跑
+      if (pointer.active) {
+        var dx = s.x - pointer.x;
+        var dy = s.y - pointer.y;
+        var d = Math.hypot(dx, dy) + 1;
+        if (d < 190) {
+          var f = (1 - d / 190);
+          targetVx += (dx / d) * 240 * f + pointer.vx * 0.6 * f;
+          targetVy += (dy / d) * 170 * f + pointer.vy * 0.4 * f;
+        }
+      }
+
+      var ease = Math.min(1, dt * 1.8);
+      s.vx += (targetVx - s.vx) * ease;
+      s.vy += (targetVy - s.vy) * ease;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+
+      if (s.y < H * 0.05) { s.y = H * 0.05; s.vy = Math.abs(s.vy) * 0.5; }
+      if (s.y > H * 0.80) { s.y = H * 0.80; s.vy = -Math.abs(s.vy) * 0.5; }
+
+      s.rot = Math.sin(t * s.spin + s.ph) * 0.45 + wv * 0.05;
+
+      if (s.x > W + 70) {
+        s.x = rand(-90, -40);
+        s.y = rand(H * 0.08, H * 0.70);
+        s.vx = 30;
+      }
+      drawSeed(s, k * s.z);
+    }
+  }
+
+  /* ============================================================
+     绘制：花瓣
+     ============================================================ */
+  function updatePetals(dt, t, wv) {
+    ctx.globalCompositeOperation = 'source-over';
+
+    for (var i = 0; i < petals.length; i++) {
+      var p = petals[i];
+      var targetVx = (46 + wv * 128) * p.z;
+      var targetVy = Math.sin(t * 1.7 + p.ph) * 36 * p.z + p.vy * 0;
+
+      if (pointer.active) {
+        var dx = p.x - pointer.x;
+        var dy = p.y - pointer.y;
+        var d = Math.hypot(dx, dy) + 1;
+        if (d < 150) {
+          var f = (1 - d / 150);
+          targetVx += (dx / d) * 260 * f + pointer.vx * 0.7 * f;
+          targetVy += (dy / d) * 200 * f;
+        }
+      }
+
+      var ease = Math.min(1, dt * 2.2);
+      p.vx += (targetVx - p.vx) * ease;
+      p.vy += (targetVy - p.vy) * ease;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += (p.spin * (0.4 + wv * 0.6)) * dt;
+
+      if (p.x > W + 40) {
+        p.x = rand(-60, -20);
+        p.y = rand(H * 0.08, H * 0.82);
+        p.vx = 40;
+      }
+      if (p.y < H * 0.04) p.y = H * 0.04;
+      if (p.y > H * 0.86) p.y = H * 0.86;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(p.z, p.z * (0.45 + 0.55 * Math.abs(Math.sin(t * 3.2 + p.ph))));
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = p.col;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.w, p.h, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ============================================================
+     绘制：光尘
+     ============================================================ */
+  function updateMotes(dt, t, wv) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < motes.length; i++) {
+      var m = motes[i];
+      m.x += (14 + wv * 34) * dt;
+      m.y += Math.sin(t * 0.6 + m.ph) * 9 * dt - 3 * dt;
+      if (m.x > W + 20) { m.x = -15; m.y = rand(0, H); }
+      if (m.y < -10) m.y = H + 5;
+
+      var a = m.a * (0.45 + 0.55 * Math.sin(t * m.sp * 1.6 + m.ph) * 0.5 + 0.3);
+      ctx.globalAlpha = clamp(a, 0, 1);
+      ctx.fillStyle = 'rgba(255,246,214,1)';
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ============================================================
+     绘制：风痕（点击时出现）
+     ============================================================ */
+  function drawGusts(dt) {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (var i = gusts.length - 1; i >= 0; i--) {
+      var g = gusts[i];
+      g.life += dt;
+      g.x += g.speed * dt;
+      if (g.life >= g.max) { gusts.splice(i, 1); continue; }
+
+      var u = g.life / g.max;
+      var env = Math.sin(Math.PI * Math.pow(u, 0.8));
+      var x0 = g.x, y0 = g.y;
+      var grad = ctx.createLinearGradient(x0, y0, x0 + g.len, y0);
+      grad.addColorStop(0, 'rgba(255,255,255,0)');
+      grad.addColorStop(0.55, 'rgba(255,252,236,' + (0.65 * env).toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = g.width;
+      ctx.beginPath();
+      for (var k = 0; k <= 14; k++) {
+        var v = k / 14;
+        var px = x0 + g.len * v;
+        var py = y0 + Math.sin(v * Math.PI * 1.7 + g.ph + g.life * 5) * g.amp * Math.sin(v * Math.PI);
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+  }
+
+  /* ============================================================
+     交互
+     ============================================================ */
+  function onMove(e) {
+    var now = performance.now();
+    if (!pointer.active) {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.vy = 0;
+      pointer.vx = 0;
+      pointer.active = true;
+      lastMoveT = now;
+      return;
+    }
+    var dtm = Math.max(0.008, (now - lastMoveT) / 1000);
+    var ivx = (e.clientX - pointer.x) / dtm;
+    var ivy = (e.clientY - pointer.y) / dtm;
+    lastMoveT = now;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.vx += (clamp(ivx, -3200, 3200) - pointer.vx) * 0.3;
+    pointer.vy += (clamp(ivy, -3200, 3200) - pointer.vy) * 0.3;
+  }
+
+  function onDown(e) {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.active = true;
+
+    // 阵风
+    gustExtra = Math.min(2.3, gustExtra + 1.15);
+
+    // 几道风痕从点击处向右掠过
+    var n = 3 + Math.floor(Math.random() * 3);
+    for (var i = 0; i < n; i++) {
+      gusts.push({
+        x: e.clientX - rand(20, 130),
+        y: e.clientY + rand(-80, 70),
+        len: rand(170, 340),
+        speed: rand(1150, 1850),
+        amp: rand(6, 16),
+        ph: rand(0, TAU),
+        life: 0,
+        max: rand(0.55, 0.9),
+        width: rand(1.3, 2.6)
+      });
+    }
+
+    // 点击处吹起一簇花瓣和蒲公英
+    for (var j = 0; j < 6; j++) {
+      petals.push(makePetal(false, e.clientX + rand(-16, 16), e.clientY + rand(-16, 16)));
+    }
+    for (var k = 0; k < 2; k++) {
+      seeds.push(makeSeed(false, e.clientX + rand(-14, 14), e.clientY + rand(-20, 10)));
+    }
+    if (petals.length > 60) petals.splice(0, petals.length - 60);
+    if (seeds.length > 26) seeds.splice(0, seeds.length - 26);
+  }
+
+  window.addEventListener('pointermove', onMove, { passive: true });
+  window.addEventListener('pointerdown', onDown, { passive: true });
+  window.addEventListener('pointerleave', function () {
+    pointer.active = false;
+    pointer.vx = 0;
+    pointer.vy = 0;
+  });
+
+  /* ============================================================
+     主循环
+     ============================================================ */
+  var last = 0;
+
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    clock += dt;
+
+    // 指针速度与阵风自然衰减
+    var d1 = Math.exp(-dt * 2.8);
+    pointer.vx *= d1;
+    pointer.vy *= d1;
+    gustExtra *= Math.exp(-dt * 0.72);
+
+    windVal = windBase(clock) + gustExtra;
+
+    // 清空画布（透明，让底图透出来）
+    ctx.clearRect(0, 0, W, H);
+
+    updateMotes(dt, clock, windVal);
+    updatePetals(dt, clock, windVal);
+    updateSeeds(dt, clock, windVal);
+    drawGusts(dt);
+    drawBlades(clock, windVal);
+
+    // 风力计（每 0.12s 刷新）
+    meterTimer += dt;
+    if (meterTimer > 0.12) {
+      meterTimer = 0;
+      var ms = Math.max(0, windVal) * 3.4;
+      elWindVal.textContent = ms.toFixed(1) + ' m/s';
+      elWindBar.style.width = clamp(ms / 11 * 100, 6, 100).toFixed(0) + '%';
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  /* ============================================================
+     启动
+     ============================================================ */
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 140);
+  });
+
+  resize();
+  requestAnimationFrame(function (t) {
+    last = t;
+    requestAnimationFrame(frame);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大肥鱼 · 我的形象</title>
+  <style>
+    :root {
+      --bg: #0a1628;
+      --deep: #0f1f3a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      padding: 3rem 1rem;
+    }
+    canvas { display: block; }
+    .name {
+      color: #fff;
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-shadow: 0 0 40px rgba(79,195,247,0.6), 0 0 80px rgba(79,195,247,0.3);
+    }
+    .bubbles {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .bubble {
+      position: absolute;
+      bottom: -60px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.18), rgba(79,195,247,0.05));
+      border-radius: 50%;
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-110vh) scale(0.4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 气泡背景 -->
+  <div class="bubbles" id="bubbles"></div>
+
+  <div class="stage">
+    <canvas id="fishCanvas" width="460" height="460"></canvas>
+    <div class="name">大 肥 鱼</div>
+  </div>
+
+  <script>
+    // ── 气泡 ──
+    const bb = document.getElementById('bubbles');
+    for (let i = 0; i < 22; i++) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const s = 8 + Math.random() * 42;
+      Object.assign(b.style, {
+        width: s + 'px', height: s + 'px',
+        left: Math.random() * 100 + '%',
+        animationDuration: 7 + Math.random() * 14 + 's',
+        animationDelay: Math.random() * 8 + 's'
+      });
+      bb.appendChild(b);
+    }
+
+    // ── Canvas 绘制 ──
+    const c = document.getElementById('fishCanvas');
+    const w = c.width, h = c.height;
+    const R = c.getContext('2d');
+
+    // 深海渐变背景圆
+    const bgGrad = R.createRadialGradient(w/2, h/2, 20, w/2, h/2, 260);
+    bgGrad.addColorStop(0, '#1a3a5c');
+    bgGrad.addColorStop(1, '#0a1628');
+    R.beginPath(); R.arc(w/2, h/2, 210, 0, Math.PI*2);
+    R.fillStyle = bgGrad; R.fill();
+
+    // ── 身体 (胖鱼) ──
+    const cx = w/2, cy = h/2 + 15;
+    const bodyGrad = R.createLinearGradient(cx - 130, cy, cx + 130, cy);
+    bodyGrad.addColorStop(0, '#2196F3');
+    bodyGrad.addColorStop(0.35, '#42A5F5');
+    bodyGrad.addColorStop(0.65, '#1E88E5');
+    bodyGrad.addColorStop(1, '#1565C0');
+    R.beginPath();
+    R.ellipse(cx, cy, 135, 105, 0, 0, Math.PI * 2);
+    R.fillStyle = bodyGrad; R.fill();
+
+    // 肚皮 (浅色椭圆)
+    R.beginPath();
+    R.ellipse(cx + 5, cy + 15, 80, 60, 0, 0, Math.PI * 2);
+    const bellyGrad = R.createRadialGradient(cx + 10, cy - 5, 5, cx + 5, cy + 15, 65);
+    bellyGrad.addColorStop(0, '#E3F2FD');
+    bellyGrad.addColorStop(0.7, '#BBDEFB');
+    bellyGrad.addColorStop(1, '#90CAF9');
+    R.fillStyle = bellyGrad; R.fill();
+
+    // ── 尾鳍 ──
+    R.beginPath();
+    R.moveTo(cx + 120, cy);
+    R.quadraticCurveTo(cx + 180, cy - 75, cx + 175, cy - 90);
+    R.quadraticCurveTo(cx + 140, cy - 35, cx + 120, cy - 15);
+    R.quadraticCurveTo(cx + 140, cy, cx + 175, cy + 90);
+    R.quadraticCurveTo(cx + 180, cy + 75, cx + 120, cy);
+    R.closePath();
+    const tailGrad = R.createLinearGradient(cx + 110, cy, cx + 185, cy);
+    tailGrad.addColorStop(0, '#1565C0');
+    tailGrad.addColorStop(1, '#0D47A1');
+    R.fillStyle = tailGrad; R.fill();
+
+    // ── 背鳍 ──
+    R.beginPath();
+    R.moveTo(cx - 50, cy - 100);
+    R.quadraticCurveTo(cx - 20, cy - 155, cx + 30, cy - 145);
+    R.quadraticCurveTo(cx + 60, cy - 130, cx + 80, cy - 100);
+    R.quadraticCurveTo(cx + 30, cy - 115, cx - 50, cy - 100);
+    R.closePath();
+    const finGrad = R.createLinearGradient(cx, cy - 160, cx, cy - 95);
+    finGrad.addColorStop(0, '#1565C0');
+    finGrad.addColorStop(1, '#1976D2');
+    R.fillStyle = finGrad; R.fill();
+
+    // 腹鳍 (下)
+    R.beginPath();
+    R.moveTo(cx - 15, cy + 90);
+    R.quadraticCurveTo(cx + 10, cy + 130, cx + 35, cy + 125);
+    R.quadraticCurveTo(cx + 20, cy + 115, cx + 30, cy + 100);
+    R.quadraticCurveTo(cx, cy + 108, cx - 15, cy + 90);
+    R.closePath();
+    R.fillStyle = '#1976D2'; R.fill();
+
+    // ── 眼睛 ──
+    // 左眼
+    R.beginPath(); R.arc(cx - 40, cy - 20, 28, 0, Math.PI*2);
+    const eyeGrad = R.createRadialGradient(cx-38, cy-22, 2, cx-40, cy-20, 28);
+    eyeGrad.addColorStop(0, '#FFFFFF'); eyeGrad.addColorStop(1, '#F5F5F5');
+    R.fillStyle = eyeGrad; R.fill();
+    R.strokeStyle = '#0D47A1'; R.lineWidth = 2; R.stroke();
+
+    // 左眼珠
+    R.beginPath(); R.arc(cx - 35, cy - 18, 15, 0, Math.PI*2);
+    const pupilGrad = R.createRadialGradient(cx-35, cy-18, 1, cx-35, cy-18, 15);
+    pupilGrad.addColorStop(0, '#1A1A2E'); pupilGrad.addColorStop(1, '#0D0D1A');
+    R.fillStyle = pupilGrad; R.fill();
+
+    // 左眼高光
+    R.beginPath(); R.arc(cx - 30, cy - 25, 6, 0, Math.PI*2);
+    R.fillStyle = '#FFFFFF'; R.fill();
+    R.beginPath(); R.arc(cx - 38, cy - 20, 2.5, 0, Math.PI*2);
+    R.fillStyle = '#FFFFFF'; R.fill();
+
+    // 右眼
+    R.beginPath(); R.arc(cx + 55, cy - 30, 23, 0, Math.PI*2);
+    const eyeGrad2 = R.createRadialGradient(cx+56, cy-31, 2, cx+55, cy-30, 23);
+    eyeGrad2.addColorStop(0, '#FFFFFF'); eyeGrad2.addColorStop(1, '#F5F5F5');
+    R.fillStyle = eyeGrad2; R.fill();
+    R.strokeStyle = '#0D47A1'; R.lineWidth = 2; R.stroke();
+
+    // 右眼珠
+    R.beginPath(); R.arc(cx + 57, cy - 28, 12, 0, Math.PI*2);
+    const pupilGrad2 = R.createRadialGradient(cx+57, cy-28, 1, cx+57, cy-28, 12);
+    pupilGrad2.addColorStop(0, '#1A1A2E'); pupilGrad2.addColorStop(1, '#0D0D1A');
+    R.fillStyle = pupilGrad2; R.fill();
+
+    // 右眼高光
+    R.beginPath(); R.arc(cx + 61, cy - 34, 5, 0, Math.PI*2);
+    R.fillStyle = '#FFFFFF'; R.fill();
+    R.beginPath(); R.arc(cx + 53, cy - 30, 2, 0, Math.PI*2);
+    R.fillStyle = '#FFFFFF'; R.fill();
+
+    // ── 微笑 ──
+    R.beginPath();
+    R.arc(cx + 15, cy + 15, 42, 0.15 * Math.PI, 0.85 * Math.PI);
+    R.strokeStyle = '#0D47A1'; R.lineWidth = 3.5; R.lineCap = 'round';
+    R.stroke();
+
+    // 小酒窝
+    R.beginPath(); R.arc(cx - 20, cy + 20, 7, 0, Math.PI*2);
+    R.fillStyle = 'rgba(255,138,128,0.4)'; R.fill();
+    R.beginPath(); R.arc(cx + 50, cy + 22, 6, 0, Math.PI*2);
+    R.fillStyle = 'rgba(255,138,128,0.35)'; R.fill();
+
+    // ── 腮红 ──
+    R.beginPath(); R.ellipse(cx - 70, cy + 10, 18, 12, -0.2, 0, Math.PI*2);
+    R.fillStyle = 'rgba(255,138,128,0.25)'; R.fill();
+    R.beginPath(); R.ellipse(cx + 95, cy + 18, 15, 11, 0.2, 0, Math.PI*2);
+    R.fillStyle = 'rgba(255,138,128,0.22)'; R.fill();
+
+    // ── 鱼鳞纹理 ──
+    for (let row = 0; row < 5; row++) {
+      for (let col = 0; col < 6; col++) {
+        const sx = cx - 60 + col * 22 + (row % 2) * 11;
+        const sy = cy - 50 + row * 18;
+        if (sx < cx - 90 || sx > cx + 90) continue;
+        if (sy < cy - 80 || sy > cy + 50) continue;
+        R.beginPath();
+        R.arc(sx, sy, 8, Math.PI, 0);
+        R.strokeStyle = 'rgba(255,255,255,0.12)';
+        R.lineWidth = 1.2;
+        R.stroke();
+      }
+    }
+
+    // ── 气泡 (鱼吐的) ──
+    [
+      [cx + 45, cy - 70, 8],
+      [cx + 55, cy - 90, 5],
+      [cx + 42, cy - 105, 3],
+    ].forEach(([bx, by, br]) => {
+      R.beginPath(); R.arc(bx, by, br, 0, Math.PI*2);
+      R.fillStyle = 'rgba(255,255,255,0.25)';
+      R.fill();
+      R.beginPath(); R.arc(bx - br*0.3, by - br*0.3, br*0.35, 0, Math.PI*2);
+      R.fillStyle = 'rgba(255,255,255,0.5)';
+      R.fill();
+    });
+
+    // ── 头顶小皇冠 ──
+    const crownX = cx + 15, crownY = cy - 115;
+    R.beginPath();
+    R.moveTo(crownX - 25, crownY);
+    R.lineTo(crownX - 25, crownY - 18);
+    R.lineTo(crownX - 16, crownY - 12);
+    R.lineTo(crownX - 5, crownY - 28);
+    R.lineTo(crownX + 6, crownY - 12);
+    R.lineTo(crownX + 16, crownY - 28);
+    R.lineTo(crownX + 28, crownY - 12);
+    R.lineTo(crownX + 28, crownY);
+    R.closePath();
+    const crownGrad = R.createLinearGradient(crownX, crownY - 30, crownX, crownY);
+    crownGrad.addColorStop(0, '#FFD54F');
+    crownGrad.addColorStop(0.5, '#FFB300');
+    crownGrad.addColorStop(1, '#FF8F00');
+    R.fillStyle = crownGrad; R.fill();
+    R.strokeStyle = '#E65100'; R.lineWidth = 1.5; R.stroke();
+    // 宝石
+    for (let gx of [crownX - 16, crownX + 6, crownX + 16]) {
+      R.beginPath(); R.arc(gx, crownY - 8, 3.5, 0, Math.PI*2);
+      R.fillStyle = '#E53935'; R.fill();
+      R.beginPath(); R.arc(gx - 1, crownY - 9.5, 1.2, 0, Math.PI*2);
+      R.fillStyle = 'rgba(255,255,255,0.6)'; R.fill();
+    }
+  </script>
+</body>
+</html>

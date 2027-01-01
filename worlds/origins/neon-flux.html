@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON FLUX · 霓虹粒子引力场</title>
+<style>
+  :root{
+    --cyan:  #00eaff;
+    --pink:  #ff2bd6;
+    --violet:#8b5cff;
+    --ink:   #03040a;
+    --text:  #b9d9f2;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html,body{
+    width:100%; height:100%;
+    background:var(--ink);
+    overflow:hidden;
+  }
+
+  body{
+    font-family:"SF Mono", Menlo, Consolas, "Courier New", "Microsoft YaHei", monospace;
+    color:var(--text);
+    cursor:crosshair;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  #stage{
+    display:block;
+    width:100vw; height:100vh;
+    touch-action:none;
+  }
+
+  /* 边缘暗角，增加纵深 */
+  .vignette{
+    position:fixed; inset:0; pointer-events:none;
+    background:radial-gradient(circle at 50% 45%,
+                rgba(0,0,0,0) 38%,
+                rgba(0,0,0,0.45) 78%,
+                rgba(0,0,0,0.78) 100%);
+  }
+
+  /* ---------- HUD ---------- */
+  .hud{
+    position:fixed;
+    z-index:5;
+    pointer-events:none;
+    user-select:none;
+    transition:opacity .35s ease;
+  }
+  .hud.hidden{ opacity:0; }
+
+  /* 左上角标题 */
+  .brand{ top:28px; left:34px; }
+  .brand h1{
+    font-size:19px;
+    font-weight:600;
+    letter-spacing:.42em;
+    color:#eaf8ff;
+    text-shadow:0 0 12px rgba(0,234,255,.85), 0 0 34px rgba(0,234,255,.35);
+  }
+  .brand p{
+    margin-top:9px;
+    font-size:10.5px;
+    letter-spacing:.26em;
+    color:rgba(150,200,230,.62);
+    text-transform:uppercase;
+  }
+  .brand .bar{
+    margin-top:13px;
+    width:78px; height:1px;
+    background:linear-gradient(90deg, var(--cyan), rgba(0,234,255,0));
+  }
+
+  /* 右上角数据 */
+  .stats{
+    top:28px; right:34px;
+    text-align:right;
+    font-size:11px;
+    line-height:1.95;
+    letter-spacing:.14em;
+  }
+  .stats span{ color:rgba(150,200,230,.55); }
+  .stats b{
+    color:#d9f6ff;
+    font-weight:500;
+    text-shadow:0 0 9px rgba(0,234,255,.55);
+  }
+  .stats .mode-attract{ color:var(--cyan);  text-shadow:0 0 10px rgba(0,234,255,.7); }
+  .stats .mode-repel { color:var(--pink);  text-shadow:0 0 10px rgba(255,43,214,.7); }
+
+  /* 左下角提示 */
+  .tips{
+    bottom:30px; left:34px;
+    font-size:11px;
+    line-height:2;
+    letter-spacing:.1em;
+    color:rgba(150,200,230,.5);
+  }
+  .tips kbd{
+    display:inline-block;
+    padding:1px 7px;
+    margin-right:7px;
+    border:1px solid rgba(0,234,255,.28);
+    border-radius:3px;
+    color:#a8e6ff;
+    font-family:inherit;
+    font-size:10px;
+    background:rgba(0,234,255,.05);
+  }
+
+  /* 右下角控制条 */
+  .panel{
+    bottom:26px; right:34px;
+    display:flex; gap:9px;
+    pointer-events:auto;
+  }
+  .panel button{
+    padding:9px 15px;
+    font-family:inherit;
+    font-size:11px;
+    letter-spacing:.14em;
+    color:#a9d8ee;
+    background:rgba(10,26,42,.5);
+    border:1px solid rgba(0,234,255,.22);
+    border-radius:4px;
+    cursor:pointer;
+    backdrop-filter:blur(6px);
+    transition:all .22s ease;
+  }
+  .panel button:hover{
+    color:#eafcff;
+    border-color:rgba(0,234,255,.75);
+    background:rgba(0,234,255,.1);
+    box-shadow:0 0 18px rgba(0,234,255,.35), inset 0 0 12px rgba(0,234,255,.12);
+  }
+  .panel button:active{ transform:translateY(1px); }
+  .panel button.on{
+    color:#fff;
+    border-color:rgba(255,43,214,.75);
+    background:rgba(255,43,214,.12);
+    box-shadow:0 0 18px rgba(255,43,214,.4), inset 0 0 12px rgba(255,43,214,.15);
+  }
+
+  @media (max-width:640px){
+    .brand{ top:18px; left:20px; }
+    .brand h1{ font-size:15px; letter-spacing:.3em; }
+    .stats{ top:18px; right:20px; font-size:10px; }
+    .tips{ display:none; }
+    .panel{ bottom:18px; right:20px; }
+    .panel button{ padding:8px 11px; font-size:10px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stage"></canvas>
+<div class="vignette"></div>
+
+<!-- 左上：标题 -->
+<div class="hud brand">
+  <h1>NEON FLUX</h1>
+  <p>霓虹粒子引力场 / Gravity Field</p>
+  <div class="bar"></div>
+</div>
+
+<!-- 右上：实时数据 -->
+<div class="hud stats">
+  <div><span>FPS</span> <b id="fps">60</b></div>
+  <div><span>粒子</span> <b id="count">900</b></div>
+  <div><span>场</span> <b id="mode" class="mode-attract">ATTRACT 吸引</b></div>
+</div>
+
+<!-- 左下：操作提示 -->
+<div class="hud tips">
+  <div><kbd>MOUSE</kbd>移动光标，牵引粒子</div>
+  <div><kbd>HOLD</kbd>按住左键，引力坍缩</div>
+  <div><kbd>SPACE</kbd>切换 吸引 / 排斥</div>
+  <div><kbd>R</kbd>重置星云　<kbd>H</kbd>隐藏界面</div>
+</div>
+
+<!-- 右下：控制 -->
+<div class="hud panel">
+  <button id="btnMode" type="button">排斥</button>
+  <button id="btnMinus" type="button">−</button>
+  <button id="btnPlus" type="button">＋</button>
+  <button id="btnReset" type="button">重置</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==================== 基础准备 ==================== */
+  const canvas = document.getElementById('stage');
+  const ctx    = canvas.getContext('2d', { alpha: false });
+  const TAU    = Math.PI * 2;
+
+  let W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width  = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = '#03040a';
+    ctx.fillRect(0, 0, W, H);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* ==================== 调参区（想改手感就动这里） ==================== */
+  const CFG = {
+    MAX_ACC   : 5200,      // 加速度上限，防止粒子被弹飞
+    MAX_SPEED : 820,       // 速度上限 px/s
+    SOFT      : 1500,      // 软化系数：避免距离趋 0 时引力爆炸
+    DAMP      : 0.988,     // 每帧阻尼（越大越滑，越小越黏）
+    TRAIL     : 0.16,      // 残影浓度：越小拖尾越长
+    MAX_COUNT : 2000
+  };
+
+  // 霓虹色板：以冷色为主，暖色点缀
+  const RGB = [
+    [0, 234, 255],    // 电光青
+    [255, 43, 214],   // 品红
+    [139, 92, 255],   // 电紫
+    [166, 255, 61],   // 酸性绿
+    [235, 250, 255]   // 冷白
+  ];
+
+  function pickColor() {
+    const r = Math.random();
+    if (r < 0.40) return 0;
+    if (r < 0.68) return 2;
+    if (r < 0.88) return 1;
+    if (r < 0.97) return 3;
+    return 4;
+  }
+
+  /* 预渲染发光贴图：比每帧 shadowBlur 快一个数量级 */
+  const SPRITES = RGB.map(function (c) {
+    const size = 64;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = size;
+    const cx = cv.getContext('2d');
+    const half = size / 2;
+    const grd = cx.createRadialGradient(half, half, 0, half, half, half);
+    grd.addColorStop(0.00, 'rgba(255,255,255,1)');
+    grd.addColorStop(0.16, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0.92)');
+    grd.addColorStop(0.42, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0.26)');
+    grd.addColorStop(1.00, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)');
+    cx.fillStyle = grd;
+    cx.fillRect(0, 0, size, size);
+    return cv;
+  });
+
+  /* ==================== 粒子 ==================== */
+  class Particle {
+    constructor() { this.reset(true); }
+
+    reset(spread) {
+      // spread=true 时全屏随机铺开，false 时从中心爆发
+      if (spread) {
+        this.x = Math.random() * W;
+        this.y = Math.random() * H;
+      } else {
+        this.x = W / 2 + (Math.random() - 0.5) * 80;
+        this.y = H / 2 + (Math.random() - 0.5) * 80;
+      }
+      const a  = Math.random() * TAU;
+      const sp = 0.6 + Math.random() * 1.8;
+      this.vx = Math.cos(a) * sp * 60;
+      this.vy = Math.sin(a) * sp * 60;
+
+      this.color  = pickColor();
+      this.size   = 0.8 + Math.random() * 1.6;
+      this.weight = 0.7 + Math.random() * 0.9;   // 个体质量差异，轨道更参差
+    }
+
+    update(dt, fields) {
+      let ax = 0, ay = 0;
+
+      for (let i = 0; i < fields.length; i++) {
+        const f  = fields[i];
+        const dx = f.x - this.x;
+        const dy = f.y - this.y;
+        const d2 = dx * dx + dy * dy + CFG.SOFT;
+        const d  = Math.sqrt(d2);
+        const ux = dx / d, uy = dy / d;
+
+        // 径向引力：F = k / d²
+        const k  = f.k * this.weight / d2;
+        // 切向旋涡：制造轨道感，而不是直直地撞进去
+        const s  = f.swirl * this.weight / d2;
+
+        ax += k * ux - s * uy;
+        ay += k * uy + s * ux;
+      }
+
+      // 加速度限幅
+      const am = Math.hypot(ax, ay);
+      if (am > CFG.MAX_ACC) {
+        ax = ax / am * CFG.MAX_ACC;
+        ay = ay / am * CFG.MAX_ACC;
+      }
+
+      this.vx += ax * dt;
+      this.vy += ay * dt;
+
+      // 阻尼（按时间归一，帧率无关）
+      const damp = Math.pow(CFG.DAMP, dt * 60);
+      this.vx *= damp;
+      this.vy *= damp;
+
+      // 速度限幅
+      const sp = Math.hypot(this.vx, this.vy);
+      if (sp > CFG.MAX_SPEED) {
+        this.vx = this.vx / sp * CFG.MAX_SPEED;
+        this.vy = this.vy / sp * CFG.MAX_SPEED;
+      }
+
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+
+      // 出界环绕，形成无边星云
+      const m = 80;
+      if (this.x < -m)          this.x = W + m;
+      else if (this.x > W + m)  this.x = -m;
+      if (this.y < -m)          this.y = H + m;
+      else if (this.y > H + m)  this.y = -m;
+    }
+  }
+
+  const particles = [];
+  let targetCount = 900;
+
+  function growTo(n) {
+    while (particles.length < n) particles.push(new Particle());
+    if (particles.length > n) particles.length = n;
+    targetCount = particles.length;
+    document.getElementById('count').textContent = targetCount;
+  }
+  growTo(targetCount);
+
+  /* ==================== 引力源 ==================== */
+  const pointer = { x: W / 2, y: H / 2, active: false, press: 0 };
+
+  // 指针按下时的冲击波：一次性把周围粒子向外/向内推开
+  let shockwave = null;
+
+  canvas.addEventListener('pointermove', function (e) {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.active = true;
+  });
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.active = true;
+    pointer.press = 1;
+    shockwave = { x: e.clientX, y: e.clientY, r: 0, life: 1 };
+  });
+
+  window.addEventListener('pointerup', function () { pointer.press = 0; });
+  canvas.addEventListener('pointerleave', function () { pointer.active = false; });
+
+  /* ==================== 交互状态 ==================== */
+  let mode = 'attract';                 // attract | repel
+  let hideHUD = false;
+
+  const elMode  = document.getElementById('mode');
+  const elFps   = document.getElementById('fps');
+  const elCount = document.getElementById('count');
+  const btnMode = document.getElementById('btnMode');
+
+  function setMode(next) {
+    mode = next;
+    if (mode === 'attract') {
+      elMode.textContent = 'ATTRACT 吸引';
+      elMode.className = 'mode-attract';
+      btnMode.textContent = '排斥';
+      btnMode.classList.remove('on');
+    } else {
+      elMode.textContent = 'REPEL 排斥';
+      elMode.className = 'mode-repel';
+      btnMode.textContent = '吸引';
+      btnMode.classList.add('on');
+    }
+  }
+
+  btnMode.addEventListener('click', function () {
+    setMode(mode === 'attract' ? 'repel' : 'attract');
+  });
+
+  document.getElementById('btnReset').addEventListener('click', resetField);
+  document.getElementById('btnPlus').addEventListener('click', function () {
+    growTo(Math.min(CFG.MAX_COUNT, targetCount + 200));
+  });
+  document.getElementById('btnMinus').addEventListener('click', function () {
+    growTo(Math.max(200, targetCount - 200));
+  });
+
+  function resetField() {
+    for (let i = 0; i < particles.length; i++) particles[i].reset(false);
+    ctx.fillStyle = '#03040a';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  window.addEventListener('keydown', function (e) {
+    const k = e.key.toLowerCase();
+    if (e.code === 'Space') {
+      e.preventDefault();
+      setMode(mode === 'attract' ? 'repel' : 'attract');
+    } else if (k === 'r') {
+      resetField();
+    } else if (k === 'h') {
+      hideHUD = !hideHUD;
+      document.querySelectorAll('.hud').forEach(function (el) {
+        el.classList.toggle('hidden', hideHUD);
+      });
+    } else if (k === '+' || k === '=') {
+      growTo(Math.min(CFG.MAX_COUNT, targetCount + 200));
+    } else if (k === '-' || k === '_') {
+      growTo(Math.max(200, targetCount - 200));
+    }
+  });
+
+  /* ==================== 主循环 ==================== */
+  const fields = [];        // 每帧重建的引力源列表
+  let last = performance.now();
+  let clock = 0;            // 累计时间，用于让自动引力源漂移
+  let fpsSmooth = 60;
+  let hudTimer = 0;
+
+  function loop(now) {
+    const rawDt = (now - last) / 1000;
+    last = now;
+
+    const dt = Math.min(rawDt, 1 / 30);   // 切标签页回来时防止“爆炸”
+    clock += dt;
+
+    /* --- 1. 组装引力源 --- */
+    fields.length = 0;
+
+    // ① 光标：主角
+    const sign = mode === 'attract' ? 1 : -1;
+    const boost = 1 + pointer.press * 2.4;
+    if (pointer.active) {
+      fields.push({
+        x: pointer.x,
+        y: pointer.y,
+        k: 2.6e7 * sign * boost,
+        swirl: 1.9e6 * sign * boost
+      });
+    }
+
+    // ② 三颗自动漂移的“暗星”，让静止时也有呼吸感
+    for (let i = 0; i < 3; i++) {
+      const ph = i * 2.1;
+      fields.push({
+        x: W / 2 + Math.cos(clock * 0.29 + ph) * W * 0.31,
+        y: H / 2 + Math.sin(clock * 0.21 + ph * 1.7) * H * 0.31,
+        k: 8.6e6,
+        swirl: 1.5e6 * (i % 2 === 0 ? 1 : -1)
+      });
+    }
+
+    /* --- 2. 冲击波（点击瞬间的一次性外推） --- */
+    if (shockwave) {
+      shockwave.r += 1100 * dt;
+      shockwave.life -= dt * 1.9;
+      if (shockwave.life <= 0) {
+        shockwave = null;
+      } else {
+        const R = shockwave.r, L = shockwave.life;
+        for (let i = 0; i < particles.length; i++) {
+          const p  = particles[i];
+          const dx = p.x - shockwave.x;
+          const dy = p.y - shockwave.y;
+          const d  = Math.hypot(dx, dy) + 1;
+          if (d < R + 90 && d > R - 90) {
+            const force = 620 * L * (1 - Math.abs(d - R) / 90);
+            p.vx += dx / d * force * dt * 8;
+            p.vy += dy / d * force * dt * 8;
+          }
+        }
+      }
+    }
+
+    /* --- 3. 绘制：半透明覆盖 = 拖尾 --- */
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(3,4,10,' + CFG.TRAIL + ')';
+    ctx.fillRect(0, 0, W, H);
+
+    /* --- 4. 更新与绘制粒子（叠加发光） --- */
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.update(dt, fields);
+
+      const sp = Math.hypot(p.vx, p.vy);
+      const t  = Math.min(sp / 620, 1);              // 越快越亮越大
+      const s  = 7 + p.size * 5 + t * 13;
+
+      ctx.globalAlpha = 0.34 + 0.62 * t;
+      ctx.drawImage(SPRITES[p.color], p.x - s / 2, p.y - s / 2, s, s);
+    }
+
+    /* --- 5. 引力核与冲击波可视化 --- */
+    ctx.globalAlpha = 1;
+
+    if (pointer.active) {
+      const rr = 92;
+      const halo = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, rr);
+      if (mode === 'attract') {
+        halo.addColorStop(0, 'rgba(160,245,255,0.30)');
+        halo.addColorStop(0.4, 'rgba(70,170,255,0.09)');
+      } else {
+        halo.addColorStop(0, 'rgba(255,150,235,0.30)');
+        halo.addColorStop(0.4, 'rgba(255,43,214,0.09)');
+      }
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, rr, 0, TAU);
+      ctx.fill();
+
+      const pulse = 15 + Math.sin(clock * 3.4) * 2.2 + pointer.press * 10;
+      ctx.strokeStyle = mode === 'attract'
+        ? 'rgba(190,250,255,0.55)'
+        : 'rgba(255,190,240,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, pulse, 0, TAU);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, pulse * 1.9, 0, TAU);
+      ctx.stroke();
+    }
+
+    if (shockwave) {
+      ctx.strokeStyle = 'rgba(140,240,255,' + (shockwave.life * 0.55) + ')';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(shockwave.x, shockwave.y, shockwave.r, 0, TAU);
+      ctx.stroke();
+    }
+
+    /* --- 6. HUD 数据 --- */
+    const fps = 1 / (rawDt || 1 / 60);
+    fpsSmooth += (fps - fpsSmooth) * 0.08;
+    hudTimer += rawDt;
+    if (hudTimer > 0.25) {
+      hudTimer = 0;
+      elFps.textContent = Math.round(Math.min(fpsSmooth, 999));
+      elCount.textContent = particles.length;
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+
+  /* 首次进入：给一个中心坍缩的登场动画 */
+  setTimeout(function () {
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x = W / 2 + (Math.random() - 0.5) * 60;
+      p.y = H / 2 + (Math.random() - 0.5) * 60;
+    }
+  }, 60);
+})();
+</script>
+</body>
+</html>

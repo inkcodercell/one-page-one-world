@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7ccfff">
+<meta name="description" content="浮岛仙府：凡人修仙传同人合成守山小游戏。在浮空仙岛上合修弟子、扩建仙府、施放法术，抵御十波妖潮，守住镇仙山门。单文件离线可玩。">
+<title>浮岛仙府 · 凡人修仙传同人合修守山游戏</title>
+<style>
+:root{
+  --ink:#203c4a;
+  --ink-2:#355563;
+  --muted:#68838e;
+  --line:rgba(42,92,108,.14);
+  --card:rgba(255,253,247,.93);
+  --cream:#fffdf6;
+  --jade:#27a88f;
+  --jade-deep:#14776a;
+  --jade-soft:#dcf8f0;
+  --coral:#f36d51;
+  --coral-deep:#d94a36;
+  --gold:#f2a52e;
+  --gold-deep:#cf7717;
+  --sky:#76cbff;
+  --purple:#7a5fe0;
+  --display:"优设标题黑","YouSheBiaoTiHei","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --sans:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  --mono:Consolas,"SFMono-Regular",monospace;
+  --radius:24px;
+}
+*{box-sizing:border-box}
+html{overflow-x:hidden}
+body{
+  margin:0;min-height:100vh;color:var(--ink);font-family:var(--sans);
+  background:linear-gradient(180deg,#7dd2ff 0%,#b5e9ff 34%,#e6f8ff 62%,#eefaf3 100%);
+  background-attachment:fixed;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+button{font:inherit;color:inherit}
+[hidden]{display:none !important}
+::selection{background:rgba(243,109,81,.22)}
+
+/* ---------- 天空背景 ---------- */
+.sky-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.sun{position:absolute;width:150px;height:150px;right:8vw;top:5vh;border-radius:50%;
+  background:radial-gradient(circle,#fffbe6 0,#ffe899 46%,rgba(255,226,138,.25) 62%,rgba(255,226,138,0) 72%);
+  filter:blur(1px);opacity:.9}
+.bg-cloud{position:absolute;height:42px;width:clamp(130px,17vw,220px);border-radius:99px;background:#fff;opacity:.72;filter:blur(.5px);animation:cloudDrift 70s linear infinite}
+.bg-cloud::before,.bg-cloud::after{content:"";position:absolute;border-radius:50%;background:#fff}
+.bg-cloud::before{width:62%;aspect-ratio:1;left:12%;top:-52%}
+.bg-cloud::after{width:44%;aspect-ratio:1;left:56%;top:-34%}
+.bg-cloud.c1{left:4vw;top:18vh;animation-duration:85s}
+.bg-cloud.c2{right:-4vw;top:38vh;opacity:.55;transform:scale(1.25);animation-duration:110s;animation-direction:reverse}
+.bg-cloud.c3{left:-6vw;bottom:9vh;opacity:.6;transform:scale(1.6);animation-duration:120s}
+.bg-cloud.c4{right:12vw;top:8vh;opacity:.42;transform:scale(.7);animation-duration:95s;animation-direction:reverse}
+@keyframes cloudDrift{from{translate:0 0}to{translate:6vw 0}}
+.bg-speck{position:absolute;border-radius:50%;background:#fff;opacity:.6;animation:speck 5s ease-in-out infinite}
+@keyframes speck{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.8;transform:scale(1.2)}}
+
+/* ---------- 页面骨架 ---------- */
+.app{position:relative;z-index:1;width:min(1140px,calc(100% - 36px));margin:0 auto;padding:14px 0 24px}
+.topbar{display:flex;align-items:center;gap:14px;min-height:58px}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;min-width:0}
+.brand-seal{
+  width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;
+  font-family:var(--display);font-size:25px;color:#fff8e8;
+  background:linear-gradient(150deg,#ff8c62,#e54936);
+  border:2px solid rgba(255,255,255,.75);
+  box-shadow:0 8px 18px rgba(200,71,48,.3),inset 0 2px 0 rgba(255,255,255,.35);
+  transform:rotate(-4deg);letter-spacing:0;
+}
+.brand-copy{display:flex;flex-direction:column;min-width:0}
+.brand h1{margin:0;font-family:var(--display);font-size:27px;line-height:1.05;letter-spacing:.06em;color:#173a4b;font-weight:400;text-shadow:0 2px 0 rgba(255,255,255,.55);white-space:nowrap}
+.brand p{margin:3px 0 0;font-size:10.5px;letter-spacing:.14em;color:#577684;white-space:nowrap;font-weight:600}
+.hud{display:flex;align-items:stretch;gap:8px}
+.hud-item{
+  display:flex;align-items:center;gap:8px;min-height:46px;padding:5px 13px 5px 7px;border-radius:16px;
+  background:rgba(255,253,247,.82);border:1.5px solid rgba(255,255,255,.95);
+  box-shadow:0 8px 20px rgba(45,112,140,.14);backdrop-filter:blur(8px);
+}
+.hud-ico{width:32px;height:32px;flex:none;border-radius:11px;display:grid;place-items:center;font-family:var(--display);font-size:16px;color:#fff;background:linear-gradient(150deg,#61c7f2,#3a8fd6);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.hud-item:nth-child(2) .hud-ico{background:linear-gradient(150deg,#ff9b6b,#ec5f44)}
+.hud-item:nth-child(3) .hud-ico{background:linear-gradient(150deg,#ffd463,#f2a12c);color:#6e410b}
+.hud-item > div{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.15}
+.hud-item small{font-size:9.5px;color:var(--muted);white-space:nowrap;font-weight:600;letter-spacing:.02em}
+.hud-item b{font-family:var(--display);font-weight:400;font-size:16px;color:#173a4b;white-space:nowrap;letter-spacing:.02em}
+.gate-hud{min-width:150px}
+.gate-hud > div{flex:1}
+.gate-bar{height:8px;width:100%;min-width:96px;margin:3px 0 2px;border-radius:99px;background:rgba(33,73,89,.13);overflow:hidden;position:relative}
+.gate-bar i{display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#34c59e,#8be56f);transition:width .25s ease,background .25s ease;box-shadow:0 0 8px rgba(64,205,150,.5)}
+.gate-bar i.low{background:linear-gradient(90deg,#f05545,#ff9b4a)}
+.shield-tag{font-size:9px;color:#0e7467;background:#d6f8ef;border:1px solid rgba(39,168,143,.3);padding:0 5px;border-radius:99px;margin-left:4px;vertical-align:2px}
+.tools{display:flex;gap:7px;flex:none}
+.icon-btn{width:42px;height:42px;flex:none;border-radius:14px;cursor:pointer;display:grid;place-items:center;background:rgba(255,253,247,.82);border:1.5px solid rgba(255,255,255,.95);color:#27566b;box-shadow:0 6px 16px rgba(45,112,140,.14);transition:transform .15s ease,background .15s ease; -webkit-tap-highlight-color:transparent}
+.icon-btn:hover{background:#fff;transform:translateY(-2px)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn .spk{fill:currentColor;stroke:none}
+.icon-btn .sound-off{display:none}
+.icon-btn[aria-pressed="false"]{color:#8ba3ad}
+.icon-btn[aria-pressed="false"] .sound-on{display:none}
+.icon-btn[aria-pressed="false"] .sound-off{display:block}
+.icon-btn .qmark{font-family:var(--display);font-size:21px;line-height:1}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start;margin-top:10px}
+.stage-panel{
+  background:rgba(255,253,247,.76);border:2px solid rgba(255,255,255,.95);border-radius:28px;padding:10px 10px 8px;
+  box-shadow:0 24px 50px rgba(38,108,140,.18),inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter:blur(10px);
+}
+.stage{
+  position:relative;width:100%;height:598px;border-radius:21px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,#62c2fc 0%,#9de2ff 38%,#e1f7ff 72%,#e8fbf5 100%);
+  border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 0 40px rgba(255,255,255,.35);
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.stage-sun{position:absolute;right:5%;top:4%;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#fffbe2 0,#ffe792 42%,rgba(255,231,146,0) 70%);opacity:.9;pointer-events:none}
+.stage-cloud{position:absolute;height:26px;width:110px;border-radius:99px;background:rgba(255,255,255,.85);filter:blur(.4px);pointer-events:none;animation:stageCloud 42s linear infinite}
+.stage-cloud::before,.stage-cloud::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.85)}
+.stage-cloud::before{width:56%;aspect-ratio:1;left:10%;top:-50%}
+.stage-cloud::after{width:38%;aspect-ratio:1;left:56%;top:-28%}
+.stage-cloud.sc1{left:6%;top:35%;opacity:.75;animation-duration:46s}
+.stage-cloud.sc2{right:2%;top:46%;opacity:.5;transform:scale(.8);animation-duration:60s;animation-direction:reverse}
+.stage-cloud.sc3{left:26%;bottom:5%;opacity:.6;transform:scale(1.5);filter:blur(5px);animation-duration:75s}
+@keyframes stageCloud{from{translate:0 0}to{translate:40px 0}}
+
+/* 妖径与山门 */
+.lane-svg{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+.lane-svg path{stroke:rgba(255,255,255,.72);stroke-width:2.4px;stroke-dasharray:2px 11px;stroke-linecap:round;filter:drop-shadow(0 1px 2px rgba(30,90,130,.18))}
+.portal,.gate{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none}
+.portal{left:91.5%;top:15.5%;width:62px;height:62px;display:flex;align-items:center;justify-content:center}
+.portal svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 8px rgba(70,50,140,.28))}
+.portal .vortex{transform-origin:50px 50px;animation:vortexSpin 9s linear infinite}
+@keyframes vortexSpin{to{transform:rotate(360deg)}}
+.gate{left:7.6%;top:15.5%;width:72px;height:82px;display:flex;flex-direction:column;align-items:center}
+.gate-art{width:66px;height:66px;flex:none;filter:drop-shadow(0 4px 6px rgba(24,74,92,.24));transition:filter .18s ease}
+.gate-art svg{width:100%;height:100%;display:block}
+.gate-label{margin-top:-2px;font-family:var(--display);font-size:10px;letter-spacing:.04em;color:#1f5366;background:rgba(255,253,247,.9);border:1px solid rgba(47,116,132,.25);padding:1px 7px;border-radius:99px;white-space:nowrap;box-shadow:0 3px 8px rgba(35,93,120,.14)}
+.gate.hit .gate-art{filter:brightness(1.4) drop-shadow(0 0 10px rgba(255,84,62,.9))}
+.gate.shielded .gate-art{filter:drop-shadow(0 0 10px rgba(71,223,177,.95)) drop-shadow(0 0 20px rgba(133,255,214,.55))}
+.gate.shielded .gate-label{border-color:rgba(39,168,143,.55);color:#0f7467;background:#e8fbf5}
+
+/* 浮岛 */
+.island{position:absolute;left:0;right:0;bottom:0;height:76%;z-index:3;pointer-events:none}
+.rock{position:absolute;left:50%;bottom:0;pointer-events:none;transform-origin:50% 0}
+.rock.back{width:96%;height:74%;background:linear-gradient(180deg,#9a7c5a 0%,#6c5642 52%,#4b3d33 100%);clip-path:polygon(3% 0,97% 0,100% 12%,91% 34%,83% 58%,72% 78%,61% 98%,53% 78%,45% 100%,34% 74%,23% 92%,12% 62%,4% 34%,0 14%);transform:translateX(-50%);opacity:.86;filter:drop-shadow(0 20px 22px rgba(32,93,122,.18))}
+.rock.mid{width:84%;height:64%;background:linear-gradient(180deg,#d2ad78 0%,#a17e56 46%,#6b5340 100%);clip-path:polygon(5% 0,95% 0,100% 14%,88% 38%,80% 62%,66% 84%,55% 100%,46% 80%,34% 97%,20% 70%,8% 88%,0 30%);transform:translateX(-50%);z-index:1;filter:drop-shadow(0 10px 12px rgba(47,74,88,.18))}
+.rock.facet{width:54%;height:48%;left:58%;bottom:0;background:linear-gradient(180deg,#bd9768 0%,#816247 58%,#594536 100%);clip-path:polygon(10% 0,92% 0,100% 22%,76% 54%,62% 86%,48% 100%,34% 72%,16% 88%,0 34%);transform:translateX(-50%);z-index:2;opacity:.85}
+.rock.hi{width:30%;height:38%;left:36%;bottom:0;background:linear-gradient(180deg,rgba(255,234,190,.55),rgba(255,234,190,0));clip-path:polygon(0 0,100% 0,70% 100%,28% 80%);transform:translateX(-50%);z-index:2;opacity:.5}
+.mist{position:absolute;border-radius:50%;background:rgba(255,255,255,.82);filter:blur(9px);pointer-events:none;z-index:3}
+.mist.m1{width:36%;height:70px;left:-8%;bottom:0}
+.mist.m2{width:34%;height:64px;right:-8%;bottom:1%}
+.mist.m3{width:44%;height:46px;left:29%;bottom:-14px;opacity:.8}
+.mini-isle{position:absolute;z-index:2;width:74px;height:58px;pointer-events:none;animation:miniFloat 5.4s ease-in-out infinite}
+.mini-isle::before{content:"";position:absolute;left:0;right:0;top:0;height:20px;border-radius:50% 50% 32% 32%;background:linear-gradient(180deg,#b2e89a,#66b67f);box-shadow:inset 0 2px 0 rgba(255,255,255,.45);z-index:2}
+.mini-isle::after{content:"";position:absolute;left:8%;right:8%;top:13px;bottom:0;background:linear-gradient(180deg,#c7a16e,#786047 62%,#554538);clip-path:polygon(7% 0,93% 0,100% 24%,72% 52%,56% 100%,38% 70%,12% 88%,0 30%);z-index:1}
+.mini-isle.mi1{left:4.2%;top:38%;transform:rotate(-4deg)}
+.mini-isle.mi2{right:3.8%;top:43%;width:58px;height:46px;animation-delay:-2.6s;animation-duration:6.5s}
+@keyframes miniFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.deck{
+  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;width:min(72%,428px);
+  padding:9px;border-radius:24px;
+  background:linear-gradient(180deg,#f4ddb0 0%,#e3c28b 50%,#d2aa72 100%);
+  border:2.5px solid #fff4d6;
+  box-shadow:0 11px 0 #a98057,0 17px 0 #835f3f,0 26px 34px rgba(32,83,106,.28),inset 0 2px 0 rgba(255,255,255,.55);
+  pointer-events:auto;
+}
+.deck::before,.deck::after{content:"";position:absolute;top:8px;bottom:4px;width:7px;border-radius:99px;background:linear-gradient(180deg,#9fd889,#56ad75);opacity:.9;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.deck::before{left:-4px}
+.deck::after{right:-4px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;position:relative;z-index:1;container-type:inline-size}
+.cell{
+  position:relative;aspect-ratio:1/1;border-radius:13px;border:0;padding:0;
+  background:linear-gradient(180deg,#f8e9c5,#ecd7a8);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(157,114,65,.25),0 2px 0 rgba(130,93,53,.16);
+  transition:background .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.cell::before{content:"";position:absolute;inset:22%;border-radius:50%;border:1.5px dashed rgba(146,106,65,.22);pointer-events:none}
+.cell.empty{cursor:pointer}
+.cell.empty::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:rgba(137,98,58,.14);box-shadow:inset 0 1px 2px rgba(120,80,40,.2)}
+.cell.empty:hover{background:linear-gradient(180deg,#fff2d1,#f2ddaa)}
+.cell.over{box-shadow:inset 0 0 0 3px #ffd15c,inset 0 0 18px rgba(255,209,92,.45),0 2px 0 rgba(130,93,53,.16)}
+.cell.drop-move{background:linear-gradient(180deg,#e2fbee,#c8f2dc)}
+.cell.drop-merge{background:linear-gradient(180deg,#fff1c4,#ffe09a)}
+.cell.locked{
+  background:linear-gradient(180deg,#c8d9e2,#a7c1cf);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(81,112,128,.22);
+  cursor:pointer;overflow:hidden;
+}
+.cell.locked::before{inset:14%;border:1.5px dashed rgba(255,255,255,.55);border-radius:14px}
+.cell.locked::after{display:none}
+.lock-mist{position:absolute;inset:0;background:
+  radial-gradient(circle at 28% 32%,rgba(255,255,255,.78),transparent 32%),
+  radial-gradient(circle at 70% 36%,rgba(255,255,255,.66),transparent 30%),
+  radial-gradient(circle at 48% 72%,rgba(255,255,255,.7),transparent 36%);
+  animation:lockMist 4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes lockMist{from{opacity:.55;transform:translateX(-2px)}to{opacity:.95;transform:translateX(2px)}}
+.lock-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--display);font-size:11px;color:#3e6e82;text-shadow:0 1px 0 rgba(255,255,255,.7);pointer-events:none}
+.lock-badge svg{width:22px;height:22px;fill:none;stroke:#3e6e82;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+
+/* 弟子棋子 */
+.tile{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:13px;overflow:hidden;cursor:grab;
+  display:flex;align-items:center;justify-content:flex-end;flex-direction:column;
+  background:linear-gradient(160deg,var(--c1) 0%,var(--c2) 100%);
+  color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 0 0 1.5px rgba(255,255,255,.45),0 4px 0 rgba(70,52,36,.22),0 6px 10px rgba(40,70,86,.14);
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  transition:transform .15s ease,box-shadow .15s ease,filter .15s ease;z-index:1;
+}
+.tile::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.4),transparent 44%),linear-gradient(180deg,transparent 58%,rgba(0,0,0,.16) 100%);pointer-events:none;z-index:0}
+.tile > *{position:relative;z-index:1}
+.tile.lv-high{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 0 0 1.6px rgba(255,255,255,.65),0 4px 0 rgba(70,52,36,.22),0 0 15px var(--glow),0 6px 10px rgba(40,70,86,.14)}
+.tile.lv-high::after{content:"";position:absolute;top:-40%;left:-70%;width:44%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:rotate(22deg);animation:sheen 4.6s ease-in-out infinite;z-index:0;pointer-events:none}
+@keyframes sheen{0%,66%{left:-70%}100%{left:135%}}
+.tile-tag{
+  position:absolute;top:3px;left:50%;transform:translateX(-50%);max-width:92%;
+  padding:1px 6px;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-family:var(--display);font-size:10.5px;letter-spacing:.02em;line-height:1.35;
+  color:#f2fdff;background:rgba(17,48,62,.62);border:1px solid rgba(255,255,255,.32);
+  text-shadow:0 0 7px rgba(120,224,255,.65);box-shadow:0 2px 5px rgba(20,45,60,.18);
+}
+.tile-art{width:88%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;pointer-events:none;margin-top:1px}
+.tile-art svg{width:100%;height:100%;display:block;overflow:visible}
+.tile-power{
+  width:78%;height:14px;flex:none;margin-bottom:4px;border-radius:99px;overflow:hidden;position:relative;
+  background:#263a34;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 2px 4px rgba(20,45,50,.25);
+}
+.tile-power i{position:absolute;inset:0;background:linear-gradient(180deg,#8df06e,#35c14f);display:block}
+.tile-power b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--sans);font-weight:800;font-size:9px;color:#fff;text-shadow:0 1px 1px rgba(10,40,20,.75);line-height:1;letter-spacing:-.01em}
+.tile.selected{z-index:5;transform:translateY(-3px) scale(1.04);box-shadow:0 0 0 3px #fff,0 0 0 5.5px #ffbf3f,0 0 26px var(--glow),0 10px 16px rgba(30,65,80,.28)}
+.tile.dragging{opacity:.25;transform:scale(.95)}
+.tile.spawn{animation:tileSpawn .32s cubic-bezier(.2,1.5,.4,1) both}
+.tile.merged{animation:tileMerge .48s cubic-bezier(.2,1.35,.3,1) both;z-index:4}
+.tile.moved{animation:tileMoved .2s ease both}
+.tile.shake{animation:tileShake .32s ease}
+@keyframes tileSpawn{0%{transform:scale(.35) rotate(-7deg);opacity:0}65%{transform:scale(1.1) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes tileMerge{0%{transform:scale(.72);filter:brightness(1.55)}45%{transform:scale(1.14);filter:brightness(1.25)}70%{transform:scale(.96)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes tileMoved{0%{transform:scale(.88);opacity:.6}100%{transform:scale(1);opacity:1}}
+@keyframes tileShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tile:focus-visible{outline:3px solid #ffbf3f;outline-offset:2px}
+.drag-ghost{position:fixed !important;inset:auto !important;z-index:9999 !important;margin:0 !important;pointer-events:none !important;transform:scale(1.08) rotate(-3deg) !important;opacity:.97;box-shadow:0 18px 30px rgba(20,60,80,.35),0 0 0 3px #fff,0 0 0 5px #ffbf3f,0 0 24px var(--glow) !important;cursor:grabbing;animation:none !important;transition:none !important}
+.cell.drop-hint .tile{animation:matchPulse .9s ease-in-out infinite}
+
+/* 妖物层 */
+.enemy-layer{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:visible}
+.enemy{position:absolute;width:46px;height:46px;transform:translate(-50%,-50%);will-change:left,top;z-index:1}
+.enemy .e-body{width:100%;height:100%;transform-origin:50% 82%;animation:eBob 1.1s ease-in-out infinite alternate}
+.enemy .e-body svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 4px 4px rgba(24,70,96,.22));transition:filter .08s ease}
+.enemy .e-hp{position:absolute;left:50%;bottom:-8px;width:40px;height:6px;margin-left:-20px;border-radius:99px;background:rgba(20,40,52,.55);border:1.5px solid rgba(255,255,255,.9);overflow:hidden;box-shadow:0 1px 3px rgba(20,50,70,.25)}
+.enemy .e-hp i{display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#ff6458,#ffa14f);transition:width .1s linear}
+.enemy .e-name{display:none;position:absolute;left:50%;top:-22px;transform:translateX(-50%);white-space:nowrap;font-family:var(--display);font-size:11px;letter-spacing:.04em;color:#fff;background:linear-gradient(90deg,#b63d4c,#7c2a74);padding:2px 9px;border-radius:99px;border:1.5px solid rgba(255,255,255,.75);box-shadow:0 3px 8px rgba(60,25,60,.25)}
+.enemy.type-shade{width:54px;height:54px}
+.enemy.type-shade .e-hp{width:46px;margin-left:-23px;bottom:-9px}
+.enemy.boss{width:80px;height:80px;z-index:3}
+.enemy.boss .e-name{display:block}
+.enemy.boss .e-hp{width:72px;margin-left:-36px;height:8px;bottom:-11px}
+.enemy.lord{width:96px;height:96px}
+.enemy.lord .e-name{top:-24px;font-size:12px;background:linear-gradient(90deg,#502a92,#b6366e)}
+.enemy.lord .e-hp{width:86px;margin-left:-43px;height:9px;bottom:-12px}
+.enemy.hit .e-body svg{filter:brightness(1.75) saturate(.65) drop-shadow(0 0 6px rgba(255,255,255,.7))}
+.enemy.spawn-in .e-body{animation:ePop .34s cubic-bezier(.2,1.5,.4,1) both, eBob 1.1s .34s ease-in-out infinite alternate}
+.enemy.dead{pointer-events:none;animation:eDie .3s ease-in forwards}
+.enemy.dead .e-hp,.enemy.dead .e-name{opacity:0}
+@keyframes eBob{from{transform:translateY(-2px) rotate(-2.5deg)}to{transform:translateY(2px) rotate(2.5deg)}}
+@keyframes ePop{0%{transform:scale(.2) translateY(12px);opacity:0}68%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes eDie{0%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35) translateY(-8px)}}
+
+/* 特效层 */
+.fx-layer{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden}
+.fx-sword{position:absolute;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 34%,#fff,var(--accent) 55%,transparent 78%);box-shadow:0 0 10px var(--accent),0 0 18px var(--accent);animation:fxFly var(--dur,.2s) linear forwards}
+@keyframes fxFly{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5);opacity:.15}}
+.fx-num{position:absolute;transform:translate(-50%,-50%);font-family:var(--sans);font-weight:800;font-size:12px;line-height:1;color:#fff;text-shadow:0 1.5px 2px rgba(15,45,60,.75);white-space:nowrap;animation:fxFloat .72s ease-out forwards;z-index:3}
+.fx-num.loot{color:#ffe266;font-size:12.5px;text-shadow:0 1.5px 2px rgba(90,50,0,.72)}
+.fx-num.gate{color:#ff5f52;font-size:16px;text-shadow:0 2px 3px rgba(60,10,10,.55)}
+.fx-num.big{font-size:14px;color:#fff2b0}
+@keyframes fxFloat{0%{opacity:0;transform:translate(-50%,-35%) scale(.75)}18%{opacity:1;transform:translate(-50%,-72%) scale(1.08)}100%{opacity:0;transform:translate(-50%,-200%) scale(.96)}}
+.fx-ring{position:absolute;width:22px;height:22px;border-radius:50%;border:3px solid var(--accent);transform:translate(-50%,-50%);box-shadow:0 0 14px var(--accent),inset 0 0 8px var(--accent);animation:fxRing .55s ease-out forwards}
+@keyframes fxRing{0%{transform:translate(-50%,-50%) scale(.35);opacity:1}100%{transform:translate(-50%,-50%) scale(4.2);opacity:0}}
+.fx-spark{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);transform:translate(-50%,-50%);animation:fxSpark .62s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes fxSpark{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.15);opacity:0}}
+.fx-merge-label{position:absolute;transform:translate(-50%,-50%);padding:3px 11px;border-radius:99px;font-family:var(--display);font-size:12px;letter-spacing:.04em;color:#60390a;background:linear-gradient(180deg,#fff6cf,#ffd977);border:2px solid #fff;box-shadow:0 4px 10px rgba(120,70,10,.28);white-space:nowrap;animation:mergeUp .95s ease-out forwards;z-index:4}
+@keyframes mergeUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}22%{opacity:1;transform:translate(-50%,-90%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-210%) scale(.95)}}
+.fx-poof{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(205,232,255,.6) 55%,transparent 72%);transform:translate(-50%,-50%);animation:poof .4s ease-out forwards}
+@keyframes poof{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(-50%,-50%) scale(1.9);opacity:0}}
+.fx-bolt{position:absolute;top:0;width:38px;height:var(--h,200px);margin-left:-19px;background:linear-gradient(180deg,#fff 0%,#dcd4ff 26%,#8d7dff 62%,#6a54e8 100%);clip-path:polygon(54% 0,100% 0,62% 32%,86% 32%,38% 66%,70% 66%,18% 100%,44% 58%,10% 58%,48% 24%,22% 24%);filter:drop-shadow(0 0 9px rgba(160,142,255,.95));transform-origin:50% 0;animation:boltStrike .48s ease-out forwards;opacity:0}
+@keyframes boltStrike{0%{opacity:0;transform:scaleY(.4)}15%{opacity:1;transform:scaleY(1.03)}30%{opacity:.65}44%{opacity:1}100%{opacity:0}}
+.fx-flash{position:absolute;inset:0;pointer-events:none;animation:flashFade .42s ease-out forwards}
+@keyframes flashFade{0%{opacity:.75}100%{opacity:0}}
+.fx-swordfall{position:absolute;top:-70px;width:8px;height:56px;border-radius:99px 99px 2px 2px;background:linear-gradient(180deg,#fff8d6,#ffd977 45%,rgba(255,217,119,0));filter:drop-shadow(0 0 7px rgba(255,221,130,.95));transform:rotate(14deg);animation:swordFall .55s ease-in forwards;opacity:0}
+@keyframes swordFall{0%{opacity:0;translate:0 -40px}18%{opacity:1}100%{opacity:0;translate:36px var(--len,520px)}}
+.fx-lotus-ring{position:absolute;width:90px;height:90px;transform:translate(-50%,-50%);display:grid;place-items:center;animation:lotusBloom .95s ease-out forwards;z-index:3}
+.fx-lotus-ring svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 12px rgba(255,150,190,.7))}
+@keyframes lotusBloom{0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-20deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotate(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5) rotate(6deg)}}
+.stage.shake{animation:stageShake .28s ease}
+@keyframes stageShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* 舞台横幅 / 提示 / 开始遮罩 */
+.stage-banner{
+  position:absolute;left:50%;top:9px;z-index:16;pointer-events:none;white-space:nowrap;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 24px 9px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(19,59,80,.93),rgba(13,46,68,.9));
+  border:2px solid rgba(255,236,174,.8);
+  box-shadow:0 12px 26px rgba(20,66,96,.28),inset 0 1px 0 rgba(255,255,255,.2);
+  opacity:0;transform:translate(-50%,-12px) scale(.94);transition:opacity .22s ease,transform .26s cubic-bezier(.2,1.4,.4,1);
+}
+.stage-banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.sb-kicker{font-size:9px;font-weight:700;letter-spacing:.26em;color:#ffd77d}
+.stage-banner strong{font-family:var(--display);font-weight:400;font-size:22px;line-height:1.15;letter-spacing:.06em;color:#fff6dd;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.sb-sub{font-size:10.5px;color:#bfefff;letter-spacing:.04em}
+.wave-tip{
+  position:absolute;left:50%;top:11px;z-index:14;transform:translateX(-50%);max-width:92%;
+  padding:5px 13px;border-radius:99px;background:rgba(15,48,66,.68);color:#effbff;
+  font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  border:1px solid rgba(255,255,255,.26);backdrop-filter:blur(4px);pointer-events:none;
+  transition:opacity .18s ease;
+}
+.stage.banner-on .wave-tip,.stage.wave-on .wave-tip{opacity:0}
+.start-overlay{
+  position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:16px;
+  background:linear-gradient(180deg,rgba(12,70,104,.12),rgba(9,59,86,.42));
+  backdrop-filter:blur(1.5px);transition:opacity .25s ease;
+}
+.start-card{
+  width:min(430px,100%);text-align:center;padding:24px 26px 22px;border-radius:26px;
+  background:linear-gradient(180deg,rgba(255,254,248,.98),rgba(246,253,250,.96));
+  border:2.5px solid #fff;box-shadow:0 28px 54px rgba(16,68,96,.32),inset 0 1px 0 #fff;
+  animation:cardIn .42s cubic-bezier(.2,1.3,.4,1) both;
+}
+@keyframes cardIn{0%{opacity:0;transform:translateY(14px) scale(.95)}100%{opacity:1;transform:none}}
+.start-kicker{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.18em;color:#e9644a;background:#fff0e9;border:1px solid rgba(243,109,81,.28);padding:4px 12px;border-radius:99px}
+.start-card h2{margin:12px 0 8px;font-family:var(--display);font-weight:400;font-size:27px;line-height:1.28;letter-spacing:.04em;color:#173c4e}
+.start-card p{margin:0 0 16px;font-size:12.8px;line-height:1.75;color:#55737f}
+.start-card p b{color:#e75c43}
+.start-note{display:block;margin-top:9px;font-size:10.5px;color:#8298a1}
+.stage-foot{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:8px 6px 2px;font-size:10.5px;color:#5e7b87;line-height:1.5}
+.stage-foot b{color:#e55840;font-weight:700}
+
+/* 通用卡片与按钮 */
+.card{
+  position:relative;border-radius:22px;padding:16px 16px 15px;
+  background:var(--card);border:2px solid rgba(255,255,255,.95);
+  box-shadow:0 18px 36px rgba(40,108,136,.16),inset 0 1px 0 #fff;
+  backdrop-filter:blur(10px);
+}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.kicker{display:block;margin-bottom:2px;font-size:9.5px;font-weight:700;letter-spacing:.18em;color:#2a9a86}
+.card h3{margin:0;font-family:var(--display);font-weight:400;font-size:19px;line-height:1.25;letter-spacing:.03em;color:#173d4f}
+.stone-chip,.intent-chip,.codex-best{flex:none;white-space:nowrap;font-size:10.5px;font-weight:700;color:#6b4a14;background:#fff2cf;border:1px solid rgba(220,157,45,.35);padding:4px 9px;border-radius:99px}
+.stone-chip b,.intent-chip b{font-family:var(--display);font-weight:400;font-size:13px}
+.intent-chip{color:#8a3d26;background:#fff0e8;border-color:rgba(235,110,70,.3)}
+.codex-best{color:#0e7467;background:#e4fbf4;border-color:rgba(39,168,143,.28)}
+.btn{
+  display:flex;align-items:center;gap:10px;border:0;cursor:pointer;text-align:left;min-width:0;min-height:54px;padding:9px 13px;border-radius:16px;
+  transition:transform .15s ease,box-shadow .15s ease,filter .15s ease,opacity .15s ease; -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:3px solid #ffbf3f;outline-offset:2px}
+.btn:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.55);transform:none !important;box-shadow:none !important}
+.btn-ico{
+  width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;
+  font-family:var(--display);font-size:18px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+}
+.btn-copy{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.btn-copy b{font-family:var(--display);font-weight:400;font-size:16.5px;letter-spacing:.04em;white-space:nowrap}
+.btn-copy small{margin-top:2px;font-size:10px;font-weight:600;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-primary{color:#fffaf2;background:linear-gradient(160deg,#ff9664 0%,#f06549 55%,#df4a37 100%);box-shadow:0 8px 0 #b93a2c,0 12px 20px rgba(201,71,52,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn-primary:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px)}
+.btn-gold{color:#5d3806;background:linear-gradient(160deg,#ffe07f 0%,#ffc04b 58%,#f2a22b 100%);box-shadow:0 8px 0 #c67a1a,0 12px 20px rgba(207,125,26,.24),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn-gold .btn-ico{background:rgba(255,255,255,.35);border-color:rgba(255,255,255,.5)}
+.btn-gold:hover:not(:disabled){filter:brightness(1.03);transform:translateY(-1px)}
+.btn-jade{color:#fff;background:linear-gradient(160deg,#4ed1b5,#1e9a84 60%,#147a6c);box-shadow:0 8px 0 #0f6459,0 12px 20px rgba(22,125,108,.24),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-ghost{background:#f1f7f9;color:#3d5d6b;border:1.5px solid rgba(54,104,122,.18);min-height:44px;justify-content:center;text-align:center;font-family:var(--display);font-size:15px;letter-spacing:.04em;padding:9px 16px}
+.btn-ghost:hover{background:#e8f3f6}
+.btn-danger{background:linear-gradient(160deg,#f47a5d,#d94a36);color:#fff;box-shadow:0 6px 0 #b1392b;justify-content:center;text-align:center;font-family:var(--display);font-size:15px;letter-spacing:.04em;padding:9px 16px}
+.camp-actions{display:grid;grid-template-columns:1fr;gap:11px;margin-top:12px}
+.camp-btn{width:100%}
+.spell-card{margin-top:0}
+.intent-bar{height:8px;border-radius:99px;background:rgba(42,92,108,.12);overflow:hidden;margin:9px 0 10px;border:1px solid rgba(255,255,255,.8)}
+.intent-bar i{display:block;height:100%;width:30%;border-radius:inherit;background:linear-gradient(90deg,#ffb648,#f06549);transition:width .25s ease;box-shadow:0 0 8px rgba(240,132,74,.5)}
+.spells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.spell{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 7px;border-radius:15px;cursor:pointer;
+  border:2px solid rgba(255,255,255,.9);background:linear-gradient(180deg,#f6fbfd,#e9f4f8);
+  box-shadow:0 5px 0 rgba(57,100,118,.16),0 8px 14px rgba(40,100,125,.1);
+  transition:transform .15s ease,box-shadow .15s ease,filter .15s ease; -webkit-tap-highlight-color:transparent;
+}
+.spell:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.02)}
+.spell:active:not(:disabled){transform:translateY(1px)}
+.spell:disabled{cursor:not-allowed;filter:saturate(.5);opacity:.66}
+.spell:focus-visible{outline:3px solid #ffbf3f;outline-offset:2px}
+.spell-ico{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-size:19px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 8px rgba(30,80,100,.16)}
+#spellThunder .spell-ico{background:linear-gradient(150deg,#a58bff,#6650d8)}
+#spellLotus .spell-ico{background:linear-gradient(150deg,#ffa5bf,#3bbf9d)}
+#spellSword .spell-ico{background:linear-gradient(150deg,#ffd76a,#f07648)}
+.spell-name{font-family:var(--display);font-size:12.5px;letter-spacing:.02em;color:#204555;white-space:nowrap;margin-top:2px}
+.spell-desc{font-size:9px;color:#81959e;white-space:nowrap;line-height:1.2}
+.spell-state{font-size:9.5px;font-weight:800;color:#2a8b78;background:#dcf7ef;padding:1px 8px;border-radius:99px;margin-top:3px;white-space:nowrap;line-height:1.5;border:1px solid rgba(42,139,120,.16)}
+.spell.cooling .spell-state{color:#7a8b93;background:#eef3f5;border-color:rgba(90,120,130,.14)}
+.spell.ready{box-shadow:0 0 0 2.5px #ffcf58,0 0 18px rgba(255,179,57,.55),0 5px 0 rgba(57,100,118,.16);animation:spellReady 1.25s ease-in-out infinite}
+.spell.ready .spell-state{color:#8d391f;background:#ffe9dd;border-color:rgba(235,110,70,.3)}
+@keyframes spellReady{0%,100%{filter:brightness(1)}50%{filter:brightness(1.06)}}
+.codex-card .card-head{align-items:center}
+.realm-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.realm-chip{
+  position:relative;text-align:center;padding:5px 2px 6px;border-radius:10px;font-family:var(--display);font-size:11px;letter-spacing:.01em;
+  color:#8aa0a8;background:#eef5f7;border:1.5px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+  transition:all .25s ease;white-space:nowrap;overflow:hidden;
+}
+.realm-chip.reached{color:#fff;background:linear-gradient(150deg,var(--c1),var(--c2));border-color:rgba(255,255,255,.8);text-shadow:0 1px 2px rgba(0,0,0,.3);box-shadow:0 3px 0 rgba(70,64,50,.16)}
+.realm-chip.current{box-shadow:0 0 0 2px #ffbf3f,0 0 10px rgba(255,180,60,.5)}
+.codex-note{margin:10px 0 0;font-size:10.5px;line-height:1.6;color:#6f8690}
+.footer{margin-top:14px;text-align:center;font-size:10px;line-height:1.6;color:#66848f;letter-spacing:.03em;font-weight:500}
+
+/* 提示 / 弹窗 */
+.toast{
+  position:fixed;left:50%;bottom:22px;z-index:85;max-width:calc(100vw - 28px);transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  padding:10px 18px;border-radius:999px;text-align:center;font-size:13px;font-weight:600;line-height:1.4;color:#173e50;
+  background:rgba(255,253,246,.97);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 14px 30px rgba(20,70,96,.28);
+  transition:opacity .22s ease,transform .22s ease;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;opacity:0;transition:opacity .2s ease}
+.modal.open{opacity:1}
+.modal-backdrop{position:absolute;inset:0;background:rgba(10,40,60,.58);backdrop-filter:blur(5px)}
+.modal-card{
+  position:relative;z-index:1;width:min(560px,100%);max-height:calc(100vh - 28px);overflow-y:auto;padding:25px 25px 21px;border-radius:26px;
+  background:linear-gradient(180deg,#fffef9,#f3fbf8);border:2.5px solid #fff;
+  box-shadow:0 30px 80px rgba(5,32,52,.45),inset 0 1px 0 #fff;
+  transform:translateY(14px) scale(.97);transition:transform .24s cubic-bezier(.2,1.2,.3,1);
+}
+.modal.open .modal-card{transform:none}
+.modal-x{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(45,90,110,.16);background:#f0f7f9;color:#5e7e8b;font-size:21px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.modal-x:hover{background:#e4f0f4;color:#234b5e}
+.modal-x:focus-visible{outline:3px solid #ffbf3f;outline-offset:2px}
+.modal-kicker{display:block;margin-bottom:4px;font-size:10px;font-weight:800;letter-spacing:.22em;color:#e85f45}
+.modal-card h2{margin:0 0 7px;font-family:var(--display);font-weight:400;font-size:clamp(24px,5vw,31px);line-height:1.22;letter-spacing:.03em;color:#173d4f}
+.modal-lede{margin:0 0 14px;font-size:13px;line-height:1.72;color:#5b7580}
+.rules{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:8px}
+.rules li{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:14px;background:#f2faf8;border:1px solid rgba(42,139,120,.12);font-size:12.3px;line-height:1.65;color:#56717b}
+.rules li > span{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:#dff7ef;color:#16826f;font-family:var(--display);font-size:12px}
+.rules li b{display:block;margin-bottom:1px;font-family:var(--display);font-weight:400;font-size:14.5px;color:#214959;letter-spacing:.02em}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.modal-actions .btn{flex:1 1 160px;justify-content:center;text-align:center;min-height:48px;padding:10px 15px;font-family:var(--display);font-size:15.5px;font-weight:400;letter-spacing:.04em}
+.modal-actions .btn-primary{box-shadow:0 6px 0 #b93a2c,0 10px 18px rgba(201,71,52,.26),inset 0 1px 0 rgba(255,255,255,.4)}
+.modal-actions .btn-ghost{box-shadow:none;border:1.5px solid rgba(54,104,122,.2);padding-top:8px;padding-bottom:8px}
+.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 13px}
+.result-grid > div{padding:9px 5px;border-radius:13px;text-align:center;background:#f2faf8;border:1px solid rgba(42,139,120,.12)}
+.result-grid small{display:block;margin-bottom:2px;font-size:9.5px;color:#8098a1;font-weight:600}
+.result-grid b{font-family:var(--display);font-weight:400;font-size:16px;color:#1b4b5c;line-height:1.25}
+.result-best{margin:0 0 12px;font-size:11.5px;color:#6e8791;text-align:center}
+.win-crest{width:66px;height:66px;margin:0 0 10px;border-radius:22px;display:grid;place-items:center;font-family:var(--display);font-size:34px;color:#fff9e0;background:linear-gradient(150deg,#ffd766,#f27b4b 55%,#d43f52);border:2.5px solid #fff;box-shadow:0 10px 20px rgba(210,83,55,.35),inset 0 2px 0 rgba(255,255,255,.4);transform:rotate(-5deg)}
+.lose-crest{width:62px;height:62px;margin:0 0 10px;border-radius:20px;display:grid;place-items:center;font-family:var(--display);font-size:30px;color:#fff;background:linear-gradient(150deg,#7a91a0,#435d70);border:2.5px solid #fff;box-shadow:0 8px 16px rgba(40,65,85,.28);transform:rotate(-4deg)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1040px){
+  .layout{grid-template-columns:1fr}
+  .stage-panel{max-width:780px;width:100%;margin:0 auto}
+  .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:780px;margin:0 auto;align-items:start}
+  .codex-card{grid-column:1/-1}
+}
+@media (max-width:820px){
+  .topbar{flex-wrap:wrap;gap:8px 10px}
+  .brand{margin-right:auto}
+  .tools{order:2;margin-left:auto}
+  .hud{order:3;width:100%;display:grid;grid-template-columns:1fr 1.45fr .82fr;gap:7px}
+  .hud-item{padding:5px 8px 5px 6px;min-height:42px;gap:6px;border-radius:14px}
+  .hud-ico{width:28px;height:28px;border-radius:9px;font-size:14px}
+  .hud-item b{font-size:14px}
+  .hud-item small{font-size:8.5px}
+  .gate-hud{min-width:0}
+  .gate-bar{min-width:0}
+}
+@media (max-width:760px){
+  .app{width:calc(100% - 20px);padding:8px 0 20px}
+  .brand-seal{width:38px;height:38px;border-radius:12px;font-size:21px}
+  .brand h1{font-size:23px}
+  .brand p{font-size:9px;letter-spacing:.08em}
+  .icon-btn{width:37px;height:37px;border-radius:12px}
+  .layout{gap:11px;margin-top:8px}
+  .stage-panel{padding:7px 7px 6px;border-radius:22px}
+  .stage{height:492px;border-radius:17px}
+  .deck{width:min(94%, 350px);bottom:8px;padding:7px;border-radius:19px;box-shadow:0 8px 0 #a98057,0 12px 0 #835f3f,0 18px 24px rgba(32,83,106,.25),inset 0 2px 0 rgba(255,255,255,.55)}
+  .board{gap:5px}
+  .cell{border-radius:11px}
+  .tile{border-radius:11px}
+  .tile-tag{font-size:9px;padding:0 5px;top:2px}
+  .tile-power{height:12px;margin-bottom:3px;border-width:1px}
+  .tile-power b{font-size:8px}
+  .lock-badge{font-size:9px}
+  .lock-badge svg{width:18px;height:18px}
+  .portal{width:50px;height:50px;left:91%;top:15.2%}
+  .gate{width:58px;height:68px;left:7.8%;top:15.2%}
+  .gate-art{width:52px;height:52px}
+  .gate-label{font-size:8.5px;padding:0 5px}
+  .enemy{width:40px;height:40px}
+  .enemy.type-shade{width:46px;height:46px}
+  .enemy .e-hp{width:34px;margin-left:-17px;height:5px;bottom:-7px}
+  .enemy.type-shade .e-hp{width:40px;margin-left:-20px;bottom:-8px}
+  .mini-isle{display:none}
+  .enemy.boss{width:66px;height:66px}
+  .enemy.boss .e-hp{width:60px;margin-left:-30px}
+  .enemy.lord{width:78px;height:78px}
+  .enemy.lord .e-hp{width:72px;margin-left:-36px}
+  .enemy.boss .e-name{font-size:9.5px;top:-19px;padding:1px 7px}
+  .enemy.lord .e-name{font-size:10px;top:-20px}
+  .stage-banner{top:6px;padding:6px 18px 7px;border-radius:15px}
+  .stage-banner strong{font-size:18px}
+  .sb-kicker{font-size:8px}
+  .sb-sub{font-size:9.5px}
+  .wave-tip{top:8px;font-size:10px;padding:4px 10px}
+  .start-card{padding:18px 17px 16px;border-radius:22px}
+  .start-card h2{font-size:21px;margin:9px 0 6px}
+  .start-card p{font-size:11.5px;line-height:1.65;margin-bottom:12px}
+  .start-kicker{font-size:9px;padding:3px 10px}
+  .start-note{font-size:9.5px}
+  .stage-foot{gap:2px 12px;font-size:9.5px;padding-top:6px}
+  .side{display:flex;flex-direction:column;gap:10px}
+  .card{padding:13px 13px 12px;border-radius:19px}
+  .card h3{font-size:17px}
+  .btn{min-height:50px;padding:8px 12px;border-radius:14px}
+  .btn-copy b{font-size:15px}
+  .btn-copy small{font-size:9.5px}
+  .btn-ico{width:31px;height:31px;font-size:16px;border-radius:10px}
+  .spell{padding:8px 3px 6px}
+  .spell-ico{width:31px;height:31px;font-size:17px}
+  .spell-name{font-size:12px}
+  .spell-desc{font-size:8.5px}
+  .realm-chip{font-size:10px;padding:4px 1px 5px}
+  .modal-card{padding:21px 17px 17px;border-radius:22px}
+  .footer{margin-top:11px;font-size:9px}
+}
+@media (max-width:370px){
+  .stage{height:452px}
+  .brand h1{font-size:21px}
+  .brand p{display:none}
+  .deck{width:95%}
+  .hud{gap:5px;grid-template-columns:.9fr 1.52fr .78fr}
+  .hud-item{padding:4px 5px;gap:4px;border-radius:12px}
+  .hud-ico{width:23px;height:23px;border-radius:8px;font-size:12px}
+  .hud-item b{font-size:12px}
+  .hud-item small{font-size:8px}
+  .gate-bar{height:6px;margin:2px 0 1px}
+  .tile-tag{font-size:8.5px}
+  .tile-power b{font-size:7.5px}
+  .result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modal-actions .btn{flex-basis:100%}
+  .btn-copy small{font-size:9px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div class="sky-bg" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="bg-cloud c1"></div>
+  <div class="bg-cloud c2"></div>
+  <div class="bg-cloud c3"></div>
+  <div class="bg-cloud c4"></div>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-seal" aria-hidden="true">仙</span>
+      <div class="brand-copy">
+        <h1>浮岛仙府</h1>
+        <p>凡人修仙传 · 同人合修守山游戏</p>
+      </div>
+    </div>
+    <div class="hud" aria-label="守山状态">
+      <div class="hud-item">
+        <span class="hud-ico" aria-hidden="true">波</span>
+        <div><small>守山波次</small><b id="hudWave">第 1 / 10 波</b></div>
+      </div>
+      <div class="hud-item gate-hud">
+        <span class="hud-ico" aria-hidden="true">门</span>
+        <div>
+          <small>山门气血 <span class="shield-tag" id="shieldTag" hidden>护盾</span></small>
+          <div class="gate-bar"><i id="gateFill"></i></div>
+          <b id="hudGate">100 / 100</b>
+        </div>
+      </div>
+      <div class="hud-item">
+        <span class="hud-ico" aria-hidden="true">石</span>
+        <div><small>灵石</small><b id="hudStones">30</b></div>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="soundBtn" class="icon-btn" type="button" aria-label="关闭音效" aria-pressed="true" title="音效开关">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="spk" d="M4 9v6h4l5 4V5L8 9H4z"/>
+          <path class="sound-on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>
+          <path class="sound-off" d="M16 9l5 6M21 9l-5 6"/>
+        </svg>
+      </button>
+      <button id="helpBtn" class="icon-btn" type="button" aria-label="玩法说明" title="玩法说明"><span class="qmark" aria-hidden="true">?</span></button>
+      <button id="restartBtn" class="icon-btn" type="button" aria-label="重新开始" title="重新开始">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-panel" aria-label="浮岛战场">
+      <div class="stage" id="stage">
+        <div class="stage-sun" aria-hidden="true"></div>
+        <div class="stage-cloud sc1" aria-hidden="true"></div>
+        <div class="stage-cloud sc2" aria-hidden="true"></div>
+        <div class="stage-cloud sc3" aria-hidden="true"></div>
+
+        <svg class="lane-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path id="lanePath" d="" fill="none"/>
+        </svg>
+
+        <div class="portal" id="portal" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="portalGrad" cx="50%" cy="50%" r="55%">
+                <stop offset="0" stop-color="#24134f" stop-opacity=".95"/>
+                <stop offset=".55" stop-color="#5a35b6" stop-opacity=".82"/>
+                <stop offset="1" stop-color="#a27df5" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="42" fill="url(#portalGrad)" opacity=".78"/>
+            <g class="vortex" fill="none" stroke-linecap="round">
+              <path d="M50 22 C72 22 82 42 74 58 C67 72 46 78 34 66 C23 55 28 36 43 33 C55 30 65 40 62 51 C59 61 48 62 43 55" stroke="#bda7ff" stroke-width="5" opacity=".8"/>
+              <path d="M23 40 C30 24 56 14 73 29" stroke="#7f62df" stroke-width="3.5" opacity=".7"/>
+            </g>
+            <circle cx="50" cy="50" r="8" fill="#1b0d3e" opacity=".7"/>
+            <circle cx="46" cy="48" r="1.7" fill="#ffe78c"/><circle cx="54" cy="48" r="1.7" fill="#ffe78c"/>
+          </svg>
+        </div>
+
+        <div class="gate" id="gate" aria-hidden="true">
+          <div class="gate-art">
+            <svg viewBox="0 0 100 110">
+              <ellipse cx="50" cy="102" rx="33" ry="6" fill="#1f5c78" opacity=".16"/>
+              <rect x="27" y="48" width="11" height="51" rx="4" fill="#d25845"/>
+              <rect x="62" y="48" width="11" height="51" rx="4" fill="#d25845"/>
+              <rect x="25" y="54" width="15" height="4" rx="2" fill="#f1b96a" opacity=".85"/>
+              <rect x="60" y="54" width="15" height="4" rx="2" fill="#f1b96a" opacity=".85"/>
+              <rect x="20" y="41" width="60" height="10" rx="4" fill="#f7d993"/>
+              <path d="M9 42 Q28 28 50 26 Q72 28 91 42 Q75 37 50 37 Q25 37 9 42Z" fill="#2f9b8a"/>
+              <path d="M23 28 Q37 18 50 16 Q63 18 77 28 L71 30 Q59 22 50 21 Q41 22 29 30Z" fill="#5dcbb4"/>
+              <rect x="40" y="30" width="20" height="14" rx="4" fill="#fff2c8" stroke="#bd8d45" stroke-width="1.5"/>
+              <text x="50" y="41" text-anchor="middle" font-size="10" fill="#b64b37" font-family="serif" font-weight="bold">镇</text>
+              <circle cx="50" cy="25" r="4.2" fill="#ffe58f" stroke="#fff8dc" stroke-width="1.2"/>
+              <path d="M14 61 Q8 69 14 78 M86 61 Q92 69 86 78" fill="none" stroke="#6fdfca" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>
+            </svg>
+          </div>
+          <div class="gate-label">镇仙山门</div>
+        </div>
+
+        <div class="mini-isle mi1" aria-hidden="true"></div>
+        <div class="mini-isle mi2" aria-hidden="true"></div>
+        <div class="island" id="island" aria-hidden="true">
+          <div class="rock back"></div>
+          <div class="rock mid"></div>
+          <div class="rock facet"></div>
+          <div class="rock hi"></div>
+          <div class="mist m1"></div>
+          <div class="mist m2"></div>
+          <div class="mist m3"></div>
+        </div>
+
+        <div class="deck" id="deck">
+          <div id="board" class="board" role="grid" aria-label="四乘四浮岛仙地"></div>
+        </div>
+
+        <div class="enemy-layer" id="enemyLayer"></div>
+        <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+        <div class="stage-banner" id="stageBanner" aria-live="polite">
+          <span class="sb-kicker" id="sbKicker">妖潮来袭</span>
+          <strong id="sbTitle"></strong>
+          <span class="sb-sub" id="sbSub"></span>
+        </div>
+        <div class="wave-tip" id="waveTip" aria-live="polite">点击开始守山</div>
+
+        <div class="start-overlay" id="startOverlay">
+          <div class="start-card">
+            <span class="start-kicker">洞府初开 · 群妖将至</span>
+            <h2>拖一拖，合修破境<br>守住你的浮岛仙府</h2>
+            <p>把两位<b>相同境界</b>的弟子拖到一起合成更高境界，弟子会自动御剑斩妖。撑过十波妖潮，守住镇仙山门。</p>
+            <button class="btn btn-primary" id="startBtn" type="button" style="justify-content:center;min-height:52px;font-family:var(--display);font-size:19px;letter-spacing:.08em;padding:8px 26px"><span>开始守山</span></button>
+            <span class="start-note">开局先把两位「凡人」合为「炼气期」，再合出「筑基期」更稳</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-foot">
+        <span><b>合修：</b>拖动或点选两位同境弟子</span>
+        <span><b>守山：</b>弟子自动御剑斩妖</span>
+        <span><b>目标：</b>撑过 10 波，击退九霄魔尊</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card camp-card" aria-label="仙府营建">
+        <div class="card-head">
+          <div><span class="kicker">仙府营建</span><h3>招募弟子 · 扩建仙府</h3></div>
+          <span class="stone-chip">灵石 <b id="campStones">30</b></span>
+        </div>
+        <div class="camp-actions">
+          <button class="btn btn-primary camp-btn" id="recruitBtn" type="button">
+            <span class="btn-ico" aria-hidden="true">募</span>
+            <span class="btn-copy"><b>招募弟子</b><small>25 灵石 · 可招至 <span id="recruitPool">炼气期</span></small></span>
+          </button>
+          <button class="btn btn-gold camp-btn" id="expandBtn" type="button">
+            <span class="btn-ico" aria-hidden="true">扩</span>
+            <span class="btn-copy"><b>扩建仙府</b><small id="expandDesc">60 灵石 · 解锁云封仙地</small></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="card spell-card" aria-label="守山法术">
+        <div class="card-head">
+          <div><span class="kicker">守山法术</span><h3>引雷 · 青莲 · 万剑</h3></div>
+          <span class="intent-chip">剑意 <b id="intentNow">30</b>/100</span>
+        </div>
+        <div class="intent-bar"><i id="intentFill"></i></div>
+        <div class="spells">
+          <button class="spell" id="spellThunder" type="button" data-spell="thunder" aria-label="引雷诀：对全体妖物造成伤害并眩晕">
+            <span class="spell-ico" aria-hidden="true">雷</span>
+            <span class="spell-name">引雷诀</span>
+            <span class="spell-desc">全体雷击</span>
+            <span class="spell-state" id="thunderState">待敌</span>
+          </button>
+          <button class="spell" id="spellLotus" type="button" data-spell="lotus" aria-label="青莲护道：回复山门气血并展开护盾">
+            <span class="spell-ico" aria-hidden="true">莲</span>
+            <span class="spell-name">青莲护道</span>
+            <span class="spell-desc">回血护盾</span>
+            <span class="spell-state" id="lotusState">就绪</span>
+          </button>
+          <button class="spell" id="spellSword" type="button" data-spell="sword" aria-label="万剑归宗：剑意满一百后对全体妖物爆发">
+            <span class="spell-ico" aria-hidden="true">剑</span>
+            <span class="spell-name">万剑归宗</span>
+            <span class="spell-desc">剑意满 100</span>
+            <span class="spell-state" id="swordState">30/100</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="card codex-card" aria-label="合修境界">
+        <div class="card-head">
+          <div><span class="kicker">合修境界</span><h3>十二重仙途</h3></div>
+          <span class="codex-best" id="codexBest">已修至：炼气期</span>
+        </div>
+        <div class="realm-track" id="realmTrack"></div>
+        <p class="codex-note">两位同境界弟子可合为更高一境。境界越高战力越强，从元婴期起攻击还会带起范围剑光。</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">凡人修仙传同人 · 浮岛合修守山 · 纯单文件离线可玩 · 历史最佳仅保存在本机</footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal" hidden>
+  <div class="modal-backdrop" data-action="backdrop"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-x" id="modalClose" type="button" aria-label="关闭" data-action="close">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============ 一、基础数据 ============ */
+  const LEVELS = [
+    { name: '凡人', short: '凡人', glyph: '凡', power: 20, atk: 6, splash: 0, c1: '#cdb79f', c2: '#8c7765', accent: '#f8e7ce', hair: '#4a3a32', ribbon: '#d3ad82' },
+    { name: '炼气期', short: '炼气', glyph: '气', power: 60, atk: 11, splash: 0, c1: '#95e17f', c2: '#2f9d6d', accent: '#dcffc0', hair: '#5a4537', ribbon: '#86e6ae' },
+    { name: '筑基期', short: '筑基', glyph: '筑', power: 200, atk: 20, splash: 0, c1: '#7bcfff', c2: '#2d73d9', accent: '#d8f4ff', hair: '#3f9bf0', ribbon: '#fff1c7' },
+    { name: '结丹期', short: '结丹', glyph: '丹', power: 600, atk: 36, splash: 0, c1: '#ffdc78', c2: '#e08a20', accent: '#fff4b8', hair: '#5d472d', ribbon: '#ffe286' },
+    { name: '元婴期', short: '元婴', glyph: '婴', power: 1600, atk: 62, splash: 0.22, c1: '#ffa8c0', c2: '#d84b7c', accent: '#ffe1eb', hair: '#7c3d51', ribbon: '#ffd2de' },
+    { name: '化神期', short: '化神', glyph: '神', power: 4000, atk: 105, splash: 0.26, c1: '#c9a8ff', c2: '#6f45ca', accent: '#eee3ff', hair: '#4f407e', ribbon: '#dac8ff' },
+    { name: '炼虚期', short: '炼虚', glyph: '虚', power: 9000, atk: 170, splash: 0.3, c1: '#83ebe4', c2: '#1c8e9d', accent: '#d8fffb', hair: '#226e7d', ribbon: '#c2faf6' },
+    { name: '合体期', short: '合体', glyph: '合', power: 18000, atk: 270, splash: 0.35, c1: '#ffb083', c2: '#d94c44', accent: '#ffe3d2', hair: '#6c352d', ribbon: '#ffc9ab' },
+    { name: '大乘期', short: '大乘', glyph: '乘', power: 34000, atk: 420, splash: 0.4, c1: '#ffd684', c2: '#c56d12', accent: '#fff2c7', hair: '#72491d', ribbon: '#ffe8ad' },
+    { name: '渡劫期', short: '渡劫', glyph: '劫', power: 60000, atk: 650, splash: 0.46, c1: '#91a0ff', c2: '#3940ae', accent: '#e2e7ff', hair: '#303873', ribbon: '#c8d0ff' },
+    { name: '真仙', short: '真仙', glyph: '仙', power: 100000, atk: 980, splash: 0.56, c1: '#fff2bd', c2: '#c89236', accent: '#fffce8', hair: '#eae4d7', ribbon: '#ffffff' },
+    { name: '道祖', short: '道祖', glyph: '祖', power: 180000, atk: 1500, splash: 0.7, c1: '#ffe283', c2: '#b32b2b', accent: '#fff1c5', hair: '#f5d78a', ribbon: '#ffecab' }
+  ];
+  const MAX_LEVEL = LEVELS.length - 1;
+  const SIZE = 4, CELLS = 16;
+  const TOTAL_WAVES = 10;
+  const RECRUIT_COST = 25;
+  const EXPAND_COSTS = [60, 110, 180, 280];
+  const BEST_KEY = 'xianfu-best-v1';
+  const SOUND_KEY = 'xianfu-sound-v1';
+  const MANUAL = (location.hash + location.search).indexOf('manual') !== -1;
+
+  const BREAK_SUBS = [
+    '凡骨初成，仙途始启', '引气入体，凡骨初蜕', '筑就道基，脱胎换骨', '一粒金丹吞入腹',
+    '元婴出窍，神游四方', '化神一念，神游太虚', '炼虚合道，虚空可炼', '形神合一，万法归一',
+    '大乘之境，俯瞰人间', '九重雷劫，向死而生', '羽化真仙，霞举飞升', '凡人终成道祖，万法归一'
+  ];
+
+  const WAVE_TITLES = [
+    '小妖试探', '雾中妖兵', '妖兵来袭', '双妖将', '黑风妖王',
+    '暗潮涌动', '妖将成群', '妖潮汹涌', '魔尊前夜', '九霄魔尊'
+  ];
+
+  const ENEMY_BASE = {
+    imp:   { name: '小妖', hp: 60, speed: 0.068, damage: 6, loot: 3, boss: false },
+    brute: { name: '妖兵', hp: 160, speed: 0.060, damage: 9, loot: 5, boss: false },
+    shade: { name: '妖将', hp: 450, speed: 0.052, damage: 15, loot: 9, boss: false },
+    boss:  { name: '黑风妖王', hp: 11000, speed: 0.040, damage: 30, loot: 80, boss: true },
+    lord:  { name: '九霄魔尊', hp: 110000, speed: 0.036, damage: 70, loot: 240, boss: true }
+  };
+
+  const WAVE_GROUPS = [
+    // 第 1 波 · 小妖试探
+    [{ type: 'imp', count: 5, hp: 62, gap: 1.1, delay: 0.5 }],
+    // 第 2 波 · 雾中妖兵
+    [{ type: 'imp', count: 6, hp: 92, gap: 0.9, delay: 0.4 }, { type: 'brute', count: 2, hp: 240, gap: 1.5, delay: 5.3 }],
+    // 第 3 波 · 妖兵来袭
+    [{ type: 'imp', count: 5, hp: 125, gap: 0.8, delay: 0.4 }, { type: 'brute', count: 4, hp: 340, gap: 1.05, delay: 2.8 }],
+    // 第 4 波 · 双妖将
+    [{ type: 'imp', count: 6, hp: 165, gap: 0.7, delay: 0.35 }, { type: 'shade', count: 2, hp: 950, gap: 2.6, delay: 3.8 }, { type: 'brute', count: 2, hp: 460, gap: 1.1, delay: 8.2 }],
+    // 第 5 波 · 黑风妖王
+    [{ type: 'imp', count: 6, hp: 210, gap: 0.9, delay: 0.7 }, { type: 'boss', count: 1, hp: 11000, delay: 2.2 }],
+    // 第 6 波 · 暗潮涌动
+    [{ type: 'brute', count: 6, hp: 850, gap: 0.75, delay: 0.4 }, { type: 'shade', count: 3, hp: 1700, gap: 1.4, delay: 3.0 }, { type: 'imp', count: 6, hp: 350, gap: 0.42, delay: 7.4 }, { type: 'imp', count: 4, hp: 300, gap: 0.2, delay: 11.8 }],
+    // 第 7 波 · 妖将成群
+    [{ type: 'shade', count: 5, hp: 2200, gap: 1.15, delay: 0.4 }, { type: 'brute', count: 5, hp: 1200, gap: 0.75, delay: 4.6 }, { type: 'imp', count: 6, hp: 450, gap: 0.38, delay: 8.8 }, { type: 'imp', count: 4, hp: 400, gap: 0.2, delay: 12.2 }],
+    // 第 8 波 · 妖潮汹涌
+    [{ type: 'shade', count: 6, hp: 2800, gap: 0.95, delay: 0.3 }, { type: 'brute', count: 6, hp: 1500, gap: 0.66, delay: 5.0 }, { type: 'imp', count: 8, hp: 520, gap: 0.3, delay: 9.6 }, { type: 'imp', count: 4, hp: 450, gap: 0.18, delay: 13.0 }],
+    // 第 9 波 · 魔尊前夜
+    [{ type: 'shade', count: 7, hp: 3300, gap: 0.85, delay: 0.3 }, { type: 'brute', count: 6, hp: 1900, gap: 0.62, delay: 5.0 }, { type: 'imp', count: 10, hp: 650, gap: 0.26, delay: 9.2 }, { type: 'imp', count: 8, hp: 450, gap: 0.18, delay: 12.8 }],
+    // 第 10 波 · 九霄魔尊
+    [{ type: 'imp', count: 8, hp: 620, gap: 0.65, delay: 0.35 }, { type: 'lord', count: 1, hp: 110000, delay: 2.2 }, { type: 'shade', count: 4, hp: 4200, gap: 1.6, delay: 6.5 }, { type: 'imp', count: 8, hp: 600, gap: 0.2, delay: 11.5 }]
+  ];
+
+  /* ============ 二、工具与音效 ============ */
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const randInt = (n) => Math.floor(Math.random() * n);
+  const fmtNum = (n) => Number(n || 0).toLocaleString('zh-CN');
+  const formatPower = (p) => p >= 10000 ? (Math.round(p / 1000) / 10) + '万' : String(p);
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function formatTime(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return m + ' 分 ' + String(s).padStart(2, '0') + ' 秒';
+  }
+  const attackInterval = (lv) => Math.max(0.55, 0.9 - lv * 0.03);
+
+  const Sfx = (() => {
+    let ctx = null, master = null, enabled = true, lastAtk = 0;
+    function ensure() {
+      if (!enabled) return null;
+      try {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          master = ctx.createGain(); master.gain.value = 0.52; master.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      } catch (e) { return null; }
+    }
+    function tone(freq, dur, type, vol, delay, slideTo) {
+      const c = ensure(); if (!c) return;
+      try {
+        const t = c.currentTime + (delay || 0);
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.035), t + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.04);
+      } catch (e) { /* 忽略 */ }
+    }
+    const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98];
+    return {
+      setEnabled(v) { enabled = !!v; if (enabled) ensure(); },
+      tap() { tone(620, 0.055, 'sine', 0.026); },
+      select(lv) { tone(430 + lv * 18, 0.075, 'sine', 0.03); },
+      recruit() { tone(520, 0.1, 'triangle', 0.034, 0, 760); },
+      expand() { tone(460, 0.1, 'sine', 0.03, 0, 700); tone(760, 0.16, 'sine', 0.03, 0.07); },
+      move() { tone(360, 0.06, 'sine', 0.026); },
+      error() { tone(190, 0.13, 'sawtooth', 0.022, 0, 130); },
+      merge(lv) {
+        const base = PENTA[lv % PENTA.length] * Math.pow(1.06, Math.floor(lv / PENTA.length));
+        tone(base, 0.13, 'triangle', 0.055);
+        tone(base * 1.5, 0.2, 'sine', 0.034, 0.055);
+        if (lv >= 6) tone(base * 2, 0.24, 'sine', 0.024, 0.11);
+      },
+      breakthrough(lv) {
+        [0, 1, 2].forEach((i) => tone(PENTA[(lv + i) % PENTA.length] * 1.5, 0.34, 'sine', 0.045, i * 0.08));
+      },
+      attack(lv) {
+        const now = performance.now(); if (now - lastAtk < 75) return; lastAtk = now;
+        tone(820 + lv * 26, 0.035, 'triangle', 0.014, 0, 520);
+      },
+      enemyDie(boss) { tone(boss ? 170 : 360, boss ? 0.32 : 0.11, 'sine', boss ? 0.06 : 0.028, 0, boss ? 70 : 170); if (boss) tone(80, 0.4, 'sawtooth', 0.035, 0.04); },
+      gateHit() { tone(130, 0.2, 'sawtooth', 0.05, 0, 68); tone(80, 0.24, 'sine', 0.05, 0.03); },
+      wave(n, boss) { tone(boss ? 196 : 392, 0.25, 'triangle', 0.045); tone(boss ? 146.8 : 523.25, 0.35, 'triangle', 0.04, 0.14); if (boss) tone(98, 0.5, 'sawtooth', 0.035, 0.28); },
+      waveClear() { [523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.22, 'triangle', 0.04, i * 0.07)); },
+      thunder() { tone(1200, 0.22, 'sawtooth', 0.045, 0, 160); tone(240, 0.3, 'square', 0.03, 0.03, 70); tone(1500, 0.08, 'sine', 0.04, 0.0, 400); },
+      lotus() { [392, 523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.38, 'sine', 0.04, i * 0.06)); },
+      sword() { [880, 1046.5, 1318.51, 1567.98, 2093].forEach((f, i) => tone(f, 0.34, 'triangle', 0.042, i * 0.055)); tone(110, 0.5, 'sawtooth', 0.035, 0.06, 55); },
+      intentReady() { [783.99, 1046.5, 1318.51].forEach((f, i) => tone(f, 0.22, 'sine', 0.038, i * 0.055)); },
+      win() { [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093].forEach((f, i) => { tone(f, 0.48, 'triangle', 0.05, i * 0.11); tone(f / 2, 0.52, 'sine', 0.026, i * 0.11); }); },
+      lose() { [392, 329.63, 261.63, 196, 146.83].forEach((f, i) => tone(f, 0.36, 'sine', 0.045, i * 0.12)); }
+    };
+  })();
+
+  /* ============ 三、Q版弟子立绘（内联 SVG） ============ */
+  function discipleSVG(lv) {
+    const L = LEVELS[lv];
+    const hair = L.hair, a = L.accent;
+    let back = '';
+    if (lv >= 1) back += '<circle cx="50" cy="52" r="40" fill="url(#au' + lv + ')" opacity="' + (lv <= 3 ? '.5' : '.68') + '"/>';
+    if (lv >= 4) back += '<circle cx="50" cy="50" r="43" fill="none" stroke="' + a + '" stroke-width="1.6" opacity=".55"' + (lv >= 8 ? ' stroke-dasharray="4 4"' : '') + '/>';
+    if (lv >= 9) {
+      back += '<path d="M15 20 L21 34 L14 34 L22 52" fill="none" stroke="#e6e9ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>' +
+              '<path d="M85 20 L79 34 L86 34 L78 52" fill="none" stroke="#e6e9ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>';
+    }
+    if (lv >= 10) {
+      back += '<path d="M31 66 C6 58 0 38 6 20 C14 35 24 42 36 52Z" fill="#fffaf0" stroke="' + a + '" stroke-width="1.6" opacity=".95"/>' +
+              '<path d="M69 66 C94 58 100 38 94 20 C86 35 76 42 64 52Z" fill="#fffaf0" stroke="' + a + '" stroke-width="1.6" opacity=".95"/>' +
+              '<ellipse cx="50" cy="11" rx="17" ry="4.6" fill="none" stroke="#ffe27d" stroke-width="3" opacity=".95"/>';
+    }
+    if (lv === 11) {
+      back += '<g stroke="#ffe58a" stroke-width="1.7" opacity=".55" stroke-linecap="round">';
+      for (let i = 0; i < 12; i++) {
+        const ang = i * 30 * Math.PI / 180;
+        back += '<line x1="' + (50 + Math.cos(ang) * 37).toFixed(1) + '" y1="' + (50 + Math.sin(ang) * 37).toFixed(1) + '" x2="' + (50 + Math.cos(ang) * 46).toFixed(1) + '" y2="' + (50 + Math.sin(ang) * 46).toFixed(1) + '"/>';
+      }
+      back += '</g>';
+    }
+    if (lv >= 2) {
+      // 背后悬浮小剑
+      back += '<g transform="rotate(20 81 58)" opacity="' + (lv >= 8 ? '.98' : '.9') + '">' +
+        '<path d="M78.5 35 L81 26 L83.5 35 Z" fill="#e9f3fb"/><rect x="78.6" y="34" width="4.8" height="31" rx="2.4" fill="#dbe8f2"/>' +
+        '<rect x="75" y="63" width="12" height="4" rx="2" fill="' + a + '"/><rect x="78.7" y="67" width="4.4" height="10" rx="2" fill="#8a5a3e"/></g>';
+    }
+    // 发型后层
+    let hairBack = '<path d="M23 45 C20 23 34 11 50 11 C66 11 80 23 77 45 C77 57 72 63 68 66 L32 66 C28 63 23 57 23 45Z" fill="' + hair + '"/>';
+    if (lv === 0 || lv === 1) {
+      hairBack += '<circle cx="50" cy="11" r="7.5" fill="' + hair + '"/>';
+    } else if (lv >= 2 && lv <= 8) {
+      hairBack += '<circle cx="34" cy="14" r="8.5" fill="' + hair + '"/><circle cx="66" cy="14" r="8.5" fill="' + hair + '"/>';
+    } else if (lv === 9) {
+      hairBack += '<circle cx="50" cy="9" r="8" fill="' + hair + '"/><path d="M26 46 C19 58 20 70 25 78 L32 70 C29 62 29 54 31 48Z" fill="' + hair + '"/><path d="M74 46 C81 58 80 70 75 78 L68 70 C71 62 71 54 69 48Z" fill="' + hair + '"/>';
+    } else {
+      hairBack += '<circle cx="50" cy="8" r="9" fill="' + hair + '"/><path d="M24 44 C16 58 18 72 24 80 L31 72 C27 64 27 54 30 47Z" fill="' + hair + '"/><path d="M76 44 C84 58 82 72 76 80 L69 72 C73 64 73 54 70 47Z" fill="' + hair + '"/>';
+    }
+    // 头饰
+    let ornament = '';
+    if (lv === 0) ornament = '<path d="M40 11 Q50 15 60 11" fill="none" stroke="' + L.ribbon + '" stroke-width="2.6" stroke-linecap="round"/>';
+    else if (lv <= 8) ornament = '<rect x="40" y="10" width="20" height="4.4" rx="2.2" fill="' + L.ribbon + '" opacity=".95"/><circle cx="50" cy="12" r="2.2" fill="#fff8e2"/>';
+    else if (lv === 9) ornament = '<path d="M37 12 L42 5 L46 11 L50 4 L54 11 L58 5 L63 12Z" fill="#ffe58c" stroke="#fff8d8" stroke-width="1" stroke-linejoin="round"/>';
+    else if (lv === 10) ornament = '<path d="M38 11 L43 4 L47 9 L50 2 L53 9 L57 4 L62 11Z" fill="#fff3b8" stroke="#e0b455" stroke-width="1" stroke-linejoin="round"/>';
+    else ornament = '<path d="M34 12 L40 2 L45 9 L50 0 L55 9 L60 2 L66 12Z" fill="#ffe07d" stroke="#b6372f" stroke-width="1.1" stroke-linejoin="round"/><circle cx="50" cy="8" r="2.5" fill="#e64c48"/>';
+
+    // 身体
+    let body = '<path d="M17 100 C19 84 35 72 50 72 C65 72 81 84 83 100 Z" fill="url(#rb' + lv + ')" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>' +
+      '<path d="M25 100 C27 88 34 80 42 76" fill="none" stroke="#fff" stroke-width="1.4" opacity=".22" stroke-linecap="round"/>' +
+      '<path d="M43 69 L50 79 L57 69" fill="none" stroke="#fff9e9" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="M45 70 L50 77 L55 70" fill="none" stroke="' + a + '" stroke-width="1.3" opacity=".8" stroke-linejoin="round"/>' +
+      '<rect x="37" y="84" width="26" height="6.2" rx="3.1" fill="' + a + '"/>' +
+      '<circle cx="50" cy="87" r="2.2" fill="#fff8e2"/>';
+    if (lv >= 7) body += '<path d="M33 99 L38 87 M67 99 L62 87" stroke="' + a + '" stroke-width="1.8" opacity=".75" stroke-linecap="round"/>';
+    // 袖口小手
+    body += '<ellipse cx="22" cy="88" rx="8.5" ry="10.5" fill="url(#rb' + lv + ')" transform="rotate(22 22 88)"/><ellipse cx="78" cy="88" rx="8.5" ry="10.5" fill="url(#rb' + lv + ')" transform="rotate(-22 78 88)"/>' +
+      '<circle cx="17" cy="94" r="4" fill="#ffe1c4"/><circle cx="83" cy="94" r="4" fill="#ffe1c4"/>';
+
+    // 头部
+    let head = '<circle cx="50" cy="42" r="22.5" fill="#ffe3c8"/>' +
+      '<ellipse cx="29" cy="45" rx="3.6" ry="4.6" fill="#ffd8b8"/><ellipse cx="71" cy="45" rx="3.6" ry="4.6" fill="#ffd8b8"/>' +
+      '<path d="M29.5 39 C31 25 40 19 50 19 C60 19 69 25 70.5 39 C65 32 60 31 55 34 C52 30 48 30 45 34 C40 31 35 32 29.5 39Z" fill="' + hair + '"/>' +
+      '<path d="M37 58 C43 64 57 64 63 58 L67 67 C59 72 41 72 33 67Z" fill="' + hair + '"/>' +
+      '<ellipse cx="40" cy="44" rx="3.6" ry="4.6" fill="#2a2630"/><ellipse cx="60" cy="44" rx="3.6" ry="4.6" fill="#2a2630"/>' +
+      '<circle cx="38.7" cy="42.2" r="1.3" fill="#fff"/><circle cx="58.7" cy="42.2" r="1.3" fill="#fff"/>' +
+      '<path d="M45.8 50.4 Q50 53.2 54.2 50.4" fill="none" stroke="#8a4b45" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<ellipse cx="34.8" cy="49.5" rx="3.1" ry="1.7" fill="#ff9b9b" opacity=".45"/><ellipse cx="65.2" cy="49.5" rx="3.1" ry="1.7" fill="#ff9b9b" opacity=".45"/>';
+    if (lv >= 9) head += '<path d="M36.2 37.8 L44 39.2 M63.8 37.8 L56 39.2" stroke="#2a2630" stroke-width="1.5" stroke-linecap="round" opacity=".75"/>';
+
+    // 头顶装饰 / 仙气
+    let front = '';
+    if (lv >= 3) {
+      front += '<circle cx="50" cy="89" r="2.6" fill="#fff8dd" opacity=".95"/>';
+    }
+    if (lv >= 5) {
+      front += '<circle cx="80" cy="34" r="5.2" fill="' + a + '" opacity=".9"/><circle cx="79" cy="32" r="1.7" fill="#fff"/>';
+    }
+    if (lv >= 8) {
+      front += '<circle cx="20" cy="34" r="4.4" fill="' + a + '" opacity=".85"/><circle cx="19.4" cy="32.6" r="1.4" fill="#fff"/>';
+    }
+    if (lv === 11) {
+      front += '<path d="M50 30 l2.7 4.4 -2.7 4.4 -2.7 -4.4Z" fill="#fff4bd" opacity=".95"/><circle cx="50" cy="30" r="1.8" fill="#ffe27d"/>';
+    }
+
+    return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+      '<linearGradient id="rb' + lv + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + L.c1 + '"/><stop offset="1" stop-color="' + L.c2 + '"/></linearGradient>' +
+      '<radialGradient id="au' + lv + '" cx="50%" cy="48%" r="52%"><stop offset="0" stop-color="' + a + '" stop-opacity=".75"/><stop offset="1" stop-color="' + a + '" stop-opacity="0"/></radialGradient>' +
+      '</defs>' +
+      back + hairBack + body + head + ornament + front + '</svg>';
+  }
+
+  /* ============ 四、妖物立绘 ============ */
+  function enemySVG(type) {
+    if (type === 'imp') {
+      return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="eiBody" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#b59aff"/><stop offset=".55" stop-color="#8a66e8"/><stop offset="1" stop-color="#5d3fc0"/></radialGradient></defs>' +
+        '<path d="M18 57 C6 51 7 39 17 38 C18 45 23 48 29 50Z" fill="#7a5ed7"/><path d="M82 57 C94 51 93 39 83 38 C82 45 77 48 71 50Z" fill="#7a5ed7"/>' +
+        '<path d="M32 30 L26 9 L42 23Z" fill="#fff0c4" stroke="#d7b87c" stroke-width="1.5"/><path d="M68 30 L74 9 L58 23Z" fill="#fff0c4" stroke="#d7b87c" stroke-width="1.5"/>' +
+        '<circle cx="50" cy="56" r="32" fill="url(#eiBody)"/>' +
+        '<ellipse cx="50" cy="66" rx="20" ry="16" fill="#c4b2ff" opacity=".5"/>' +
+        '<ellipse cx="37" cy="52" rx="6" ry="7.2" fill="#fff"/><ellipse cx="63" cy="52" rx="6" ry="7.2" fill="#fff"/>' +
+        '<circle cx="38.5" cy="53" r="3.2" fill="#2b1d55"/><circle cx="61.5" cy="53" r="3.2" fill="#2b1d55"/>' +
+        '<circle cx="39.6" cy="51.8" r="1.1" fill="#fff"/><circle cx="62.6" cy="51.8" r="1.1" fill="#fff"/>' +
+        '<path d="M44 65 Q50 70 56 65" fill="#4a2b7a" stroke="#3c2265" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M46 65 l2 3 l2 -3 M51 65 l2 3 l2 -3" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>' +
+        '<circle cx="26" cy="64" r="4" fill="#ff94c8" opacity=".45"/><circle cx="73" cy="64" r="4" fill="#ff94c8" opacity=".45"/></svg>';
+    }
+    if (type === 'brute') {
+      return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="ebBody" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#ffb178"/><stop offset=".55" stop-color="#f36e52"/><stop offset="1" stop-color="#c43f37"/></radialGradient></defs>' +
+        '<circle cx="20" cy="74" r="11" fill="#e55140"/><circle cx="80" cy="74" r="11" fill="#e55140"/>' +
+        '<path d="M30 31 L19 10 L39 22Z" fill="#ffefc2" stroke="#d3a466" stroke-width="1.6"/><path d="M70 31 L81 10 L61 22Z" fill="#ffefc2" stroke="#d3a466" stroke-width="1.6"/>' +
+        '<circle cx="50" cy="55" r="33" fill="url(#ebBody)"/>' +
+        '<path d="M25 43 Q37 34 49 44 M75 43 Q63 34 51 44" fill="none" stroke="#7a2a22" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="37" cy="53" r="4.4" fill="#fff5d2"/><circle cx="63" cy="53" r="4.4" fill="#fff5d2"/><circle cx="38.2" cy="53.6" r="2.2" fill="#2a1920"/><circle cx="61.8" cy="53.6" r="2.2" fill="#2a1920"/>' +
+        '<path d="M40 66 Q50 72 60 66 Q54 75 50 75 Q46 75 40 66Z" fill="#6e2420"/><path d="M43 67 l3 5 l3 -5 M51 67 l3 5 l3 -5" fill="#fff5d8"/>' +
+        '<ellipse cx="28" cy="63" rx="4.5" ry="2.2" fill="#ffd26b" opacity=".55"/><ellipse cx="72" cy="63" rx="4.5" ry="2.2" fill="#ffd26b" opacity=".55"/></svg>';
+    }
+    if (type === 'shade') {
+      return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="esBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6656c8"/><stop offset=".6" stop-color="#40318f"/><stop offset="1" stop-color="#281f62"/></linearGradient></defs>' +
+        '<path d="M22 45 C22 22 36 9 50 9 C64 9 78 22 78 45 L82 70 L72 66 L70 86 L58 78 L50 94 L42 78 L30 86 L28 66 L18 70Z" fill="url(#esBody)" stroke="#9c8df0" stroke-width="1.5" opacity=".97"/>' +
+        '<path d="M34 32 Q40 22 46 25 Q43 33 48 37Z" fill="#ffbf66"/><path d="M66 32 Q60 22 54 25 Q57 33 52 37Z" fill="#ffbf66"/>' +
+        '<path d="M35 50 Q42 43 49 50 Q42 55 35 50Z" fill="#9cf4ff"/><path d="M51 50 Q58 43 65 50 Q58 55 51 50Z" fill="#9cf4ff"/>' +
+        '<circle cx="42" cy="50" r="2" fill="#143c66"/><circle cx="58" cy="50" r="2" fill="#143c66"/>' +
+        '<path d="M43 62 Q50 67 57 62" fill="none" stroke="#b8acff" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M28 40 Q50 34 72 40" fill="none" stroke="#8f7de8" stroke-width="2" opacity=".6"/>' +
+        '<circle cx="30" cy="80" r="2.2" fill="#b8a8ff" opacity=".55"/><circle cx="72" cy="74" r="1.8" fill="#b8a8ff" opacity=".5"/></svg>';
+    }
+    if (type === 'lord') {
+      return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="elBody" cx="42%" cy="28%" r="78%"><stop offset="0" stop-color="#a477ff"/><stop offset=".48" stop-color="#6b3ac8"/><stop offset="1" stop-color="#331859"/></radialGradient><linearGradient id="elGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2ae"/><stop offset="1" stop-color="#e59b28"/></linearGradient></defs>' +
+        '<g fill="none" stroke="#b68aff" stroke-width="2.2" opacity=".55" stroke-linecap="round"><path d="M14 54 Q4 44 10 32"/><path d="M86 54 Q96 44 90 32"/><path d="M22 82 Q11 80 8 70"/><path d="M78 82 Q89 80 92 70"/></g>' +
+        '<path d="M27 31 C18 18 24 7 34 11 C35 18 38 22 43 25Z" fill="url(#elGold)"/><path d="M73 31 C82 18 76 7 66 11 C65 18 62 22 57 25Z" fill="url(#elGold)"/>' +
+        '<path d="M36 22 L42 6 L50 16 L58 6 L64 22Z" fill="url(#elGold)" stroke="#fff5c8" stroke-width="1.2" stroke-linejoin="round"/><circle cx="50" cy="13" r="2.8" fill="#d64e55"/>' +
+        '<circle cx="50" cy="56" r="34" fill="url(#elBody)" stroke="#c6a1ff" stroke-width="1.4"/>' +
+        '<path d="M30 44 Q39 36 48 45" fill="none" stroke="#2b144f" stroke-width="3.6" stroke-linecap="round"/><path d="M52 45 Q61 36 70 44" fill="none" stroke="#2b144f" stroke-width="3.6" stroke-linecap="round"/>' +
+        '<ellipse cx="38" cy="54" rx="5.6" ry="5" fill="#ffe86e"/><ellipse cx="62" cy="54" rx="5.6" ry="5" fill="#ffe86e"/><rect x="36.8" y="51.8" width="2.4" height="4.8" rx="1.2" fill="#3b165a"/><rect x="60.8" y="51.8" width="2.4" height="4.8" rx="1.2" fill="#3b165a"/>' +
+        '<path d="M46 39 Q50 36 54 39" fill="none" stroke="#ffd869" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="50" cy="44" rx="2.3" ry="3.5" fill="#ffd869"/>' +
+        '<path d="M38 67 Q50 75 62 67 Q55 79 50 79 Q45 79 38 67Z" fill="#28133f"/><path d="M42 68 l3 6 l3 -6 M50 69 l3 5 l3 -5 M58 68 l2.5 5 2.5 -5" fill="none" stroke="#fff7dc" stroke-width="1.5" stroke-linejoin="round"/>' +
+        '<circle cx="25" cy="63" r="4.2" fill="#ff92ca" opacity=".38"/><circle cx="75" cy="63" r="4.2" fill="#ff92ca" opacity=".38"/>' +
+        '<path d="M28 88 Q50 98 72 88" fill="none" stroke="#ffd66d" stroke-width="2" opacity=".6" stroke-linecap="round"/></svg>';
+    }
+    // boss 黑风妖王
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="eboBody" cx="40%" cy="28%" r="76%"><stop offset="0" stop-color="#e07aa0"/><stop offset=".5" stop-color="#9c315f"/><stop offset="1" stop-color="#4a173d"/></radialGradient></defs>' +
+      '<path d="M12 44 C4 30 12 20 22 22 C24 34 30 40 38 44Z" fill="#5d214c" opacity=".9"/><path d="M88 44 C96 30 88 20 78 22 C76 34 70 40 62 44Z" fill="#5d214c" opacity=".9"/>' +
+      '<path d="M26 34 L16 6 L36 22Z" fill="#ffe8b2" stroke="#c59454" stroke-width="1.8"/><path d="M74 34 L84 6 L64 22Z" fill="#ffe8b2" stroke="#c59454" stroke-width="1.8"/>' +
+      '<path d="M35 24 L41 10 L50 18 L59 10 L65 24Z" fill="#ffd164" stroke="#fff1bd" stroke-width="1.3" stroke-linejoin="round"/><circle cx="50" cy="15" r="2.6" fill="#e3454f"/>' +
+      '<circle cx="50" cy="57" r="33" fill="url(#eboBody)" stroke="#e294b8" stroke-width="1.2"/>' +
+      '<path d="M25 46 Q38 36 49 47 M75 46 Q62 36 51 47" fill="none" stroke="#3b122f" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="37" cy="54" r="4.6" fill="#fff4c2"/><circle cx="63" cy="54" r="4.6" fill="#fff4c2"/><circle cx="38.5" cy="54.6" r="2.4" fill="#35101f"/><circle cx="61.5" cy="54.6" r="2.4" fill="#35101f"/>' +
+      '<path d="M36 67 Q50 76 64 67 Q56 81 50 81 Q44 81 36 67Z" fill="#3a122c"/><path d="M41 68 l3 6 l3 -6 M50 70 l3 6 l3 -6 M59 68 l2.5 5 2.5 -5" fill="#fff5d6"/>' +
+      '<circle cx="23" cy="64" r="2.8" fill="#ffd66d" opacity=".75"/><circle cx="77" cy="64" r="2.8" fill="#ffd66d" opacity=".75"/></svg>';
+  }
+
+  /* ============ 五、全局状态与舞台坐标 ============ */
+  let G = null;
+  let selectedIndex = -1;
+  let activeDrag = null;
+  let modalOpen = false;
+  let modalKind = null;
+  let soundOn = true;
+  let bannerTimer = null, toastTimer = null, modalTimer = null;
+  let lastTs = 0, unitSeq = 0, enemySeq = 0;
+
+  const stage = $('stage');
+  const boardEl = $('board');
+  const enemyLayer = $('enemyLayer');
+  const fxLayer = $('fxLayer');
+  const overlay = $('startOverlay');
+  const modalEl = $('modal');
+  const modalBody = $('modalBody');
+  const modalCloseBtn = $('modalClose');
+  const gateEl = $('gate');
+
+  function cellRectPx(idx) {
+    const cell = boardEl.querySelector('.cell[data-index="' + idx + '"]');
+    if (!cell) return null;
+    const r = cell.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width, h: r.height };
+  }
+  function pctToPx(xPct, yPct) {
+    const r = stage.getBoundingClientRect();
+    return { x: r.width * xPct / 100, y: r.height * yPct / 100 };
+  }
+  function lanePos(p) {
+    return { x: 90.5 - 81 * p, y: 15.5 + Math.sin(p * Math.PI * 2) * 3.6 };
+  }
+  function enemyPos(e) {
+    const p = lanePos(clamp(e.progress, 0, 1));
+    p.y += e.lateral || 0;
+    return p;
+  }
+  function buildLanePath() {
+    let d = '';
+    for (let i = 0; i <= 36; i++) {
+      const p = lanePos(i / 36);
+      d += (i === 0 ? 'M' : 'L') + p.x.toFixed(2) + ' ' + p.y.toFixed(2) + ' ';
+    }
+    $('lanePath').setAttribute('d', d);
+  }
+
+  /* ============ 六、状态初始化 ============ */
+  function loadBest() {
+    try {
+      const b = JSON.parse(localStorage.getItem(BEST_KEY) || '{}');
+      return { wave: clamp(Number(b.wave) || 0, 0, TOTAL_WAVES), level: clamp(Number(b.level) || 0, 0, MAX_LEVEL) };
+    } catch (e) { return { wave: 0, level: 0 }; }
+  }
+  function saveBest() {
+    if (!G) return;
+    try {
+      const b = loadBest(); let changed = false;
+      if (G.waveCleared > b.wave) { b.wave = G.waveCleared; changed = true; }
+      if (G.highest > b.level) { b.level = G.highest; changed = true; }
+      if (changed) localStorage.setItem(BEST_KEY, JSON.stringify(b));
+    } catch (e) { /* 忽略 */ }
+  }
+
+  function initGame() {
+    enemyLayer.innerHTML = ''; fxLayer.innerHTML = '';
+    stage.classList.remove('shake', 'banner-on', 'wave-on');
+    if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+    $('stageBanner').classList.remove('show');
+    selectedIndex = -1; activeDrag = null;
+    const board = new Array(CELLS).fill(null);
+    const locked = new Array(CELLS).fill(false);
+    for (let i = 12; i < 16; i++) locked[i] = true;
+    const spots = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]).slice(0, 4);
+    [0, 0, 1, 1].forEach(function (lv, i) {
+      board[spots[i]] = { lv: lv, cd: 0, id: ++unitSeq };
+    });
+    const discovered = new Array(LEVELS.length).fill(false);
+    discovered[0] = true; discovered[1] = true;
+    G = {
+      board: board, locked: locked, stones: 30, gateHp: 100, shieldTimer: 0,
+      swordIntent: 30, highest: 1, discovered: discovered, merges: 0, kills: 0,
+      wave: 0, waveCleared: 0, phase: 'ready', started: false, prepTimer: 0,
+      waveTime: 0, waveQueue: [], enemies: [], cd: { thunder: 0, lotus: 0 },
+      elapsed: 0, uiAccum: 0, debugPaused: false, waveEnding: false
+    };
+    overlay.hidden = false;
+    renderAll();
+  }
+
+  function isPlaying() {
+    return !!(G && G.started && G.phase !== 'won' && G.phase !== 'lost' && !modalOpen);
+  }
+  function lockedRemaining() { return G.locked.filter(Boolean).length; }
+  function expandCost() {
+    const unlocked = 4 - lockedRemaining();
+    return EXPAND_COSTS[Math.min(unlocked, EXPAND_COSTS.length - 1)];
+  }
+  function emptyActiveCells() {
+    const out = [];
+    for (let i = 0; i < CELLS; i++) if (!G.locked[i] && !G.board[i]) out.push(i);
+    return out;
+  }
+  function effectiveWave() {
+    if (G.phase === 'wave') return Math.max(1, G.wave);
+    if (G.phase === 'prep') return Math.min(TOTAL_WAVES, Math.max(1, G.wave + 1));
+    return 1;
+  }
+  function topRecruit() {
+    const w = effectiveWave();
+    return Math.min(8, Math.max(1, Math.floor((w - 1) * 0.8) + 1));
+  }
+  function randomRecruitLevel() {
+    const top = topRecruit(), decay = 0.62, w = []; let sum = 0;
+    for (let l = 0; l <= top; l++) { w[l] = Math.pow(decay, top - l); sum += w[l]; }
+    let r = Math.random() * sum;
+    for (let l = 0; l <= top; l++) { r -= w[l]; if (r <= 0) return l; }
+    return top;
+  }
+  function totalAtk() {
+    let s = 0;
+    for (let i = 0; i < CELLS; i++) if (G.board[i]) s += LEVELS[G.board[i].lv].atk;
+    return s;
+  }
+
+  /* ============ 七、渲染 ============ */
+  function tileHTMLCell(i, anim) {
+    anim = anim || {};
+    if (G.locked[i]) {
+      return '<div class="cell locked" data-index="' + i + '" role="gridcell" aria-label="云封仙地，需扩建解锁">' +
+        '<span class="lock-mist"></span><span class="lock-badge"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/></svg>云封</span></div>';
+    }
+    const u = G.board[i];
+    if (!u) {
+      return '<div class="cell empty" data-index="' + i + '" role="gridcell" tabindex="0" aria-label="空仙地，第 ' + (i + 1) + ' 格"></div>';
+    }
+    const L = LEVELS[u.lv];
+    const isSel = i === selectedIndex;
+    let cls = 'tile';
+    if (isSel) cls += ' selected';
+    if (u.lv >= 7) cls += ' lv-high';
+    if (anim.spawnAt === i) cls += ' spawn';
+    if (anim.mergeTo === i) cls += ' merged';
+    if (anim.moveTo === i) cls += ' moved';
+    if (anim.shakeAt === i) cls += ' shake';
+    return '<div class="cell" data-index="' + i + '" role="gridcell">' +
+      '<button type="button" class="' + cls + '" data-index="' + i + '" data-level="' + u.lv + '"' +
+      ' aria-label="' + L.name + '，战力 ' + L.power + '，第 ' + (i + 1) + ' 格' + (isSel ? '，已选中' : '') + '"' + (isSel ? ' aria-pressed="true"' : '') +
+      ' style="--c1:' + L.c1 + ';--c2:' + L.c2 + ';--accent:' + L.accent + ';--glow:' + L.accent + '">' +
+      '<span class="tile-tag">' + L.name + '</span>' +
+      '<span class="tile-art">' + discipleSVG(u.lv) + '</span>' +
+      '<span class="tile-power"><i></i><b>' + formatPower(L.power) + '</b></span>' +
+      '</button></div>';
+  }
+  function renderBoard(anim) {
+    anim = anim || {};
+    let html = '';
+    for (let i = 0; i < CELLS; i++) html += tileHTMLCell(i, anim);
+    boardEl.innerHTML = html;
+  }
+  function renderHud() {
+    if (!G) return;
+    let w = 1;
+    if (G.phase === 'wave') w = G.wave;
+    else if (G.phase === 'prep') w = Math.min(TOTAL_WAVES, Math.max(1, G.wave + 1));
+    $('hudWave').textContent = '第 ' + w + ' / ' + TOTAL_WAVES + ' 波';
+    const pct = clamp(G.gateHp, 0, 100);
+    const fill = $('gateFill');
+    fill.style.width = pct + '%';
+    fill.classList.toggle('low', G.gateHp <= 30);
+    $('hudGate').textContent = Math.max(0, Math.ceil(G.gateHp)) + ' / 100';
+    const stag = $('shieldTag');
+    if (G.shieldTimer > 0) { stag.hidden = false; stag.textContent = '护盾 ' + Math.ceil(G.shieldTimer) + 's'; }
+    else stag.hidden = true;
+    $('hudStones').textContent = fmtNum(G.stones);
+    $('campStones').textContent = fmtNum(G.stones);
+    $('intentNow').textContent = String(Math.floor(G.swordIntent));
+    $('intentFill').style.width = clamp(G.swordIntent, 0, 100) + '%';
+    gateEl.classList.toggle('shielded', G.shieldTimer > 0);
+  }
+  function renderSide() {
+    if (!G) return;
+    const playing = isPlaying();
+    const top = topRecruit();
+    $('recruitPool').textContent = LEVELS[top].name;
+    const empty = emptyActiveCells().length;
+    const recruitBtn = $('recruitBtn');
+    recruitBtn.disabled = !playing || G.stones < RECRUIT_COST || empty === 0;
+    recruitBtn.title = empty === 0 ? '仙府已住满，先合成或扩建仙地' : '花费 ' + RECRUIT_COST + ' 灵石招募一位随机境界弟子';
+
+    const rem = lockedRemaining();
+    const eCost = expandCost();
+    const expandBtn = $('expandBtn');
+    if (rem === 0) {
+      $('expandDesc').textContent = '仙地已全部解锁';
+      expandBtn.querySelector('.btn-copy b').textContent = '仙府已扩建';
+      expandBtn.querySelector('.btn-ico').textContent = '满';
+    } else {
+      $('expandDesc').textContent = eCost + ' 灵石 · 解锁云封仙地';
+      expandBtn.querySelector('.btn-copy b').textContent = '扩建仙府';
+      expandBtn.querySelector('.btn-ico').textContent = '扩';
+    }
+    expandBtn.disabled = !playing || rem === 0 || G.stones < eCost;
+
+    const hasEnemy = G.enemies.length > 0;
+    const th = $('spellThunder'), lo = $('spellLotus'), sw = $('spellSword');
+    th.disabled = !playing || G.cd.thunder > 0 || !hasEnemy;
+    th.classList.toggle('cooling', G.cd.thunder > 0);
+    $('thunderState').textContent = G.cd.thunder > 0 ? Math.ceil(G.cd.thunder) + 's' : (hasEnemy ? '就绪' : '待敌');
+
+    lo.disabled = !playing || G.cd.lotus > 0;
+    lo.classList.toggle('cooling', G.cd.lotus > 0);
+    $('lotusState').textContent = G.cd.lotus > 0 ? Math.ceil(G.cd.lotus) + 's' : '就绪';
+
+    const swordFull = G.swordIntent >= 100;
+    sw.disabled = !playing || !swordFull || !hasEnemy;
+    sw.classList.toggle('ready', swordFull);
+    sw.classList.toggle('cooling', !swordFull);
+    $('swordState').textContent = !swordFull ? Math.floor(G.swordIntent) + '/100' : (hasEnemy ? '可施展' : '待敌');
+
+    $('codexBest').textContent = '已修至：' + LEVELS[G.highest].name;
+    const chips = $('realmTrack').children;
+    for (let i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('reached', i <= G.highest);
+      chips[i].classList.toggle('current', i === G.highest);
+    }
+  }
+  function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
+  function renderWaveTip() {
+    if (!G) return;
+    const el = $('waveTip');
+    stage.classList.toggle('wave-on', G.started && G.phase === 'wave');
+    let text = '';
+    if (!G.started) text = '点击开始守山 · 先合成两位凡人试试';
+    else if (G.phase === 'prep') {
+      const nw = Math.min(TOTAL_WAVES, Math.max(1, G.wave + 1));
+      text = '备战中 · 第 ' + nw + ' 波将在 ' + Math.max(0, Math.ceil(G.prepTimer)) + ' 秒后来袭 · 可先合修布阵';
+    } else if (G.phase === 'wave') {
+      const left = G.enemies.length + G.waveQueue.length;
+      text = '第 ' + G.wave + ' 波 · ' + WAVE_TITLES[G.wave - 1] + ' · 妖物剩 ' + left;
+    } else if (G.phase === 'won') text = '十波妖潮尽退 · 仙府安然';
+    else if (G.phase === 'lost') text = '山门失守 · 重整旗鼓再守一世';
+    else text = '点击开始守山';
+    setText(el, text);
+  }
+  function buildRealmTrack() {
+    let html = '';
+    LEVELS.forEach(function (L, i) {
+      html += '<span class="realm-chip" data-level="' + i + '" style="--c1:' + L.c1 + ';--c2:' + L.c2 + '">' + L.short + '</span>';
+    });
+    $('realmTrack').innerHTML = html;
+  }
+  function renderAll(anim) {
+    renderBoard(anim);
+    renderHud();
+    renderSide();
+    renderWaveTip();
+  }
+  function tickUI(dt) {
+    G.uiAccum += dt;
+    if (G.uiAccum >= 0.1) {
+      G.uiAccum = 0;
+      renderHud();
+      renderSide();
+      renderWaveTip();
+    }
+  }
+
+  /* ============ 八、提示 / 横幅 / 弹窗 ============ */
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+  function showBanner(kicker, title, sub, dur) {
+    $('sbKicker').textContent = kicker;
+    $('sbTitle').textContent = title;
+    $('sbSub').textContent = sub || '';
+    const el = $('stageBanner');
+    stage.classList.add('banner-on');
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () {
+      el.classList.remove('show');
+      stage.classList.remove('banner-on');
+      bannerTimer = null;
+    }, dur || 1500);
+  }
+  function openModal(kind, html, opts) {
+    opts = opts || {};
+    modalKind = kind; modalOpen = true;
+    modalBody.innerHTML = html;
+    modalCloseBtn.hidden = opts.closable === false;
+    modalEl.hidden = false; modalEl.classList.remove('open');
+    clearTimeout(modalTimer);
+    requestAnimationFrame(function () {
+      modalEl.classList.add('open');
+      if (opts.closable !== false) {
+        const primary = modalBody.querySelector('.btn');
+        if (primary) { try { primary.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ } }
+      }
+    });
+  }
+  function closeModalImmediate() {
+    modalOpen = false; modalKind = null; clearTimeout(modalTimer);
+    modalEl.classList.remove('open'); modalEl.hidden = true;
+  }
+  function closeModal() {
+    if (!modalOpen) return;
+    modalOpen = false; modalKind = null;
+    modalEl.classList.remove('open');
+    clearTimeout(modalTimer);
+    modalTimer = setTimeout(function () { if (!modalOpen) modalEl.hidden = true; }, 210);
+  }
+  function openHelpModal() {
+    openModal('help',
+      '<span class="modal-kicker">守山指南</span>' +
+      '<h2 id="modalTitle">凡人也配守仙府？</h2>' +
+      '<p class="modal-lede">一座浮空小岛，一群 Q 版弟子，十波妖潮将至。合修破境、御剑守山，把破院子守成第一仙府。</p>' +
+      '<ul class="rules">' +
+      '<li><span>壹</span><div><b>合修破境</b>拖动或点选两位同境界弟子即可合体，升到更高一境；境界越高战力越强，还会回复灵石与剑意。</div></li>' +
+      '<li><span>贰</span><div><b>自动斩妖</b>弟子会自动御剑攻击最靠近山门的妖物。妖物走到「镇仙山门」会扣除山门气血，气血归零则失守。</div></li>' +
+      '<li><span>叁</span><div><b>招募与扩建</b>花灵石招募随机境界的弟子；扩建仙府可解锁被云雾封住的仙地，多一个落子位置。可招弟子的最高境界会随波次提高。</div></li>' +
+      '<li><span>肆</span><div><b>守山法术</b>引雷诀：全体伤害并眩晕；青莲护道：回复山门气血并展开护盾；万剑归宗：剑意攒满 100 后全体爆发。合修、击杀与清波都会积攒剑意。</div></li>' +
+      '<li><span>伍</span><div><b>十波妖潮</b>第 5 波有黑风妖王，第 10 波是九霄魔尊。撑过十波即守山成功。开局先合出「筑基期」会更稳。</div></li>' +
+      '</ul>' +
+      '<div class="modal-actions"><button class="btn btn-primary" type="button" data-action="close">继续守山</button></div>',
+      { closable: true });
+  }
+  function openRestartModal() {
+    openModal('restart',
+      '<span class="modal-kicker">重开仙府</span>' +
+      '<h2 id="modalTitle">确定重新开始？</h2>' +
+      '<p class="modal-lede">当前波次、弟子、灵石与剑意都会重置，历史最佳记录仍会保留。</p>' +
+      '<div class="modal-actions"><button class="btn btn-ghost" type="button" data-action="close">继续守山</button><button class="btn btn-danger" type="button" data-action="new-game">重新开始</button></div>',
+      { closable: true });
+  }
+  function openWinModal() {
+    const b = loadBest();
+    openModal('win',
+      '<div class="win-crest" aria-hidden="true">胜</div>' +
+      '<span class="modal-kicker">十波妖潮尽退 · 九霄魔尊伏诛</span>' +
+      '<h2 id="modalTitle">仙府守住了！</h2>' +
+      '<p class="modal-lede">从一座云雾里的浮空小岛，到妖邪不敢近前的仙府，这一世守得漂亮。</p>' +
+      '<div class="result-grid">' +
+      '<div><small>守山波次</small><b>' + TOTAL_WAVES + ' / ' + TOTAL_WAVES + '</b></div>' +
+      '<div><small>最高境界</small><b>' + LEVELS[G.highest].name + '</b></div>' +
+      '<div><small>合修次数</small><b>' + G.merges + '</b></div>' +
+      '<div><small>击败妖物</small><b>' + G.kills + '</b></div>' +
+      '<div><small>山门气血</small><b>' + Math.max(0, Math.ceil(G.gateHp)) + ' / 100</b></div>' +
+      '<div><small>守山用时</small><b>' + formatTime(G.elapsed) + '</b></div>' +
+      '</div>' +
+      '<p class="result-best">历史最佳：守至第 ' + Math.max(1, b.wave) + ' 波 · 最高境界「' + LEVELS[Math.max(b.level || 0, G.highest)].name + '」</p>' +
+      '<div class="modal-actions"><button class="btn btn-primary" type="button" data-action="new-game">再守一世</button><button class="btn btn-ghost" type="button" data-action="close">留在仙府看看</button></div>',
+      { closable: true });
+  }
+  function openLoseModal() {
+    const b = loadBest();
+    const reached = Math.min(TOTAL_WAVES, Math.max(1, G.waveCleared + 1));
+    openModal('lose',
+      '<div class="lose-crest" aria-hidden="true">憾</div>' +
+      '<span class="modal-kicker">山门失守</span>' +
+      '<h2 id="modalTitle">妖潮攻破了山门</h2>' +
+      '<p class="modal-lede">止步第 ' + reached + ' 波 · 最高境界「' + LEVELS[G.highest].name + '」。合修布阵再稳一点，下一世定能守住。</p>' +
+      '<div class="result-grid">' +
+      '<div><small>已守波次</small><b>' + G.waveCleared + ' / ' + TOTAL_WAVES + '</b></div>' +
+      '<div><small>最高境界</small><b>' + LEVELS[G.highest].name + '</b></div>' +
+      '<div><small>合修次数</small><b>' + G.merges + '</b></div>' +
+      '<div><small>击败妖物</small><b>' + G.kills + '</b></div>' +
+      '<div><small>镇守用时</small><b>' + formatTime(G.elapsed) + '</b></div>' +
+      '<div><small>历史最佳波次</small><b>第 ' + Math.max(1, b.wave) + ' 波</b></div>' +
+      '</div>' +
+      '<div class="modal-actions"><button class="btn btn-primary" type="button" data-action="new-game">重整旗鼓</button></div>',
+      { closable: false });
+  }
+  function handleModalAction(act) {
+    if (act === 'backdrop' || act === 'close') {
+      if (modalKind === 'help' || modalKind === 'restart' || modalKind === 'win') closeModal();
+      return;
+    }
+    if (act === 'new-game') {
+      closeModalImmediate();
+      initGame();
+      showToast('仙府重开 · 点击「开始守山」再战一世');
+      return;
+    }
+  }
+
+  /* ============ 九、游戏核心 ============ */
+  function beginGame() {
+    if (!G || G.started || G.phase !== 'ready') return;
+    G.started = true; G.phase = 'prep'; G.prepTimer = 2.8; G.wave = 0; G.uiAccum = 0;
+    overlay.hidden = true;
+    Sfx.setEnabled(soundOn);
+    Sfx.recruit();
+    showBanner('仙府开门', '第 1 波即将来袭', '先合修布阵 · 撑过十波妖潮', 1500);
+    showToast('仙府开门！先合出「筑基期」，准备迎战第 1 波');
+    renderAll();
+  }
+
+  function addIntent(n) {
+    if (!G) return;
+    const prev = G.swordIntent;
+    G.swordIntent = clamp(G.swordIntent + n, 0, 100);
+    if (prev < 100 && G.swordIntent >= 100 && !MANUAL) {
+      showToast('剑意已满！可施展「万剑归宗」');
+      Sfx.intentReady();
+    }
+  }
+
+  function mergeUnits(from, to) {
+    if (!G || !isPlaying()) return false;
+    const u = G.board[from], v = G.board[to];
+    if (!u || !v || u.lv !== v.lv) return false;
+    const lv = u.lv, nl = lv + 1;
+    if (nl > MAX_LEVEL) {
+      Sfx.error(); showToast('已是「道祖」之境，无法再向上合修');
+      renderBoard(); renderSide();
+      return false;
+    }
+    const fromPos = cellRectPx(from), toPos = cellRectPx(to);
+    G.board[to] = { lv: nl, cd: 0, id: ++unitSeq };
+    G.board[from] = null;
+    selectedIndex = -1;
+    G.merges++;
+    const prevHighest = G.highest;
+    const reward = 4 + nl;
+    G.stones += reward;
+    G.discovered[nl] = true;
+    if (nl > G.highest) G.highest = nl;
+    addIntent(18);
+    Sfx.merge(nl);
+    renderAll({ mergeTo: to });
+    if (!MANUAL && fromPos && toPos) playMergeFX(fromPos, toPos, nl, reward);
+    if (nl > prevHighest) {
+      showBanner('境界突破', LEVELS[nl].name, BREAK_SUBS[nl] || '', 1500);
+      Sfx.breakthrough(nl);
+      if (nl === MAX_LEVEL) { showToast('道祖现世！万法归一，妖邪退散！'); }
+    }
+    saveBest();
+    return true;
+  }
+
+  function moveUnit(from, to) {
+    if (!G || !isPlaying()) return false;
+    if (!G.board[from] || G.board[to] || G.locked[to] || G.locked[from]) return false;
+    G.board[to] = G.board[from];
+    G.board[from] = null;
+    selectedIndex = -1;
+    Sfx.move();
+    renderAll({ moveTo: to });
+    return true;
+  }
+
+  function recruit() {
+    if (!G || !isPlaying()) return false;
+    if (G.stones < RECRUIT_COST) { Sfx.error(); showToast('灵石不足，先守住这一波攒点灵石'); return false; }
+    const empty = emptyActiveCells();
+    if (!empty.length) { Sfx.error(); showToast('仙府已住满，先合修或扩建仙地'); return false; }
+    const idx = empty[randInt(empty.length)];
+    const lv = randomRecruitLevel();
+    G.stones -= RECRUIT_COST;
+    G.board[idx] = { lv: lv, cd: 0, id: ++unitSeq };
+    G.discovered[lv] = true;
+    const prevHighest = G.highest;
+    if (lv > G.highest) G.highest = lv;
+    Sfx.recruit();
+    renderAll({ spawnAt: idx });
+    if (!MANUAL) playSpawnFX(idx);
+    if (lv > prevHighest) showToast('新弟子「' + LEVELS[lv].name + '」入门，最高境界提升！');
+    saveBest();
+    return true;
+  }
+
+  function expand() {
+    if (!G || !isPlaying()) return false;
+    const rem = lockedRemaining();
+    if (rem === 0) { showToast('仙府仙地已全部解锁'); return false; }
+    const cost = expandCost();
+    if (G.stones < cost) { Sfx.error(); showToast('灵石不足，扩建还需 ' + (cost - G.stones) + ' 灵石'); return false; }
+    const idx = G.locked.findIndex(Boolean);
+    if (idx < 0) return false;
+    G.stones -= cost;
+    G.locked[idx] = false;
+    Sfx.expand();
+    renderAll({ spawnAt: idx });
+    if (!MANUAL) playSpawnFX(idx);
+    showToast('仙地解锁！又多了一处落脚的地方');
+    return true;
+  }
+
+  function handleTileTap(idx) {
+    if (!isPlaying()) return;
+    if (G.locked[idx]) { showToast('这块仙地还被云雾封着，点右侧「扩建仙府」解锁'); return; }
+    const u = G.board[idx];
+    if (!u) {
+      if (selectedIndex >= 0 && G.board[selectedIndex]) { moveUnit(selectedIndex, idx); }
+      return;
+    }
+    if (selectedIndex === -1) {
+      selectedIndex = idx; Sfx.select(u.lv); renderBoard(); renderSide();
+      return;
+    }
+    if (selectedIndex === idx) {
+      selectedIndex = -1; Sfx.tap(); renderBoard(); renderSide();
+      return;
+    }
+    const prev = G.board[selectedIndex];
+    if (prev && prev.lv === u.lv) {
+      const from = selectedIndex; selectedIndex = -1;
+      mergeUnits(from, idx);
+    } else {
+      selectedIndex = idx; Sfx.select(u.lv); renderBoard(); renderSide();
+    }
+  }
+  function handleCellTap(idx) {
+    if (!isPlaying()) return;
+    if (G.locked[idx]) { showToast('这块仙地还被云雾封着，点右侧「扩建仙府」解锁'); return; }
+    if (selectedIndex >= 0 && !G.board[idx]) moveUnit(selectedIndex, idx);
+  }
+
+  /* ---- 波次与敌人 ---- */
+  function buildWaveQueue(n) {
+    const groups = WAVE_GROUPS[n - 1] || [];
+    const q = [];
+    groups.forEach(function (g) {
+      const base = ENEMY_BASE[g.type];
+      for (let i = 0; i < g.count; i++) {
+        q.push({
+          t: (g.delay || 0) + i * (g.gap || 1), type: g.type, name: base.name,
+          hp: g.hp != null ? g.hp : base.hp, speed: g.speed != null ? g.speed : base.speed,
+          damage: g.damage != null ? g.damage : base.damage, loot: g.loot != null ? g.loot : base.loot,
+          boss: !!base.boss
+        });
+      }
+    });
+    q.sort(function (a, b) { return a.t - b.t; });
+    return q;
+  }
+  function createEnemyDOM(e) {
+    const el = document.createElement('div');
+    el.className = 'enemy type-' + e.type + (e.boss ? ' boss' : '') + (e.type === 'lord' ? ' lord' : '') + ' spawn-in';
+    el.dataset.id = e.id;
+    el.innerHTML = (e.boss ? '<span class="e-name">' + e.name + '</span>' : '') +
+      '<div class="e-body">' + enemySVG(e.type) + '</div><div class="e-hp"><i></i></div>';
+    e.el = el; e.hpEl = el.querySelector('.e-hp i');
+    updateEnemyDom(e);
+    enemyLayer.appendChild(el);
+    setTimeout(function () { if (el.isConnected) el.classList.remove('spawn-in'); }, 360);
+  }
+  function updateEnemyDom(e) {
+    if (!e.el) return;
+    const p = enemyPos(e);
+    e.el.style.left = p.x + '%'; e.el.style.top = p.y + '%';
+    if (e.hpEl) e.hpEl.style.width = Math.max(0, Math.min(100, e.hp / e.maxHp * 100)) + '%';
+  }
+  function spawnEnemy(spec) {
+    const e = {
+      id: ++enemySeq, type: spec.type, name: spec.name, hp: spec.hp, maxHp: spec.hp,
+      speed: spec.speed, damage: spec.damage, loot: spec.loot, boss: spec.boss,
+      progress: 0, stun: 0, lateral: ((enemySeq % 3) - 1) * 1.05, dead: false,
+      el: null, hpEl: null, hitTimer: null
+    };
+    G.enemies.push(e);
+    if (!MANUAL) createEnemyDOM(e);
+    return e;
+  }
+  function startWave(n) {
+    if (!G || G.phase === 'won' || G.phase === 'lost') return;
+    G.wave = n; G.phase = 'wave'; G.waveTime = 0; G.waveQueue = buildWaveQueue(n); G.waveEnding = false; G.uiAccum = 0;
+    const boss = WAVE_GROUPS[n - 1].some(function (g) { return g.type === 'boss' || g.type === 'lord'; });
+    showBanner('第 ' + n + ' 波', WAVE_TITLES[n - 1], n === TOTAL_WAVES ? '九霄魔尊降临！' : (boss ? '黑风妖王现身！' : '妖潮来袭'), boss ? 1900 : 1350);
+    Sfx.wave(n, boss);
+    renderAll();
+  }
+  function flashEnemyDom(e) {
+    if (!e.el || !e.el.isConnected) return;
+    e.el.classList.add('hit');
+    clearTimeout(e.hitTimer);
+    e.hitTimer = setTimeout(function () { if (e.el) e.el.classList.remove('hit'); }, 90);
+  }
+  function showFloatPct(x, y, text, cls, color) {
+    if (MANUAL) return;
+    if (fxLayer.childElementCount > 95) return;
+    const el = document.createElement('span');
+    el.className = 'fx-num ' + (cls || '');
+    el.style.left = x + '%'; el.style.top = y + '%';
+    if (color) el.style.color = color;
+    el.textContent = text;
+    fxLayer.appendChild(el);
+    setTimeout(function () { el.remove(); }, 760);
+  }
+  function damageEnemy(e, dmg, opts) {
+    opts = opts || {};
+    if (!e || e.dead) return;
+    e.hp -= dmg;
+    if (!MANUAL) {
+      if (e.hpEl) e.hpEl.style.width = Math.max(0, Math.min(100, e.hp / e.maxHp * 100)) + '%';
+      flashEnemyDom(e);
+      if (!opts.silent) {
+        const p = enemyPos(e);
+        showFloatPct(p.x + (Math.random() * 2.4 - 1.2), p.y - 2.6, '-' + Math.round(dmg), dmg >= 60 ? 'big' : '', opts.color || '#fff');
+      }
+    }
+    if (e.hp <= 0) killEnemy(e);
+  }
+  function spawnPoofAt(p, color) {
+    if (MANUAL) return;
+    const el = document.createElement('span');
+    el.className = 'fx-poof';
+    el.style.left = p.x + '%'; el.style.top = p.y + '%';
+    if (color) el.style.background = 'radial-gradient(circle,' + color + ',rgba(255,255,255,.5) 58%,transparent 74%)';
+    fxLayer.appendChild(el);
+    setTimeout(function () { el.remove(); }, 440);
+  }
+  function killEnemy(e) {
+    if (!e || e.dead) return;
+    e.dead = true;
+    const idx = G.enemies.indexOf(e); if (idx >= 0) G.enemies.splice(idx, 1);
+    G.kills++;
+    G.stones += e.loot;
+    addIntent(e.boss ? 5 : 0.5);
+    if (!MANUAL) {
+      const p = enemyPos(e);
+      showFloatPct(p.x, p.y - 3, '+' + e.loot + ' 灵石', 'loot');
+      spawnPoofAt(p, e.boss ? '#ffe4a3' : 'rgba(225,214,255,.95)');
+      if (e.el) {
+        const el = e.el; el.classList.remove('spawn-in'); el.classList.add('dead');
+        setTimeout(function () { el.remove(); }, 330);
+      }
+      Sfx.enemyDie(e.boss);
+      if (e.boss) showToast(e.name + ' 已伏诛！灵石 +' + e.loot);
+    }
+    renderHud();
+  }
+  function damageGate(amount) {
+    if (!G || G.phase === 'won' || G.phase === 'lost') return;
+    let dmg = amount;
+    if (G.shieldTimer > 0) dmg = Math.max(1, Math.round(amount * 0.35));
+    G.gateHp = Math.max(0, G.gateHp - dmg);
+    if (!MANUAL) {
+      gateEl.classList.remove('hit'); void gateEl.offsetWidth; gateEl.classList.add('hit');
+      stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
+      showFloatPct(8.2, 27, '-' + dmg, 'gate');
+      Sfx.gateHit();
+      setTimeout(function () { gateEl.classList.remove('hit'); }, 220);
+      setTimeout(function () { stage.classList.remove('shake'); }, 320);
+    }
+    renderHud();
+    if (G.gateHp <= 0) loseGame();
+  }
+  function reachGate(e) {
+    if (!e || e.dead) return;
+    e.dead = true;
+    const idx = G.enemies.indexOf(e); if (idx >= 0) G.enemies.splice(idx, 1);
+    if (!MANUAL && e.el) {
+      const el = e.el; el.classList.add('dead');
+      setTimeout(function () { el.remove(); }, 300);
+    }
+    damageGate(e.damage);
+  }
+  function onWaveCleared() {
+    const n = G.wave;
+    const reward = 26 + n * 10;
+    G.stones += reward;
+    const healed = Math.min(100 - G.gateHp, 2);
+    if (healed > 0) G.gateHp += healed;
+    addIntent(10);
+    G.waveCleared = Math.max(G.waveCleared, n);
+    saveBest();
+    Sfx.waveClear();
+    if (n >= TOTAL_WAVES) { winGame(); return; }
+    G.phase = 'prep'; G.prepTimer = 3.2; G.waveQueue = []; G.waveTime = 0;
+    showBanner('妖潮已退', '第 ' + n + ' 波守住了', '灵石 +' + reward + (healed > 0 ? ' · 山门回复 ' + healed : '') + ' · 休整 3 秒', 1700);
+    showToast('第 ' + n + ' 波已清 · 灵石 +' + reward + (healed > 0 ? '，山门回复 ' + healed + ' 气血' : ''));
+    renderAll();
+  }
+  function winGame() {
+    G.phase = 'won'; G.waveCleared = TOTAL_WAVES;
+    saveBest();
+    Sfx.win();
+    renderAll();
+    openWinModal();
+  }
+  function loseGame() {
+    if (G.phase === 'lost' || G.phase === 'won') return;
+    G.phase = 'lost';
+    saveBest();
+    Sfx.lose();
+    renderAll();
+    openLoseModal();
+  }
+
+  /* ---- 弟子攻击 ---- */
+  function unitAttack(idx, u, target) {
+    const L = LEVELS[u.lv];
+    const dmg = L.atk;
+    if (!MANUAL) playProjectile(idx, target, L);
+    let others = null;
+    if (L.splash > 0) others = G.enemies.filter(function (e) { return e !== target && !e.dead; }).slice(0, 2);
+    if (others && others.length) {
+      for (let i = 0; i < others.length; i++) {
+        if (!others[i].dead) damageEnemy(others[i], Math.round(dmg * L.splash), { silent: true, color: L.accent });
+      }
+    }
+    damageEnemy(target, dmg, { color: L.accent });
+    Sfx.attack(u.lv);
+  }
+
+  /* ---- 法术 ---- */
+  function castSpell(name) {
+    if (!G || !isPlaying()) return false;
+    if (name === 'thunder') {
+      if (G.cd.thunder > 0) { Sfx.error(); showToast('引雷诀冷却中，还需 ' + Math.ceil(G.cd.thunder) + ' 秒'); return false; }
+      if (!G.enemies.length) { showToast('妖物尚未现身，引雷诀先留着'); return false; }
+      G.cd.thunder = 10;
+      const dmg = Math.round(46 + Math.max(1, G.wave) * 18 + totalAtk() * 0.9);
+      const list = G.enemies.slice();
+      if (!MANUAL) playThunderFX(list);
+      list.forEach(function (e) { if (!e.dead) { e.stun = Math.max(e.stun, 0.8); damageEnemy(e, dmg, { silent: true, color: '#cfc2ff' }); } });
+      Sfx.thunder();
+      showToast('引雷诀 · 雷罚落下，妖物眩晕');
+      renderAll();
+      return true;
+    }
+    if (name === 'lotus') {
+      if (G.cd.lotus > 0) { Sfx.error(); showToast('青莲护道冷却中，还需 ' + Math.ceil(G.cd.lotus) + ' 秒'); return false; }
+      G.cd.lotus = 18;
+      const healed = Math.min(100 - G.gateHp, 14);
+      G.gateHp = Math.min(100, G.gateHp + 14);
+      G.shieldTimer = Math.max(G.shieldTimer, 6);
+      if (!MANUAL) playLotusFX(healed);
+      Sfx.lotus();
+      showToast('青莲护道 · 山门回复 ' + Math.round(healed) + ' 气血，展开 6 秒护盾');
+      renderAll();
+      return true;
+    }
+    if (name === 'sword') {
+      if (G.swordIntent < 100) { Sfx.error(); showToast('剑意未满（' + Math.floor(G.swordIntent) + '/100）'); return false; }
+      if (!G.enemies.length) { showToast('妖物还没来，剑意先留着'); return false; }
+      G.swordIntent = 0;
+      const dmg = Math.round(240 + Math.max(1, G.wave) * 30 + totalAtk() * 2.6);
+      const list = G.enemies.slice();
+      if (!MANUAL) playSwordFX(list);
+      list.forEach(function (e) { if (!e.dead) { e.stun = Math.max(e.stun, 1.3); damageEnemy(e, dmg, { silent: true, color: '#ffe8a1' }); } });
+      Sfx.sword();
+      showToast('万剑归宗 · 剑意化雨，万剑齐发！');
+      renderAll();
+      return true;
+    }
+    return false;
+  }
+
+  /* ============ 十、核心更新循环 ============ */
+  function update(dt) {
+    if (!G || !G.started || G.phase === 'won' || G.phase === 'lost') return;
+    if (dt <= 0) return;
+    G.elapsed += dt;
+    if (G.shieldTimer > 0) G.shieldTimer = Math.max(0, G.shieldTimer - dt);
+    if (G.cd.thunder > 0) G.cd.thunder = Math.max(0, G.cd.thunder - dt);
+    if (G.cd.lotus > 0) G.cd.lotus = Math.max(0, G.cd.lotus - dt);
+
+    if (G.phase === 'prep') {
+      G.prepTimer -= dt;
+      if (G.prepTimer <= 0) startWave(Math.min(TOTAL_WAVES, G.wave + 1));
+      tickUI(dt);
+      return;
+    }
+    if (G.phase !== 'wave') return;
+
+    G.waveTime += dt;
+    while (G.waveQueue.length && G.waveQueue[0].t <= G.waveTime) {
+      spawnEnemy(G.waveQueue.shift());
+    }
+
+    // 妖物前行
+    const snapshot = G.enemies.slice();
+    for (let i = 0; i < snapshot.length; i++) {
+      const e = snapshot[i];
+      if (e.dead) continue;
+      if (e.stun > 0) e.stun = Math.max(0, e.stun - dt);
+      else e.progress += e.speed * dt;
+      if (e.progress >= 1) { reachGate(e); if (G.phase === 'lost') { tickUI(dt); return; } continue; }
+      if (!MANUAL) updateEnemyDom(e);
+    }
+
+    // 弟子自动攻击
+    if (G.enemies.length) {
+      for (let i = 0; i < CELLS; i++) {
+        const u = G.board[i];
+        if (!u) continue;
+        u.cd -= dt;
+        if (u.cd <= 0) {
+          let target = null;
+          for (let k = 0; k < G.enemies.length; k++) {
+            const e = G.enemies[k];
+            if (!e.dead && (!target || e.progress > target.progress)) target = e;
+          }
+          if (target) {
+            unitAttack(i, u, target);
+            u.cd = attackInterval(u.lv);
+            if (G.phase === 'lost') { tickUI(dt); return; }
+          } else {
+            u.cd = 0;
+          }
+        }
+      }
+    } else {
+      for (let i = 0; i < CELLS; i++) if (G.board[i]) G.board[i].cd = 0;
+    }
+
+    // 清波检查
+    if (!G.waveEnding && G.waveQueue.length === 0 && G.enemies.length === 0 && G.phase === 'wave') {
+      G.waveEnding = true;
+      onWaveCleared();
+      G.waveEnding = false;
+    }
+    tickUI(dt);
+  }
+
+  /* ============ 十一、视觉特效 ============ */
+  function fxCap() { return fxLayer.childElementCount > 95; }
+  function playProjectile(idx, enemy, L) {
+    if (fxCap()) return;
+    const from = cellRectPx(idx); if (!from) return;
+    const p = enemyPos(enemy); const to = pctToPx(p.x, p.y);
+    const el = document.createElement('span');
+    el.className = 'fx-sword';
+    el.style.left = from.x + 'px'; el.style.top = from.y + 'px';
+    el.style.setProperty('--accent', L.accent);
+    el.style.setProperty('--dx', (to.x - from.x) + 'px');
+    el.style.setProperty('--dy', (to.y - from.y) + 'px');
+    el.style.setProperty('--dur', (0.17 + Math.min(0.08, L.atk * 0.0001 + 0.1 * (enemy.boss ? 0.2 : 0))).toFixed(2) + 's');
+    fxLayer.appendChild(el);
+    setTimeout(function () { el.remove(); }, 310);
+  }
+  function playMergeFX(fromPos, toPos, nl, reward) {
+    if (fxCap()) return;
+    const L = LEVELS[nl];
+    // 光球从原格飞向目标格
+    const orb = document.createElement('span');
+    orb.className = 'fx-sword';
+    orb.style.left = fromPos.x + 'px'; orb.style.top = fromPos.y + 'px';
+    orb.style.setProperty('--accent', L.accent);
+    orb.style.setProperty('--dx', (toPos.x - fromPos.x) + 'px');
+    orb.style.setProperty('--dy', (toPos.y - fromPos.y) + 'px');
+    orb.style.setProperty('--dur', '0.22s');
+    fxLayer.appendChild(orb);
+    setTimeout(function () { orb.remove(); }, 280);
+
+    const ring = document.createElement('span');
+    ring.className = 'fx-ring'; ring.style.left = toPos.x + 'px'; ring.style.top = toPos.y + 'px';
+    ring.style.setProperty('--accent', L.accent);
+    fxLayer.appendChild(ring);
+    setTimeout(function () { ring.remove(); }, 600);
+
+    for (let i = 0; i < 10; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'fx-spark';
+      const ang = Math.random() * Math.PI * 2, dist = 26 + Math.random() * 34;
+      sp.style.left = toPos.x + 'px'; sp.style.top = toPos.y + 'px';
+      sp.style.setProperty('--accent', i % 3 === 0 ? '#fff4c8' : L.accent);
+      sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      sp.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+      fxLayer.appendChild(sp);
+      (function (el) { setTimeout(function () { el.remove(); }, 660); })(sp);
+    }
+    const label = document.createElement('span');
+    label.className = 'fx-merge-label';
+    label.style.left = toPos.x + 'px'; label.style.top = Math.max(26, toPos.y - 12) + 'px';
+    label.textContent = '合修 · ' + L.name;
+    fxLayer.appendChild(label);
+    setTimeout(function () { label.remove(); }, 1000);
+
+    const fl = document.createElement('span');
+    fl.className = 'fx-num loot';
+    fl.style.left = (toPos.x / stage.clientWidth * 100) + '%';
+    fl.style.top = ((toPos.y + 8) / stage.clientHeight * 100) + '%';
+    fl.textContent = '+' + reward + ' 灵石';
+    fxLayer.appendChild(fl);
+    setTimeout(function () { fl.remove(); }, 800);
+  }
+  function playSpawnFX(idx) {
+    if (fxCap()) return;
+    const p = cellRectPx(idx); if (!p) return;
+    const ring = document.createElement('span');
+    ring.className = 'fx-ring'; ring.style.left = p.x + 'px'; ring.style.top = p.y + 'px';
+    ring.style.setProperty('--accent', '#9df0dc');
+    fxLayer.appendChild(ring);
+    setTimeout(function () { ring.remove(); }, 600);
+  }
+  function playThunderFX(list) {
+    const flash = document.createElement('div');
+    flash.className = 'fx-flash';
+    flash.style.background = 'radial-gradient(circle at 50% 40%,rgba(220,212,255,.65),rgba(160,140,255,0) 72%)';
+    fxLayer.appendChild(flash);
+    setTimeout(function () { flash.remove(); }, 450);
+    const seen = new Set();
+    list.slice(0, 12).forEach(function (e) {
+      const p = enemyPos(e); const px = pctToPx(p.x, p.y);
+      if (seen.has(px.x)) return; seen.add(px.x);
+      const b = document.createElement('div');
+      b.className = 'fx-bolt';
+      b.style.left = px.x + 'px'; b.style.height = Math.max(60, px.y + 8) + 'px';
+      fxLayer.appendChild(b);
+      setTimeout(function () { b.remove(); }, 520);
+      const ring = document.createElement('span');
+      ring.className = 'fx-ring'; ring.style.left = px.x + 'px'; ring.style.top = px.y + 'px';
+      ring.style.setProperty('--accent', '#b9a8ff');
+      fxLayer.appendChild(ring);
+      setTimeout(function () { ring.remove(); }, 600);
+    });
+  }
+  function playLotusFX() {
+    const gp = pctToPx(9.5, 18.5);
+    const ring = document.createElement('div');
+    ring.className = 'fx-lotus-ring';
+    ring.style.left = (9.5 + 2.2) + '%'; ring.style.top = '20%';
+    ring.innerHTML = '<svg viewBox="0 0 100 100"><g transform="translate(50 54)">' +
+      '<path d="M0 0 C-8 -20 -7 -36 0 -46 C7 -36 8 -20 0 0Z" fill="#ffd3e4" stroke="#fff" stroke-width="1.4"/>' +
+      '<path d="M0 0 C-17 -12 -27 -25 -29 -37 C-15 -33 -4 -22 0 0Z" fill="#ffb7d3" stroke="#fff" stroke-width="1.4"/>' +
+      '<path d="M0 0 C17 -12 27 -25 29 -37 C15 -33 4 -22 0 0Z" fill="#ffb7d3" stroke="#fff" stroke-width="1.4"/>' +
+      '<path d="M0 0 C-26 -4 -38 -10 -44 -20 C-28 -22 -12 -14 0 0Z" fill="#ff9dc4" stroke="#fff" stroke-width="1.4"/>' +
+      '<path d="M0 0 C26 -4 38 -10 44 -20 C28 -22 12 -14 0 0Z" fill="#ff9dc4" stroke="#fff" stroke-width="1.4"/>' +
+      '<circle cx="0" cy="-6" r="6" fill="#ffe27d" stroke="#fff8da" stroke-width="1.4"/></g></svg>';
+    fxLayer.appendChild(ring);
+    setTimeout(function () { ring.remove(); }, 1000);
+    const glow = document.createElement('div');
+    glow.className = 'fx-flash';
+    glow.style.background = 'radial-gradient(circle at 10% 20%,rgba(124,247,212,.55),rgba(124,247,212,0) 48%)';
+    fxLayer.appendChild(glow);
+    setTimeout(function () { glow.remove(); }, 450);
+    if (fxLayer.childElementCount < 90) {
+      const fl = document.createElement('span');
+      fl.className = 'fx-num loot'; fl.style.left = '22%'; fl.style.top = '24%';
+      fl.textContent = '青莲护道 · 护盾展开';
+      fxLayer.appendChild(fl);
+      setTimeout(function () { fl.remove(); }, 780);
+    }
+  }
+  function playSwordFX(list) {
+    const flash = document.createElement('div');
+    flash.className = 'fx-flash';
+    flash.style.background = 'radial-gradient(circle at 50% 42%,rgba(255,246,204,.72),rgba(255,211,120,0) 72%)';
+    fxLayer.appendChild(flash);
+    setTimeout(function () { flash.remove(); }, 460);
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement('span');
+      el.className = 'fx-swordfall';
+      el.style.left = (8 + Math.random() * 84) + '%';
+      el.style.animationDelay = (Math.random() * 0.22).toFixed(2) + 's';
+      el.style.setProperty('--len', (stage.clientHeight * (0.5 + Math.random() * 0.4)).toFixed(0) + 'px');
+      fxLayer.appendChild(el);
+      (function (n) { setTimeout(function () { n.remove(); }, 900); })(el);
+    }
+    list.slice(0, 10).forEach(function (e) {
+      const p = enemyPos(e); const px = pctToPx(p.x, p.y);
+      const ring = document.createElement('span');
+      ring.className = 'fx-ring'; ring.style.left = px.x + 'px'; ring.style.top = px.y + 'px';
+      ring.style.setProperty('--accent', '#ffe08a');
+      fxLayer.appendChild(ring);
+      setTimeout(function () { ring.remove(); }, 620);
+    });
+  }
+
+  /* ============ 十二、拖拽 / 点击交互 ============ */
+  function clearDropHints() {
+    boardEl.querySelectorAll('.cell.over,.cell.drop-move,.cell.drop-merge,.cell.drop-hint').forEach(function (c) {
+      c.classList.remove('over', 'drop-move', 'drop-merge', 'drop-hint');
+    });
+  }
+  function highlightTargets(srcIdx) {
+    const lv = G.board[srcIdx] ? G.board[srcIdx].lv : null;
+    boardEl.querySelectorAll('.cell').forEach(function (cell) {
+      const i = Number(cell.dataset.index);
+      if (i === srcIdx || G.locked[i]) return;
+      if (!G.board[i]) cell.classList.add('drop-move', 'drop-hint');
+      else if (lv !== null && G.board[i].lv === lv) cell.classList.add('drop-merge', 'drop-hint');
+    });
+  }
+  function removeWinDragListeners() {
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerCancel);
+  }
+  function onPointerDown(e) {
+    if (!isPlaying()) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (activeDrag) return;
+    const cell = e.target.closest ? e.target.closest('.cell') : null;
+    if (!cell || !boardEl.contains(cell)) return;
+    const idx = Number(cell.dataset.index);
+    const tile = cell.querySelector('.tile');
+    activeDrag = {
+      idx: idx, hasTile: !!tile, startX: e.clientX, startY: e.clientY, pointerId: e.pointerId,
+      moved: false, tileEl: tile, ghost: null
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+  }
+  function onPointerMove(e) {
+    if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+    const dx = e.clientX - activeDrag.startX, dy = e.clientY - activeDrag.startY;
+    if (!activeDrag.moved && activeDrag.hasTile && Math.hypot(dx, dy) > 7) {
+      activeDrag.moved = true;
+      selectedIndex = -1;
+      activeDrag.tileEl.classList.add('dragging');
+      boardEl.querySelectorAll('.tile.selected').forEach(function (t) { t.classList.remove('selected'); });
+      const rect = activeDrag.tileEl.getBoundingClientRect();
+      const ghost = activeDrag.tileEl.cloneNode(true);
+      ghost.classList.remove('selected', 'dragging');
+      ghost.classList.add('drag-ghost');
+      ghost.removeAttribute('aria-label');
+      ghost.style.inset = 'auto'; ghost.style.width = rect.width + 'px'; ghost.style.height = rect.height + 'px';
+      document.body.appendChild(ghost);
+      activeDrag.ghost = ghost;
+      highlightTargets(activeDrag.idx);
+    }
+    if (activeDrag.moved) {
+      e.preventDefault();
+      const ghost = activeDrag.ghost;
+      const w = parseFloat(ghost.style.width) || 60, h = parseFloat(ghost.style.height) || 60;
+      ghost.style.left = (e.clientX - w / 2) + 'px'; ghost.style.top = (e.clientY - h / 2) + 'px';
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = el && el.closest ? el.closest('.cell') : null;
+      boardEl.querySelectorAll('.cell.over').forEach(function (c) { c.classList.remove('over'); });
+      if (cell && boardEl.contains(cell)) cell.classList.add('over');
+    }
+  }
+  function onPointerUp(e) {
+    if (!activeDrag || (e.pointerId !== undefined && e.pointerId !== activeDrag.pointerId)) return;
+    const d = activeDrag; activeDrag = null;
+    removeWinDragListeners();
+    if (d.moved) {
+      if (d.ghost) d.ghost.remove();
+      boardEl.querySelectorAll('.tile.dragging').forEach(function (t) { t.classList.remove('dragging'); });
+      clearDropHints();
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = el && el.closest ? el.closest('.cell') : null;
+      if (cell && boardEl.contains(cell)) {
+        const to = Number(cell.dataset.index);
+        if (to !== d.idx) attemptDrop(d.idx, to);
+        else renderBoard();
+      } else renderBoard();
+      renderSide();
+    } else {
+      if (d.hasTile) handleTileTap(d.idx);
+      else handleCellTap(d.idx);
+    }
+  }
+  function onPointerCancel() {
+    if (!activeDrag) return;
+    if (activeDrag.ghost) activeDrag.ghost.remove();
+    activeDrag = null;
+    removeWinDragListeners();
+    clearDropHints();
+    boardEl.querySelectorAll('.tile.dragging').forEach(function (t) { t.classList.remove('dragging'); });
+    if (G) renderBoard();
+  }
+  function attemptDrop(from, to) {
+    if (!isPlaying()) { renderBoard(); return; }
+    if (G.locked[to]) {
+      Sfx.error(); showToast('这块仙地还被云雾封着，先扩建仙府');
+      renderAll({ shakeAt: from });
+      return;
+    }
+    const a = G.board[from], b = G.board[to];
+    if (!a) { renderBoard(); return; }
+    if (!b) { moveUnit(from, to); return; }
+    if (a.lv === b.lv) { selectedIndex = -1; mergeUnits(from, to); return; }
+    selectedIndex = -1; Sfx.error();
+    showToast('境界不同，无法合体');
+    renderBoard({ shakeAt: to });
+    renderSide();
+  }
+
+  /* ============ 十三、主循环与事件 ============ */
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    let dt = (ts - lastTs) / 1000; lastTs = ts;
+    if (dt > 0.12) dt = 0.12;
+    if (dt < 0) dt = 0;
+    if (G && !G.debugPaused && !modalOpen && G.started && G.phase !== 'won' && G.phase !== 'lost') {
+      update(dt);
+    }
+    requestAnimationFrame(loop);
+  }
+  function updateSoundUI() {
+    const btn = $('soundBtn');
+    btn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    btn.setAttribute('aria-label', soundOn ? '关闭音效' : '开启音效');
+  }
+  function bindEvents() {
+    $('startBtn').addEventListener('click', function () { beginGame(); });
+    $('recruitBtn').addEventListener('click', function () { recruit(); });
+    $('expandBtn').addEventListener('click', function () { expand(); });
+    $('spellThunder').addEventListener('click', function () { castSpell('thunder'); });
+    $('spellLotus').addEventListener('click', function () { castSpell('lotus'); });
+    $('spellSword').addEventListener('click', function () { castSpell('sword'); });
+    $('helpBtn').addEventListener('click', function () { Sfx.tap(); openHelpModal(); });
+    $('restartBtn').addEventListener('click', function () { Sfx.tap(); openRestartModal(); });
+    $('soundBtn').addEventListener('click', function () {
+      soundOn = !soundOn; Sfx.setEnabled(soundOn);
+      try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch (e) { /* 忽略 */ }
+      updateSoundUI(); if (soundOn) Sfx.select(2);
+    });
+    boardEl.addEventListener('pointerdown', onPointerDown);
+    boardEl.addEventListener('click', function (e) {
+      if (e.detail !== 0) return;
+      const tile = e.target.closest ? e.target.closest('.tile') : null;
+      if (tile && boardEl.contains(tile)) { handleTileTap(Number(tile.dataset.index)); return; }
+      const cell = e.target.closest ? e.target.closest('.cell') : null;
+      if (cell && boardEl.contains(cell)) handleCellTap(Number(cell.dataset.index));
+    });
+    boardEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const cell = e.target.closest ? e.target.closest('.cell') : null;
+      if (!cell || cell.querySelector('.tile')) return;
+      e.preventDefault(); handleCellTap(Number(cell.dataset.index));
+    });
+    boardEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    modalEl.addEventListener('click', function (e) {
+      const btn = e.target.closest ? e.target.closest('[data-action]') : null;
+      if (!btn) return;
+      handleModalAction(btn.dataset.action);
+    });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modalOpen && (modalKind === 'help' || modalKind === 'restart' || modalKind === 'win')) {
+        closeModal();
+        return;
+      }
+      if (e.code === 'Space' && !modalOpen && G && G.started && G.phase !== 'won' && G.phase !== 'lost') {
+        const t = e.target; const tag = t && t.tagName ? t.tagName : '';
+        if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        e.preventDefault();
+        if (e.shiftKey) castSpell('thunder'); else recruit();
+      }
+    });
+  }
+
+  /* ============ 十四、调试接口（手动步进 / 自动测试用） ============ */
+  function debugState() {
+    return {
+      phase: G.phase, started: G.started, wave: G.wave, waveCleared: G.waveCleared,
+      prepTimer: G.prepTimer, waveTime: G.waveTime, stones: G.stones, gateHp: G.gateHp,
+      shieldTimer: G.shieldTimer, swordIntent: G.swordIntent, highest: G.highest,
+      merges: G.merges, kills: G.kills, elapsed: G.elapsed, selectedIndex: selectedIndex,
+      cd: { thunder: G.cd.thunder, lotus: G.cd.lotus },
+      queue: G.waveQueue.length,
+      enemies: G.enemies.map(function (e) { return { id: e.id, type: e.type, name: e.name, hp: e.hp, maxHp: e.maxHp, progress: e.progress, damage: e.damage, boss: e.boss, stun: e.stun }; }),
+      board: G.board.map(function (u) { return u ? u.lv : null; }),
+      locked: G.locked.slice(), modalOpen: modalOpen, modalKind: modalKind,
+      topRecruit: topRecruit(), expandCost: expandCost(), lockedRemaining: lockedRemaining()
+    };
+  }
+  window.__xianfuDebug = {
+    getState: debugState,
+    start: beginGame,
+    step: function (seconds, dt) {
+      dt = dt || 0.05;
+      let left = seconds;
+      while (left > 1e-9 && G.phase !== 'won' && G.phase !== 'lost') {
+        const f = Math.min(dt, left); update(f); left -= f;
+      }
+      return debugState();
+    },
+    mergeAt: function (i, j) { const ok = mergeUnits(i, j); return ok; },
+    moveAt: function (i, j) { return moveUnit(i, j); },
+    recruit: recruit,
+    expand: expand,
+    castSpell: castSpell,
+    setGate: function (v) { G.gateHp = clamp(v, 0, 100); renderHud(); renderSide(); },
+    pause: function (v) { G.debugPaused = !!v; },
+    render: function () { renderAll(); },
+    setBoard: function (levels) {
+      G.board = levels.map(function (lv) { return (lv === null || lv === undefined) ? null : { lv: lv, cd: 0, id: ++unitSeq }; });
+      G.locked = new Array(CELLS).fill(false);
+      G.highest = 0;
+      G.discovered = new Array(LEVELS.length).fill(false);
+      G.board.forEach(function (u) { if (u) { G.highest = Math.max(G.highest, u.lv); G.discovered[u.lv] = true; } });
+      selectedIndex = -1; renderAll();
+      return debugState();
+    },
+    setLocked: function (arr) { G.locked = arr.slice(0, CELLS); renderAll(); return debugState(); },
+    spawnEnemy: function (type, progress, overrides) {
+      overrides = overrides || {};
+      const base = ENEMY_BASE[type] || ENEMY_BASE.imp;
+      const hp = overrides.hp != null ? overrides.hp : base.hp;
+      const e = {
+        id: ++enemySeq, type: type, name: overrides.name || base.name, hp: hp, maxHp: hp,
+        speed: overrides.speed || 0, damage: overrides.damage != null ? overrides.damage : base.damage,
+        loot: overrides.loot != null ? overrides.loot : base.loot, boss: overrides.boss != null ? overrides.boss : !!base.boss,
+        progress: progress != null ? progress : 0.4, stun: 0, lateral: overrides.lateral || 0, dead: false, el: null, hpEl: null, hitTimer: null
+      };
+      G.enemies.push(e);
+      if (!MANUAL) createEnemyDOM(e);
+      return e.id;
+    },
+    setWave: function (n, hp) { startWave(n); if (hp) G.gateHp = hp; renderAll(); return debugState(); },
+    getBest: loadBest
+  };
+
+  /* ============ 十五、启动 ============ */
+  function init() {
+    try { soundOn = localStorage.getItem(SOUND_KEY) !== '0'; } catch (e) { soundOn = true; }
+    updateSoundUI();
+    buildRealmTrack();
+    buildLanePath();
+    bindEvents();
+    initGame();
+    if (MANUAL) Sfx.setEnabled(false);
+    if (!MANUAL) requestAnimationFrame(loop);
+  }
+  init();
+})();
+</script>
+</body>
+</html>

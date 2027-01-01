@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日一页 · 纸上飞行 | 2026.12.18</title>
+<meta name="description" content="每日一页网页作业 · 2026年12月18日 · 纸上飞行：点按空格，让纸飞机滑过云环。">
+<style>
+/* ===== 设计变量 ===== */
+:root {
+  --paper: #f6f1e6;
+  --paper-2: #fffdf8;
+  --ink: #232c34;
+  --ink-2: rgba(35, 44, 52, 0.62);
+  --ink-3: rgba(35, 44, 52, 0.40);
+  --line: rgba(35, 44, 52, 0.14);
+  --terra: #dd6f47;
+  --blue: #4a7cae;
+  --sage: #7f9a67;
+  --shadow: 0 26px 60px rgba(66, 54, 38, 0.16);
+  --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --mono: "SFMono-Regular", "Cascadia Code", "Consolas", "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  /* 极淡的方格纸纹理，全部由 CSS 生成 */
+  background-image:
+    repeating-linear-gradient(0deg, rgba(35, 44, 52, 0.035) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, rgba(35, 44, 52, 0.035) 0 1px, transparent 1px 28px),
+    radial-gradient(1200px 500px at 20% -10%, #fffaf0 0%, transparent 60%);
+}
+::selection { background: rgba(221, 111, 71, 0.28); }
+
+/* ===== 顶部导航 ===== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px clamp(18px, 5vw, 60px);
+  background: rgba(246, 241, 230, 0.86);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px) saturate(1.05);
+  -webkit-backdrop-filter: blur(14px) saturate(1.05);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.brand-mark { color: var(--terra); font-size: 15px; }
+.brand-sub {
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--ink-3);
+}
+.nav {
+  display: flex;
+  gap: clamp(14px, 2.2vw, 30px);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+.nav a { color: var(--ink-2); text-decoration: none; transition: color 0.18s ease; }
+.nav a:hover { color: var(--ink); }
+.issue {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ===== 首屏 ===== */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 5vw, 56px); }
+.intro { padding: clamp(30px, 6vh, 60px) 0 clamp(18px, 3vh, 28px); }
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-2);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: var(--terra);
+}
+.kicker i {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--terra);
+  display: inline-block;
+}
+h1 {
+  margin: 18px 0 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(38px, 6.4vw, 76px);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+h1 em {
+  font-style: normal;
+  color: var(--terra);
+  position: relative;
+}
+h1 em::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0.06em;
+  height: 0.16em;
+  border-radius: 4px;
+  background: rgba(221, 111, 71, 0.18);
+}
+.sub {
+  max-width: 620px;
+  margin: 16px 0 0;
+  font-size: clamp(14px, 1.2vw, 16.5px);
+  line-height: 1.9;
+  color: var(--ink-2);
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 20px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+/* ===== 游戏卡片 ===== */
+.game-card {
+  position: relative;
+  margin: 8px 0 clamp(38px, 6vh, 64px);
+  border: 1px solid rgba(35, 44, 52, 0.16);
+  border-radius: 26px;
+  background: var(--paper-2);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.game-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, #fffdf8, #fbf6ec);
+}
+.game-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--serif);
+  font-size: 17px;
+}
+.game-title span {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--ink-3);
+}
+.hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 11px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.chip b {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.chip.accent b { color: var(--terra); }
+
+.stage { position: relative; }
+canvas#sky {
+  display: block;
+  width: 100%;
+  height: clamp(360px, 56vh, 560px);
+  touch-action: none;
+  cursor: pointer;
+}
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.92);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 22px rgba(66, 54, 38, 0.12);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.hint.hide { opacity: 0; transform: translate(-50%, 10px); }
+.hint kbd {
+  display: inline-block;
+  margin: 0 1px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: #fbf6ec;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(255, 253, 248, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+.panel {
+  width: min(360px, 100%);
+  padding: 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper-2);
+  box-shadow: 0 18px 46px rgba(66, 54, 38, 0.16);
+  text-align: center;
+}
+.panel .tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--terra); }
+.panel h2 { margin: 8px 0 4px; font-family: var(--serif); font-size: 24px; font-weight: 600; }
+.panel p { margin: 0 0 16px; font-size: 13px; color: var(--ink-2); }
+.result {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.result div { min-width: 0; }
+.result dt { font-size: 10.5px; color: var(--ink-3); margin-bottom: 3px; }
+.result dd { margin: 0; font-family: var(--mono); font-size: 17px; color: var(--ink); }
+
+.btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-size: 13.5px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.btn:focus-visible, .ghost-btn:focus-visible, .nav a:focus-visible, .brand:focus-visible {
+  outline: 2px solid var(--terra);
+  outline-offset: 3px;
+}
+.btn.primary {
+  color: #fff;
+  font-weight: 600;
+  background: linear-gradient(135deg, #e5794f, #cf5f38);
+  box-shadow: 0 10px 24px rgba(221, 111, 71, 0.28);
+}
+.btn.primary:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(221, 111, 71, 0.34); }
+.btn.primary:active { transform: translateY(0) scale(0.99); }
+
+.game-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  background: #fbf6ec;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.ghost-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+.ghost-btn:hover { border-color: var(--terra); color: var(--terra); }
+
+/* ===== 说明区 ===== */
+.section { padding-bottom: clamp(34px, 6vh, 58px); }
+.sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
+.sec-head .num { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--terra); }
+.sec-head h2 { margin: 0; font-family: var(--serif); font-size: clamp(22px, 2.4vw, 30px); font-weight: 600; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
+.rule {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(255, 253, 248, 0.78);
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+.rule:hover { transform: translateY(-3px); border-color: rgba(221, 111, 71, 0.42); }
+.rule .no { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; color: var(--blue); }
+.rule h3 { margin: 12px 0 6px; font-family: var(--serif); font-size: 17px; font-weight: 600; }
+.rule p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--ink-2); }
+.note {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-left: 3px solid rgba(122, 154, 103, 0.55);
+  border-radius: 0 12px 12px 0;
+  background: rgba(127, 154, 103, 0.08);
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 20px 0 34px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+@media (max-width: 720px) {
+  .nav { display: none; }
+  .issue { display: none; }
+  .game-head { padding: 12px 14px; }
+  .hud { gap: 6px; }
+  .chip { padding: 4px 9px; font-size: 10.5px; }
+  .chip b { font-size: 12px; }
+  canvas#sky { height: clamp(330px, 48vh, 460px); }
+  .hint { font-size: 11.5px; bottom: 12px; }
+  .game-foot { font-size: 11px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    <span class="brand-mark">✈</span>
+    <span>每日一页</span>
+    <span class="brand-sub">DAILY PAGE</span>
+  </a>
+  <nav class="nav" aria-label="页面导航">
+    <a href="#play">起飞</a>
+    <a href="#rules">规则</a>
+  </nav>
+  <div class="issue">VOL. 002 / 2026.12.18</div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="intro">
+    <div class="kicker"><i></i> 今日主题 · 纸上飞行</div>
+    <h1>点一下空格，<br>让纸飞机<em>穿过云环</em></h1>
+    <p class="sub">一张纸，一次抛出去就没法反悔的黄昏。不点，它会慢慢往下坠；轻点一下，它又抬起一点头。你要做的，是在风里找到那个刚刚好的节奏。</p>
+    <div class="meta-row">
+      <span>2026.12.18</span>
+      <span>星期五</span>
+      <span>单文件 · 原生 Canvas</span>
+    </div>
+  </section>
+
+  <section class="game-card" id="play" aria-label="纸上飞行动手游戏">
+    <div class="game-head">
+      <div class="game-title">纸上飞行 <span>PAPER FLIGHT</span></div>
+      <div class="hud">
+        <span class="chip">距离 <b id="hudDist">0</b> m</span>
+        <span class="chip accent">穿环 <b id="hudRings">0</b></span>
+        <span class="chip">最佳 <b id="hudBest">0</b></span>
+      </div>
+    </div>
+
+    <div class="stage">
+      <canvas id="sky" aria-label="纸飞机游戏画布：点按空格或点按画布让飞机抬升，穿过云环得分"></canvas>
+      <div class="hint" id="hint">点按 <kbd>空格</kbd> 或轻点画面抬升 · 每次抬一下</div>
+
+      <div class="overlay" id="overlay" role="dialog" aria-modal="false" aria-labelledby="overTitle">
+        <div class="panel">
+          <span class="tag" id="overTag">FLIGHT OVER</span>
+          <h2 id="overTitle">落回纸面了</h2>
+          <p id="overDesc">再抛一次，风不一定在同一个方向。</p>
+          <dl class="result">
+            <div><dt>距离</dt><dd id="resDist">0 m</dd></div>
+            <div><dt>穿环</dt><dd id="resRings">0</dd></div>
+            <div><dt>最佳</dt><dd id="resBest">0</dd></div>
+          </dl>
+          <button class="btn primary" id="retryBtn" type="button">再飞一次</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-foot">
+      <span>点按空格 / 点一下画面抬升一次，其余时间自由滑翔。落在纸面即结束。</span>
+      <button class="ghost-btn" id="soundBtn" type="button" aria-pressed="true">♪ 声音 开</button>
+    </div>
+  </section>
+
+  <section class="section" id="rules">
+    <div class="sec-head"><span class="num">01</span><h2>三条飞行守则</h2></div>
+    <div class="rules">
+      <article class="rule">
+        <span class="no">01 / LIFT</span>
+        <h3>点一下，抬一次</h3>
+        <p>每点一次空格（或画面）只给一次抬升，其余时间自由下滑。别贴着纸面，也别一直顶到天上。</p>
+      </article>
+      <article class="rule">
+        <span class="no">02 / RING</span>
+        <h3>穿过云环得分</h3>
+        <p>从环心正中穿过算「完美」，右上角会亮一下。擦边也算过环，每个环只计一次。</p>
+      </article>
+      <article class="rule">
+        <span class="no">03 / WIND</span>
+        <h3>风会越吹越快</h3>
+        <p>飞得越远，纸飞机向前越快。最佳成绩会保存在本机的浏览器里，关掉页面也还在。</p>
+      </article>
+    </div>
+    <p class="note">这一页完全离线：没有图片、字体和脚本的外部请求，画面、粒子、音效都由 CSS 与 Canvas 现场生成。适合作为「原生 JS + 物理动画」的课程作业示例。</p>
+  </section>
+
+  <footer class="foot">
+    <span>每日一页 · 2026.12.18 · VOL.002</span>
+    <span>主题：纸上飞行 / 点击类小游戏</span>
+    <span>原生 HTML + CSS + Canvas</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var canvas = document.getElementById('sky');
+  var ctx = canvas.getContext('2d');
+  var hudDist = document.getElementById('hudDist');
+  var hudRings = document.getElementById('hudRings');
+  var hudBest = document.getElementById('hudBest');
+  var hint = document.getElementById('hint');
+  var overlay = document.getElementById('overlay');
+  var overTag = document.getElementById('overTag');
+  var overTitle = document.getElementById('overTitle');
+  var overDesc = document.getElementById('overDesc');
+  var resDist = document.getElementById('resDist');
+  var resRings = document.getElementById('resRings');
+  var resBest = document.getElementById('resBest');
+  var retryBtn = document.getElementById('retryBtn');
+  var soundBtn = document.getElementById('soundBtn');
+
+  var BEST_KEY = 'daily-page-2026-12-18-best';
+
+  var W = 0, H = 0, DPR = 1, groundY = 0;
+
+  var GRAVITY = 980;
+  var FLAP = -440;
+  var FLAP_MIN = -490;
+  var AIR_DRAG = 0.45;
+  var MAX_UP = -420;
+  var MAX_DOWN = 560;
+  var BASE_SPEED = 215;
+
+  var game = {
+    state: 'ready',
+    time: 0,
+    cameraX: 0,
+    speed: BASE_SPEED,
+    plane: { y: 0, vy: 0, rot: 0 },
+    rings: [],
+    nextRingX: 0,
+    score: 0,
+    misses: 0,
+    best: 0,
+    thrusting: false,
+    flash: 0,
+    clouds: [],
+    hills: [],
+    streaks: [],
+    trail: [],
+    last: 0
+  };
+
+  var sound = { on: true, ctx: null };
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* ===== 尺寸 ===== */
+  function resize() {
+    var rect = canvas.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.round(rect.width);
+    H = Math.round(rect.height);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    groundY = H - Math.max(46, H * 0.11);
+    if (game.state === 'ready' || game.state === 'over') {
+      game.plane.y = H * 0.52;
+    } else {
+      game.plane.y = clamp(game.plane.y, 26, groundY - 10);
+    }
+    buildScenery();
+  }
+
+  /* ===== 背景元素 ===== */
+  function buildScenery() {
+    game.clouds = [];
+    var count = Math.max(5, Math.round(W / 210));
+    for (var i = 0; i < count; i += 1) {
+      game.clouds.push({
+        x: rand(0, W * 1.6),
+        y: rand(H * 0.10, H * 0.58),
+        s: rand(0.65, 1.35),
+        a: rand(0.5, 0.9),
+        p: rand(0.12, 0.3)
+      });
+    }
+    game.streaks = [];
+    for (var j = 0; j < 16; j += 1) {
+      game.streaks.push({
+        x: rand(0, W),
+        y: rand(H * 0.08, groundY - 10),
+        len: rand(18, 54),
+        a: rand(0.06, 0.16),
+        v: rand(0.6, 1.6)
+      });
+    }
+  }
+
+  /* ===== 音效（WebAudio 现场合成） ===== */
+  function beep(freq, dur, type, gain) {
+    if (!sound.on) return;
+    try {
+      if (!sound.ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        sound.ctx = new AC();
+      }
+      var ac = sound.ctx;
+      if (ac.state === 'suspended') ac.resume();
+      var osc = ac.createOscillator();
+      var g = ac.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0, ac.currentTime);
+      g.gain.linearRampToValueAtTime(gain || 0.06, ac.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.12));
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start();
+      osc.stop(ac.currentTime + (dur || 0.12) + 0.02);
+    } catch (err) { /* 静默失败 */ }
+  }
+
+  /* ===== 开局与结束 ===== */
+  function reset() {
+    game.state = 'ready';
+    game.cameraX = 0;
+    game.speed = BASE_SPEED;
+    game.plane.y = H * 0.52;
+    game.plane.vy = -60;
+    game.plane.rot = -0.12;
+    game.rings = [];
+    game.nextRingX = W * 0.55;
+    // 待机画面上就先摆好前面的几个云环，方便看出玩法
+    spawnRing();
+    spawnRing();
+    spawnRing();
+    game.score = 0;
+    game.misses = 0;
+    game.flash = 0;
+    game.trail = [];
+    game.thrusting = false;
+    overlay.classList.remove('show');
+    hint.classList.remove('hide');
+    syncHud();
+  }
+
+  function startFlight() {
+    if (game.state === 'ready') {
+      game.state = 'flying';
+      hint.classList.add('hide');
+    }
+  }
+
+  function endFlight() {
+    if (game.state !== 'flying') return;
+    game.state = 'over';
+    game.thrusting = false;
+    var dist = Math.floor(game.cameraX / 34);
+    game.best = Math.max(game.best, dist);
+    try { localStorage.setItem(BEST_KEY, String(game.best)); } catch (err) { /* 忽略 */ }
+    hudBest.textContent = String(game.best);
+
+    resDist.textContent = dist + ' m';
+    resRings.textContent = String(game.score);
+    resBest.textContent = String(game.best);
+    overTag.textContent = game.score > 0 ? 'FLIGHT OVER' : 'TRY AGAIN';
+    overTitle.textContent = game.score >= 8 ? '飞得不错' : (game.score > 0 ? '落回纸面了' : '还没找到风');
+    overDesc.textContent = game.score >= 8
+      ? '这次穿过 ' + game.score + ' 个云环，风记得你的节奏。'
+      : '再抛一次，风不一定在同一个方向。';
+    overlay.classList.add('show');
+    beep(150, 0.22, 'sawtooth', 0.05);
+  }
+
+  /* ===== 输入 ===== */
+  function flap() {
+    if (game.state === 'over') return;
+    startFlight();
+    game.plane.vy = Math.max(game.plane.vy + FLAP, FLAP_MIN);
+    game.thrusting = true;
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    flap();
+  });
+  canvas.addEventListener('pointerup', function () { game.thrusting = false; });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar') {
+      if (document.activeElement && /input|textarea/i.test(document.activeElement.tagName)) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      flap();
+    }
+  });
+
+  retryBtn.addEventListener('click', function () {
+    reset();
+  });
+
+  soundBtn.addEventListener('click', function () {
+    sound.on = !sound.on;
+    soundBtn.setAttribute('aria-pressed', String(sound.on));
+    soundBtn.textContent = sound.on ? '♪ 声音 开' : '♪ 声音 关';
+    if (sound.on) beep(720, 0.08, 'sine', 0.05);
+  });
+
+  /* ===== 云环与管理 ===== */
+  function spawnRing() {
+    var r = rand(52, 66);
+    var minY = r + 34;
+    var maxY = groundY - r - 34;
+    // 让云环出现在当前高度附近，飞起来才够得着
+    var baseY = game.state === 'flying' ? game.plane.y : H * 0.52;
+    var y = clamp(baseY + rand(-98, 98), minY, maxY);
+    game.rings.push({
+      x: game.nextRingX,
+      y: y,
+      r: r,
+      passed: false,
+      missed: false,
+      hit: 0,
+      perfect: false,
+      ph: rand(0, Math.PI * 2)
+    });
+    var gap = clamp(430 - game.score * 5, 300, 430);
+    game.nextRingX += rand(gap, gap + 120);
+  }
+
+  /* ===== 更新 ===== */
+  function update(dt) {
+    var seconds = dt / 1000;
+
+    if (game.state === 'flying') {
+      game.time += dt;
+      game.speed = BASE_SPEED + Math.min(120, game.score * 4);
+      game.cameraX += game.speed * seconds;
+
+      if (game.thrusting) {
+        // 点按只给一次抬升冲量，之后靠滑翔
+        game.thrusting = false;
+      }
+      game.plane.vy += GRAVITY * seconds;
+      game.plane.vy -= game.plane.vy * AIR_DRAG * seconds;
+      game.plane.vy = clamp(game.plane.vy, MAX_UP, MAX_DOWN);
+      game.plane.y += game.plane.vy * seconds;
+
+      if (game.plane.y < 24) {
+        game.plane.y = 24;
+        game.plane.vy = Math.max(game.plane.vy, 0);
+      }
+      if (game.plane.y > groundY - 8) {
+        game.plane.y = groundY - 8;
+        endFlight();
+      }
+
+      game.plane.rot = clamp(game.plane.vy / 900, -0.55, 0.6);
+
+      var planeScreenX = W * 0.26;
+      while (game.nextRingX < game.cameraX + W * 1.5) { spawnRing(); }
+
+      for (var i = game.rings.length - 1; i >= 0; i -= 1) {
+        var ring = game.rings[i];
+        var sx = ring.x - game.cameraX;
+        if (sx < -160) {
+          game.rings.splice(i, 1);
+          continue;
+        }
+        if (!ring.passed && !ring.missed) {
+          var dx = sx - planeScreenX;
+          if (Math.abs(dx) <= 12) {
+            var dy = Math.abs(game.plane.y - ring.y);
+            if (dy <= ring.r * 0.95) {
+              ring.passed = true;
+              ring.hit = 1;
+              game.score += 1;
+              game.flash = dy <= ring.r * 0.34 ? 1 : 0.55;
+              ring.perfect = dy <= ring.r * 0.34;
+              beep(ring.perfect ? 980 : 700, 0.11, 'sine', ring.perfect ? 0.075 : 0.055);
+              syncHud();
+            }
+          } else if (dx < -12) {
+            if (Math.abs(game.plane.y - ring.y) <= ring.r * 0.95) {
+              ring.passed = true;
+              ring.hit = 1;
+            } else {
+              ring.missed = true;
+              game.misses += 1;
+            }
+          }
+        }
+      }
+
+      game.trail.push({ x: planeScreenX, y: game.plane.y });
+      if (game.trail.length > 22) game.trail.shift();
+
+      game.flash = Math.max(0, game.flash - seconds * 2.2);
+      hudDist.textContent = String(Math.floor(game.cameraX / 34));
+    } else if (game.state === 'ready') {
+      // 待机：轻轻浮动
+      game.plane.y = H * 0.52 + Math.sin(game.time / 700) * 8;
+      game.time += dt;
+      game.plane.rot = Math.sin(game.time / 900) * 0.06 - 0.06;
+    }
+
+    // 背景视差与风痕
+    for (var c = 0; c < game.clouds.length; c += 1) {
+      var cloud = game.clouds[c];
+      cloud.x -= game.speed * seconds * cloud.p * (game.state === 'flying' ? 1 : 0.10);
+      if (cloud.x < -180) {
+        cloud.x = W + rand(60, 260);
+        cloud.y = rand(H * 0.10, H * 0.58);
+        cloud.s = rand(0.65, 1.35);
+      }
+    }
+    for (var s = 0; s < game.streaks.length; s += 1) {
+      var st = game.streaks[s];
+      st.x -= game.speed * seconds * st.v * (game.state === 'flying' ? 1 : 0.12);
+      if (st.x < -70) {
+        st.x = W + rand(10, 120);
+        st.y = rand(H * 0.08, groundY - 10);
+      }
+    }
+  }
+
+  function syncHud() {
+    hudRings.textContent = String(game.score);
+    hudDist.textContent = String(Math.floor(game.cameraX / 34));
+  }
+
+  /* ===== 绘制 ===== */
+  function drawSky() {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#cfe4ee');
+    g.addColorStop(0.42, '#e9eef0');
+    g.addColorStop(0.76, '#fbefdd');
+    g.addColorStop(1, '#f3dcc0');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // 落日
+    var sunX = W * 0.78;
+    var sunY = H * 0.34;
+    var sg = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, H * 0.44);
+    sg.addColorStop(0, 'rgba(255, 214, 158, 0.95)');
+    sg.addColorStop(0.22, 'rgba(255, 205, 150, 0.45)');
+    sg.addColorStop(1, 'rgba(255, 205, 150, 0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, H * 0.44, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 远山（两层视差）
+    drawHills(0.28, 'rgba(140, 165, 158, 0.35)', H * 0.72, 34);
+    drawHills(0.5, 'rgba(104, 133, 128, 0.42)', H * 0.80, 26);
+  }
+
+  function drawHills(parallax, color, baseY, amp) {
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (var x = 0; x <= W; x += 18) {
+      var wx = (x + game.cameraX * parallax) / 240;
+      var y = baseY
+        + Math.sin(wx) * amp
+        + Math.sin(wx * 2.3 + 1.2) * amp * 0.4
+        + Math.sin(wx * 0.6) * amp * 0.6;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function drawClouds() {
+    for (var i = 0; i < game.clouds.length; i += 1) {
+      var c = game.clouds[i];
+      var x = c.x - game.cameraX * c.p;
+      var span = W + 420;
+      x = ((x % span) + span) % span;
+      drawCloud(x, c.y, c.s, c.a);
+    }
+  }
+
+  function drawCloud(x, y, s, a) {
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(255, 253, 248, 0.92)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, 42 * s, 15 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 26 * s, y - 9 * s, 26 * s, 14 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x - 26 * s, y - 4 * s, 22 * s, 11 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStreaks() {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.lineCap = 'round';
+    for (var i = 0; i < game.streaks.length; i += 1) {
+      var s = game.streaks[i];
+      ctx.globalAlpha = s.a;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x + s.len, s.y + 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawRings() {
+    var planeScreenX = W * 0.26;
+    for (var i = 0; i < game.rings.length; i += 1) {
+      var ring = game.rings[i];
+      var x = ring.x - game.cameraX;
+      var y = ring.y + Math.sin(game.time / 900 + ring.ph) * 4;
+      var passed = ring.passed;
+
+      ctx.save();
+      if (ring.hit) {
+        var fade = clamp(1 - ring.hit, 0, 1);
+        ring.hit = clamp(ring.hit - 0.02, 0, 1);
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = ring.perfect ? 'rgba(221, 111, 71, 0.9)' : 'rgba(122, 154, 103, 0.85)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(x, y, ring.r * (1 + (1 - fade) * 0.35), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
+
+      if (passed) {
+        ctx.globalAlpha = 0.28;
+        ctx.strokeStyle = 'rgba(122, 154, 103, 0.9)';
+      } else {
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = ring.missed ? 'rgba(120, 120, 120, 0.35)' : 'rgba(74, 124, 174, 0.72)';
+      }
+
+      ctx.lineWidth = 3;
+      ctx.setLineDash([9, 7]);
+      ctx.beginPath();
+      ctx.arc(x, y, ring.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 环内的风
+      ctx.globalAlpha = passed ? 0.14 : 0.22;
+      var rg = ctx.createRadialGradient(x, y, ring.r * 0.2, x, y, ring.r);
+      rg.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+      rg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(x, y, ring.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 中心十字准星
+      if (!passed && !ring.missed && x > planeScreenX - 60 && x < W + 40) {
+        ctx.globalAlpha = 0.5;
+        ctx.strokeStyle = 'rgba(74, 124, 174, 0.8)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x - 6, y);
+        ctx.lineTo(x + 6, y);
+        ctx.moveTo(x, y - 6);
+        ctx.lineTo(x, y + 6);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawPlane() {
+    var px = W * 0.26;
+    var py = game.plane.y;
+
+    // 尾迹
+    if (game.state === 'flying' && game.trail.length > 1) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (var i = 1; i < game.trail.length; i += 1) {
+        var t = i / game.trail.length;
+        ctx.strokeStyle = 'rgba(255, 255, 255,' + (t * 0.5) + ')';
+        ctx.lineWidth = t * 3;
+        ctx.beginPath();
+        ctx.moveTo(game.trail[i - 1].x - 12, game.trail[i - 1].y);
+        ctx.lineTo(game.trail[i].x - 12, game.trail[i].y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(game.plane.rot);
+    ctx.scale(1.16, 1.16);
+
+    // 阴影
+    ctx.fillStyle = 'rgba(60, 70, 80, 0.12)';
+    ctx.beginPath();
+    ctx.ellipse(2, 10, 17, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 机身
+    ctx.beginPath();
+    ctx.moveTo(24, 0);
+    ctx.lineTo(-16, -12);
+    ctx.lineTo(-7, 0);
+    ctx.lineTo(-16, 12);
+    ctx.closePath();
+    ctx.fillStyle = '#fffdf8';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(35, 44, 52, 0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // 折线
+    ctx.beginPath();
+    ctx.moveTo(-7, 0);
+    ctx.lineTo(20, -2);
+    ctx.strokeStyle = 'rgba(35, 44, 52, 0.32)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 下层机翼
+    ctx.beginPath();
+    ctx.moveTo(-7, 0);
+    ctx.lineTo(-16, 12);
+    ctx.lineTo(2, 4);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(221, 111, 71, 0.28)';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawGround() {
+    var g = ctx.createLinearGradient(0, groundY, 0, H);
+    g.addColorStop(0, '#e7d3b5');
+    g.addColorStop(1, '#dcc4a2');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, groundY, W, H - groundY);
+
+    ctx.strokeStyle = 'rgba(35, 44, 52, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.moveTo(0, groundY + 0.5);
+    ctx.lineTo(W, groundY + 0.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 纸面上的刻度
+    ctx.save();
+    ctx.font = '10px "Cascadia Code", Consolas, monospace';
+    ctx.fillStyle = 'rgba(35, 44, 52, 0.28)';
+    var start = Math.floor(game.cameraX / 200) * 200;
+    for (var d = start; d < game.cameraX + W + 200; d += 200) {
+      var x = d - game.cameraX + (game.state === 'flying' ? 0 : 0);
+      if (x < -40 || x > W + 40) continue;
+      ctx.fillText(String(Math.round(d / 34)) + 'm', x + 4, H - 12);
+      ctx.fillRect(x, groundY + 6, 1, 8);
+    }
+    ctx.restore();
+  }
+
+  function drawFlash() {
+    if (game.flash <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = game.flash * 0.35;
+    var g = ctx.createRadialGradient(W * 0.26, game.plane.y, 0, W * 0.26, game.plane.y, 180);
+    g.addColorStop(0, 'rgba(255, 236, 200, 0.95)');
+    g.addColorStop(1, 'rgba(255, 236, 200, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    drawSky();
+    drawStreaks();
+    drawClouds();
+    drawRings();
+    drawGround();
+    drawPlane();
+    drawFlash();
+  }
+
+  /* ===== 主循环 ===== */
+  function loop(now) {
+    if (!game.last) game.last = now;
+    var dt = Math.min(48, now - game.last);
+    game.last = now;
+    update(dt);
+    render();
+    window.requestAnimationFrame(loop);
+  }
+
+  /* ===== 初始化 ===== */
+  try {
+    var savedBest = parseInt(localStorage.getItem(BEST_KEY) || '0', 10);
+    if (!isNaN(savedBest) && savedBest > 0) game.best = savedBest;
+  } catch (err) { /* 忽略 */ }
+  hudBest.textContent = String(game.best);
+
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { resize(); }).observe(canvas);
+  }
+
+  resize();
+  reset();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

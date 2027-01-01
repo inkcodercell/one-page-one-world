@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f1e6">
+<title>山月集 · 东方生活选物</title>
+<meta name="description" content="山月集 SHANYUEJI —— 东方生活选物：茶器、香氛、织物、纸品与家居，把山间的冬意带回家。">
+<style>
+/* ============ 基础与变量 ============ */
+:root{
+  --paper:#f6f1e6;
+  --paper-2:#fbf8f1;
+  --card:#fffdf8;
+  --ink:#1f2c26;
+  --ink-2:#3c4c43;
+  --muted:#75806f;
+  --faint:#a3a595;
+  --accent:#bf5a32;
+  --accent-2:#9d4424;
+  --gold:#b08a4f;
+  --gold-2:#e3bd85;
+  --green:#2f4a3c;
+  --green-2:#20362b;
+  --line:rgba(31,44,38,.16);
+  --line-soft:rgba(31,44,38,.08);
+  --shadow:0 22px 44px -22px rgba(31,44,38,.38);
+  --shadow-sm:0 10px 24px -14px rgba(31,44,38,.3);
+  --serif:"Noto Serif SC","Songti SC","STSong","STZhongsong","SimSun",serif;
+  --sans:"Noto Sans SC","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  --latin:"Georgia","Times New Roman",serif;
+  --ease:cubic-bezier(.22,.8,.25,1);
+  --r:20px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body.locked{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit}
+img,svg{display:block;max-width:100%}
+[hidden]{display:none!important}
+::selection{background:rgba(191,90,50,.24)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+/* 纸张颗粒 */
+.grain{
+  position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+}
+
+/* ============ 通用排版 ============ */
+.eyebrow{
+  display:flex;align-items:center;gap:12px;margin:0 0 16px;
+  font-family:var(--latin);font-size:.72rem;letter-spacing:.3em;color:var(--accent);
+  text-transform:uppercase;
+}
+.eyebrow::before{content:"";width:30px;height:1px;background:currentColor;opacity:.7}
+.eyebrow.light{color:var(--gold-2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  padding:.92em 1.7em;border-radius:999px;border:1px solid transparent;
+  font-size:.95rem;letter-spacing:.06em;cursor:pointer;
+  transition:transform .35s var(--ease),background .35s,color .35s,border-color .35s,box-shadow .35s;
+  user-select:none;white-space:nowrap;
+}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--ink);color:var(--paper);box-shadow:0 14px 26px -14px rgba(31,44,38,.7)}
+.btn-primary:hover{background:var(--accent);transform:translateY(-2px);box-shadow:0 18px 30px -14px rgba(191,90,50,.7)}
+.btn-ghost{border-color:var(--line);color:var(--ink);background:transparent}
+.btn-ghost:hover{border-color:var(--ink);background:var(--card);transform:translateY(-2px)}
+.btn-light{background:#f3ecda;color:var(--green-2)}
+.btn-light:hover{background:#fff;transform:translateY(-2px);box-shadow:0 14px 26px -14px rgba(0,0,0,.5)}
+.btn.full{width:100%}
+
+/* 滚动浮现 */
+[data-reveal]{opacity:0;translate:0 26px;transition:opacity .8s var(--ease) var(--d,0ms),translate .8s var(--ease) var(--d,0ms)}
+[data-reveal].in{opacity:1;translate:0 0}
+
+/* ============ 顶部公告 ============ */
+.announce{
+  background:var(--green-2);color:#efe7d2;text-align:center;
+  font-size:.78rem;letter-spacing:.16em;padding:.62rem 1rem;
+}
+.announce b{color:var(--gold-2);font-weight:500}
+
+/* ============ 头部 ============ */
+.site-header{
+  position:sticky;top:0;z-index:1000;
+  background:rgba(246,241,230,.82);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  border-bottom:1px solid transparent;
+  transition:border-color .4s,box-shadow .4s,background .4s;
+}
+.site-header.scrolled{border-color:var(--line-soft);box-shadow:0 12px 30px -22px rgba(31,44,38,.5);background:rgba(246,241,230,.92)}
+.header-inner{max-width:1240px;margin:0 auto;padding:0 28px;height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.seal{
+  width:42px;height:42px;flex:none;display:grid;place-items:center;
+  background:var(--accent);color:#fbf3e4;border-radius:9px 9px 9px 2px;
+  font-family:var(--serif);font-size:14px;font-weight:700;line-height:1.02;
+  writing-mode:vertical-rl;letter-spacing:2px;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 6px 14px -8px rgba(191,90,50,.8);
+}
+.seal.sm{width:34px;height:34px;font-size:11px;border-radius:7px 7px 7px 2px}
+.brand-text{display:flex;flex-direction:column;line-height:1.15}
+.brand-text b{font-family:var(--serif);font-size:1.34rem;letter-spacing:.2em;font-weight:700}
+.brand-text small{font-family:var(--latin);font-size:.56rem;letter-spacing:.24em;color:var(--muted);margin-top:3px}
+.main-nav{display:flex;align-items:center;gap:26px;font-size:.92rem;color:var(--ink-2)}
+.main-nav a{position:relative;padding:6px 0;letter-spacing:.06em;transition:color .3s}
+.main-nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.main-nav a:hover,.main-nav a.on{color:var(--ink)}
+.main-nav a:hover::after,.main-nav a.on::after{transform:scaleX(1)}
+.header-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  display:grid;place-items:center;cursor:pointer;transition:background .3s,color .3s,border-color .3s,transform .3s;
+}
+.icon-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:translateY(-2px)}
+.cart-btn{
+  display:inline-flex;align-items:center;gap:.5em;height:42px;padding:0 1.05em 0 .95em;
+  border-radius:999px;border:1px solid var(--ink);background:transparent;cursor:pointer;
+  font-size:.88rem;letter-spacing:.06em;
+  transition:background .3s,color .3s,transform .3s;
+}
+.cart-btn:hover{background:var(--ink);color:var(--paper);transform:translateY(-2px)}
+.badge{
+  min-width:21px;height:21px;padding:0 5px;border-radius:999px;
+  display:inline-grid;place-items:center;background:var(--accent);color:#fff8ec;
+  font-family:var(--latin);font-size:.72rem;transition:transform .3s var(--ease),opacity .3s;
+}
+.badge:not(.on){opacity:.45;background:var(--muted)}
+.badge.pop{animation:pop .5s var(--ease)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+
+/* ============ Hero ============ */
+.hero{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(900px 520px at 78% 12%,#f9ecd3 0%,rgba(249,236,211,0) 62%),
+    radial-gradient(700px 400px at 12% 90%,rgba(214,228,218,.65) 0%,rgba(214,228,218,0) 60%),
+    var(--paper);
+}
+.hero-inner{
+  max-width:1240px;margin:0 auto;padding:58px 28px 66px;
+  display:grid;grid-template-columns:1.04fr .96fr;gap:44px;align-items:center;position:relative;z-index:2;
+}
+.hero-copy h1{
+  font-family:var(--serif);font-weight:700;letter-spacing:.02em;
+  font-size:clamp(2.2rem,4.5vw,3.75rem);line-height:1.2;margin:0 0 22px;color:var(--ink);
+}
+.hero-copy h1 .hl{
+  position:relative;color:var(--accent);display:inline-block;
+}
+.hero-copy h1 .hl::after{
+  content:"";position:absolute;left:-2%;right:-2%;bottom:.06em;height:.28em;z-index:-1;
+  background:linear-gradient(90deg,rgba(191,90,50,.26),rgba(191,90,50,.08));
+  border-radius:99px;transform:skewX(-12deg);
+}
+.hero-copy .lede{font-size:1.02rem;line-height:2;color:var(--ink-2);max-width:34em;margin:0 0 32px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:40px}
+.hero-stats{list-style:none;display:flex;gap:44px;margin:0;padding:22px 0 0;border-top:1px solid var(--line)}
+.hero-stats li{display:flex;flex-direction:column;gap:2px}
+.hero-stats b{font-family:var(--latin);font-size:1.9rem;font-weight:600;color:var(--ink);line-height:1.1}
+.hero-stats span{font-size:.78rem;letter-spacing:.16em;color:var(--muted)}
+
+.hero-art{position:relative}
+.hero-frame{
+  border-radius:32px;overflow:hidden;border:1px solid rgba(31,44,38,.1);
+  box-shadow:0 40px 80px -40px rgba(31,44,38,.55),0 12px 26px -18px rgba(31,44,38,.35);
+  background:#f3e2c2;aspect-ratio:1/1.02;
+}
+.hero-frame svg{width:100%;height:100%}
+.stamp{position:absolute;top:-18px;right:-8px;width:112px;height:112px;display:grid;place-items:center;z-index:3}
+.stamp svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 24s linear infinite}
+.stamp text{font-family:var(--serif);font-size:10.5px;letter-spacing:.18em;fill:var(--accent)}
+.stamp span{
+  width:44px;height:44px;display:grid;place-items:center;border-radius:9px;
+  background:var(--accent);color:#fbf3e4;font-family:var(--serif);font-size:13px;font-weight:700;
+  writing-mode:vertical-rl;letter-spacing:2px;line-height:1.05;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 8px 18px -8px rgba(191,90,50,.8);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.hero-float{
+  position:absolute;left:-34px;bottom:46px;z-index:4;
+  display:flex;align-items:center;gap:14px;
+  background:rgba(255,253,248,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid rgba(31,44,38,.08);border-radius:18px;padding:14px 16px 14px 18px;
+  box-shadow:0 24px 46px -20px rgba(31,44,38,.45);
+  animation:float 6s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.hero-float .pulse{width:9px;height:9px;border-radius:50%;background:var(--accent);position:relative;flex:none}
+.hero-float .pulse::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid var(--accent);opacity:.6;animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+.hf-text{display:flex;flex-direction:column;line-height:1.3}
+.hf-text small{font-size:.68rem;letter-spacing:.2em;color:var(--muted)}
+.hf-text b{font-family:var(--serif);font-size:.98rem;letter-spacing:.04em;font-weight:600}
+.hf-price{font-family:var(--latin);font-size:1.25rem;color:var(--accent);font-weight:600;margin-left:2px}
+.hf-btn{border:1px solid var(--line);background:transparent;border-radius:999px;padding:.42em .95em;font-size:.8rem;cursor:pointer;transition:.3s}
+.hf-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8);animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(115vh) translateX(36px)}}
+
+/* ============ 跑马灯 ============ */
+.marquee{background:var(--green-2);color:#efe6d0;padding:15px 0;overflow:hidden;position:relative}
+.marquee-track{display:flex;width:max-content;animation:mar 32s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.mq-group{display:flex;align-items:center;gap:34px;padding-right:34px}
+.mq-group span{font-family:var(--serif);font-size:1.02rem;letter-spacing:.28em;white-space:nowrap}
+.mq-group i{font-style:normal;color:var(--gold-2);font-size:.8rem}
+@keyframes mar{to{transform:translateX(-50%)}}
+
+/* ============ 商店区 ============ */
+.shop{max-width:1240px;margin:0 auto;padding:86px 28px 30px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:26px;flex-wrap:wrap}
+.section-head h2{font-family:var(--serif);font-size:clamp(2rem,3.6vw,3rem);letter-spacing:.06em;margin:0 0 10px;line-height:1.2}
+.section-sub{margin:0;color:var(--muted);font-size:.94rem;letter-spacing:.04em}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search-box{
+  display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;
+  padding:.56em 1.05em;background:var(--card);transition:border-color .3s,box-shadow .3s;color:var(--muted);
+}
+.search-box:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px rgba(31,44,38,.07)}
+.search-box input{border:none;outline:none;background:transparent;font:inherit;font-size:.9rem;width:190px;color:var(--ink)}
+.search-box input::placeholder{color:var(--faint)}
+.sort-box{
+  display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;
+  padding:.5em .9em .5em 1.05em;background:var(--card);font-size:.84rem;color:var(--muted);
+}
+.sort-box select{border:none;outline:none;background:transparent;font:inherit;color:var(--ink);cursor:pointer;padding-right:2px}
+
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 6px}
+.chip{
+  border:1px solid var(--line);background:transparent;border-radius:999px;padding:.55em 1.2em;
+  font-size:.9rem;color:var(--ink-2);cursor:pointer;transition:all .3s var(--ease);letter-spacing:.03em;
+}
+.chip em{font-style:normal;font-family:var(--latin);font-size:.76em;opacity:.55;margin-left:.35em}
+.chip:hover{border-color:var(--ink);transform:translateY(-2px)}
+.chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.active em{opacity:.7}
+.result-line{font-size:.82rem;color:var(--muted);letter-spacing:.06em;margin:16px 0 22px}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 24px}
+.product{
+  position:relative;background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);
+  overflow:hidden;display:flex;flex-direction:column;cursor:pointer;
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .45s var(--ease),opacity .8s var(--ease) var(--d,0ms),translate .8s var(--ease) var(--d,0ms);
+}
+.product:hover{transform:translateY(-8px);box-shadow:var(--shadow);border-color:rgba(31,44,38,.2)}
+.product.hide{display:none}
+.product .art{aspect-ratio:4/3;overflow:hidden;background:#e9e3d5;position:relative}
+.product .art svg{width:100%;height:100%;transition:transform .9s var(--ease)}
+.product:hover .art svg{transform:scale(1.07)}
+.p-tag{
+  position:absolute;top:12px;left:12px;z-index:2;
+  background:var(--accent);color:#fff8ec;font-size:.68rem;letter-spacing:.14em;
+  padding:.34em .8em;border-radius:999px;box-shadow:0 6px 14px -6px rgba(0,0,0,.4);
+}
+.p-tag.new{background:var(--green)}
+.p-tag.low{background:#8a6a48}
+.peek{
+  position:absolute;top:12px;right:12px;z-index:2;
+  background:rgba(255,253,248,.94);border:none;border-radius:999px;padding:.42em .95em;
+  font-size:.76rem;cursor:pointer;color:var(--ink);letter-spacing:.06em;
+  opacity:0;transform:translateY(-6px);transition:.35s var(--ease);box-shadow:var(--shadow-sm);
+}
+.product:hover .peek{opacity:1;transform:none}
+.p-body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:7px;flex:1}
+.p-top{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:.16em}
+.p-cat{color:var(--gold);font-weight:500}
+.p-rating{color:var(--muted);letter-spacing:.05em;font-family:var(--latin)}
+.p-rating b{color:var(--accent);font-weight:400;margin-right:3px}
+.p-name{font-family:var(--serif);font-size:1.14rem;font-weight:600;letter-spacing:.02em;margin:0;color:var(--ink);line-height:1.4}
+.p-desc{font-size:.8rem;color:var(--muted);margin:0;line-height:1.65;flex:1}
+.p-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.p-price{display:flex;align-items:baseline;gap:.4em;white-space:nowrap}
+.p-price b{font-family:var(--latin);font-size:1.3rem;font-weight:600;color:var(--ink)}
+.p-price s{font-size:.76rem;color:var(--faint)}
+.add-btn{
+  border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;
+  padding:.5em 1em;font-size:.8rem;cursor:pointer;letter-spacing:.04em;white-space:nowrap;
+  transition:all .3s var(--ease);
+}
+.add-btn:hover{background:var(--ink);color:var(--paper)}
+.add-btn:active{transform:scale(.95)}
+.add-btn.done{background:var(--accent);border-color:var(--accent);color:#fff8ec}
+.product.flash{animation:flash 1.6s var(--ease)}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(191,90,50,.55)}100%{box-shadow:0 0 0 24px rgba(191,90,50,0)}}
+
+.empty{text-align:center;padding:70px 20px 40px;color:var(--muted)}
+.empty .e-ico{font-size:2.2rem;margin-bottom:10px}
+.empty b{display:block;font-family:var(--serif);font-size:1.4rem;color:var(--ink);letter-spacing:.06em;margin-bottom:6px}
+.empty p{margin:0 0 20px;font-size:.9rem}
+
+/* ============ 礼盒 Promotion ============ */
+.promo{max-width:1240px;margin:0 auto;padding:34px 28px 20px}
+.promo-card{
+  position:relative;overflow:hidden;border-radius:30px;
+  background:linear-gradient(118deg,#274034 0%,#1e3228 55%,#2c4739 100%);
+  color:#f3ecda;display:grid;grid-template-columns:.82fr 1.18fr;align-items:center;
+  box-shadow:0 40px 70px -40px rgba(20,36,29,.8);
+}
+.promo-card::before{content:"";position:absolute;right:-120px;top:-160px;width:460px;height:460px;border-radius:50%;border:1px solid rgba(227,189,133,.22)}
+.promo-card::after{content:"";position:absolute;right:-40px;top:-60px;width:260px;height:260px;border-radius:50%;border:1px dashed rgba(227,189,133,.3)}
+.promo-art{padding:30px 10px 26px 34px;position:relative;z-index:1}
+.promo-art svg{width:100%;max-width:330px;margin:0 auto}
+.promo-copy{padding:46px 54px 46px 26px;position:relative;z-index:1}
+.promo-copy h2{font-family:var(--serif);font-size:clamp(1.85rem,3.1vw,2.7rem);letter-spacing:.08em;margin:0 0 14px;line-height:1.25}
+.promo-copy>p{margin:0 0 24px;color:rgba(243,236,218,.82);line-height:2;font-size:.96rem;max-width:32em}
+.promo-price{display:flex;align-items:baseline;gap:.55em;flex-wrap:wrap;margin-bottom:26px}
+.promo-price b{font-family:var(--latin);font-size:2.3rem;color:var(--gold-2);font-weight:600;line-height:1}
+.promo-price s{opacity:.5;font-size:.95rem}
+.promo-price .save{background:rgba(227,189,133,.16);color:var(--gold-2);font-size:.76rem;padding:.25em .75em;border-radius:999px;letter-spacing:.08em}
+.promo-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.promo-note{font-size:.78rem;letter-spacing:.1em;opacity:.6}
+
+/* ============ 品牌手记 ============ */
+.story{max-width:1240px;margin:0 auto;padding:80px 28px 92px;display:grid;grid-template-columns:.92fr 1.08fr;gap:56px;align-items:start}
+.story-quote{position:relative;padding-left:6px}
+.story-quote blockquote{
+  font-family:var(--serif);font-size:clamp(1.6rem,2.7vw,2.35rem);line-height:1.62;letter-spacing:.05em;
+  margin:0 0 22px;color:var(--ink);font-weight:600;position:relative;
+}
+.story-by{color:var(--muted);letter-spacing:.1em;font-size:.88rem;margin:0 0 22px}
+.story-pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.pillar{border-top:1px solid var(--line);padding-top:20px}
+.p-ico{font-family:var(--latin);font-style:italic;color:var(--accent);font-size:.9rem;letter-spacing:.1em}
+.pillar h3{font-family:var(--serif);font-size:1.32rem;letter-spacing:.16em;margin:8px 0 10px;font-weight:600}
+.pillar p{font-size:.85rem;color:var(--ink-2);line-height:1.95;margin:0}
+
+/* ============ 页脚 ============ */
+.site-footer{background:var(--green-2);color:#e9e2cf;padding:66px 28px 28px;position:relative;overflow:hidden}
+.site-footer::before{content:"";position:absolute;left:-140px;bottom:-220px;width:480px;height:480px;border-radius:50%;border:1px solid rgba(227,189,133,.16)}
+.foot-main{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.25fr .65fr .65fr .65fr 1.25fr;gap:34px;position:relative;z-index:1}
+.foot-brand p{font-size:.84rem;color:rgba(233,226,207,.62);margin:16px 0 0;letter-spacing:.06em}
+.foot-brand .brand-text small{color:rgba(233,226,207,.5)}
+.foot-col h4,.foot-sub h4{font-size:.8rem;letter-spacing:.2em;color:var(--gold-2);font-weight:500;margin:4px 0 16px}
+.foot-col a{display:block;font-size:.86rem;color:rgba(233,226,207,.72);margin-bottom:10px;transition:color .3s,transform .3s;width:fit-content}
+.foot-col a:hover{color:#fff;transform:translateX(3px)}
+.foot-sub p{font-size:.8rem;color:rgba(233,226,207,.6);margin:0 0 14px;line-height:1.8}
+.foot-sub form{display:flex;border-bottom:1px solid rgba(233,226,207,.32);padding-bottom:4px}
+.foot-sub input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;font:inherit;font-size:.86rem;padding:.4em 0}
+.foot-sub input::placeholder{color:rgba(233,226,207,.42)}
+.foot-sub button{background:none;border:none;color:var(--gold-2);cursor:pointer;font-size:.84rem;letter-spacing:.12em;padding:.4em .2em .4em .8em;transition:color .3s}
+.foot-sub button:hover{color:#fff}
+.foot-bottom{
+  max-width:1240px;margin:44px auto 0;padding-top:20px;border-top:1px solid rgba(233,226,207,.12);
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:.76rem;color:rgba(233,226,207,.5);letter-spacing:.06em;position:relative;z-index:1;
+}
+
+/* ============ 遮罩 / 购物袋 / 弹窗 ============ */
+.overlay{
+  position:fixed;inset:0;z-index:3000;background:rgba(18,27,22,.48);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;
+}
+.overlay.show{opacity:1;visibility:visible}
+
+.cart-drawer{
+  position:fixed;top:0;right:0;height:100%;width:min(432px,100vw);z-index:3100;
+  background:var(--paper-2);display:flex;flex-direction:column;
+  transform:translateX(105%);transition:transform .55s var(--ease);
+  box-shadow:-24px 0 60px rgba(15,24,19,.3);
+}
+.cart-drawer.open{transform:translateX(0)}
+.cart-head{display:flex;align-items:center;justify-content:space-between;padding:22px 24px;border-bottom:1px solid var(--line-soft)}
+.cart-head h3{font-family:var(--serif);font-size:1.3rem;letter-spacing:.12em;margin:0;font-weight:600}
+.cart-head h3 span{font-family:var(--latin);color:var(--accent);font-size:1rem;margin-left:4px}
+.x-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center;cursor:pointer;font-size:.95rem;transition:.3s}
+.x-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ship-bar{padding:14px 24px;background:#f1e8d5}
+.ship-bar p{margin:0 0 8px;font-size:.8rem;color:var(--ink-2);letter-spacing:.03em}
+.ship-bar p b{color:var(--accent);font-family:var(--latin);font-size:.95em}
+.ship-track{height:4px;border-radius:4px;background:rgba(31,44,38,.12);overflow:hidden}
+.ship-track i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .55s var(--ease)}
+.cart-items{flex:1;overflow-y:auto;padding:6px 24px 10px;overscroll-behavior:contain}
+.cart-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px dashed var(--line-soft);animation:ciIn .38s var(--ease) both}
+@keyframes ciIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ci-art{width:88px;height:68px;flex:none;border-radius:12px;overflow:hidden;background:#e9e3d5}
+.ci-art svg{width:100%;height:100%}
+.ci-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.ci-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ci-top b{font-family:var(--serif);font-size:.96rem;font-weight:600;letter-spacing:.02em;line-height:1.4}
+.ci-del{border:none;background:transparent;color:var(--faint);cursor:pointer;font-size:.82rem;padding:2px 4px;transition:color .3s}
+.ci-del:hover{color:var(--accent)}
+.ci-sub{font-size:.72rem;color:var(--muted);letter-spacing:.05em}
+.ci-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.qty button{width:28px;height:28px;border:none;background:transparent;cursor:pointer;font-size:1rem;line-height:1;transition:background .25s}
+.qty button:hover{background:rgba(31,44,38,.08)}
+.qty span{min-width:26px;text-align:center;font-family:var(--latin);font-size:.86rem}
+.ci-price{font-family:var(--latin);font-size:1.02rem;font-weight:600}
+.cart-empty{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:40px 26px;color:var(--muted)}
+.cart-empty .ce-ico{font-size:2rem}
+.cart-empty b{font-family:var(--serif);font-size:1.2rem;color:var(--ink);letter-spacing:.08em}
+.cart-empty p{font-size:.84rem;margin:0 0 14px}
+.cart-drawer.is-empty .cart-items,.cart-drawer.is-empty .ship-bar,.cart-drawer.is-empty .cart-foot{display:none}
+.cart-drawer.is-empty .cart-empty{display:flex}
+.cart-foot{padding:18px 24px 24px;border-top:1px solid var(--line-soft);background:var(--card)}
+.sum-row{display:flex;justify-content:space-between;align-items:baseline;font-size:.88rem;color:var(--ink-2);margin-bottom:6px}
+.sum-row span:last-child,.sum-row b{font-family:var(--latin)}
+.sum-row.total{margin:10px 0 4px;padding-top:10px;border-top:1px dashed var(--line-soft);color:var(--ink);font-size:.95rem}
+.sum-row.total b{font-size:1.5rem;color:var(--accent);font-weight:600}
+.cart-tip{font-size:.73rem;color:var(--faint);margin:6px 0 14px;line-height:1.6}
+.link-clear{display:block;margin:10px auto 0;background:none;border:none;color:var(--muted);font-size:.8rem;text-decoration:underline;cursor:pointer}
+.link-clear:hover{color:var(--accent)}
+
+.modal{
+  position:fixed;inset:0;z-index:3200;display:grid;place-items:center;padding:24px;
+  background:rgba(18,27,22,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;
+}
+.modal.show{opacity:1;visibility:visible}
+.modal-card{
+  position:relative;background:var(--paper-2);border-radius:24px;overflow:hidden;
+  box-shadow:0 50px 100px -30px rgba(10,18,14,.6);
+  transform:translateY(26px) scale(.97);transition:transform .45s var(--ease);
+}
+.modal.show .modal-card{transform:none}
+.modal-close{
+  position:absolute;top:14px;right:14px;z-index:5;width:36px;height:36px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(255,253,248,.9);cursor:pointer;display:grid;place-items:center;
+  transition:.3s;
+}
+.modal-close:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+.qv-card{width:min(880px,100%);display:grid;grid-template-columns:1fr 1fr}
+.qv-art{position:relative;min-height:380px;background:#e9e3d5}
+.qv-art svg{position:absolute;inset:0;width:100%;height:100%}
+.qv-info{padding:42px 38px 34px;display:flex;flex-direction:column;gap:12px}
+.qv-info h3{font-family:var(--serif);font-size:clamp(1.5rem,2.4vw,2rem);letter-spacing:.04em;margin:0;font-weight:600;line-height:1.35}
+.qv-rating{font-size:.8rem;color:var(--muted);letter-spacing:.06em;font-family:var(--latin)}
+.qv-rating b{color:var(--accent);font-weight:400;margin-right:4px}
+.qv-desc{font-size:.9rem;line-height:1.95;color:var(--ink-2);margin:0}
+.qv-meta{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:2px 0 4px}
+.qv-meta li{font-size:.74rem;padding:.34em .85em;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);background:rgba(255,255,255,.45);letter-spacing:.04em}
+.qv-price{display:flex;align-items:baseline;gap:.5em;margin:4px 0 8px}
+.qv-price b{font-family:var(--latin);font-size:1.9rem;color:var(--ink);font-weight:600}
+.qv-price s{color:var(--faint);font-size:.9rem}
+.qv-note{font-size:.75rem;color:var(--muted);margin:2px 0 0;letter-spacing:.04em}
+
+.order-card{width:min(430px,100%);text-align:center;padding:46px 42px 38px}
+.order-check{width:80px;height:80px;margin:0 auto 16px;border-radius:50%;background:rgba(47,74,60,.1);display:grid;place-items:center}
+.oc-c{stroke-dasharray:176;stroke-dashoffset:176}
+.oc-p{stroke-dasharray:44;stroke-dashoffset:44}
+.modal.show .oc-c{animation:draw .65s .1s var(--ease) forwards}
+.modal.show .oc-p{animation:draw .5s .65s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.order-card h3{font-family:var(--serif);font-size:1.6rem;letter-spacing:.14em;margin:0 0 8px;font-weight:600}
+.order-card>p{font-size:.86rem;color:var(--muted);margin:0 0 8px;line-height:1.8}
+.order-no{font-family:var(--latin);letter-spacing:.1em;color:var(--ink-2)!important}
+.order-total{font-size:.9rem!important;margin:6px 0 22px!important}
+.order-total b{font-family:var(--latin);font-size:1.5rem;color:var(--accent);font-weight:600}
+
+.toasts{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:5000;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+.toast{
+  display:flex;align-items:center;gap:8px;background:rgba(31,44,38,.93);color:#f6f1e6;
+  padding:.78em 1.35em;border-radius:999px;font-size:.86rem;letter-spacing:.03em;
+  box-shadow:0 18px 36px -16px rgba(0,0,0,.5);animation:toastIn .4s var(--ease) both;max-width:88vw;
+}
+.toast.out{animation:toastOut .4s var(--ease) both}
+.toast .t-ok{color:#9fd3ac}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
+
+.to-top{
+  position:fixed;right:26px;bottom:26px;z-index:2500;width:46px;height:46px;border-radius:50%;
+  border:1px solid var(--line);background:var(--card);cursor:pointer;box-shadow:var(--shadow-sm);
+  display:grid;place-items:center;opacity:0;visibility:hidden;translate:0 10px;transition:.35s var(--ease);
+}
+.to-top.show{opacity:1;visibility:visible;translate:0 0}
+.to-top:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* ============ 响应式 ============ */
+@media (hover:none){.peek{opacity:1;transform:none}}
+@media (max-width:1120px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .foot-main{grid-template-columns:1.2fr .7fr .7fr 1.2fr}
+  .foot-sub{grid-column:1 / -1}
+}
+@media (max-width:960px){
+  .main-nav{display:none}
+  .hero-inner{grid-template-columns:1fr;gap:36px;padding-top:42px}
+  .hero-art{max-width:540px;margin:0 auto;width:100%}
+  .story{grid-template-columns:1fr;gap:36px}
+  .promo-card{grid-template-columns:1fr}
+  .promo-art{padding:34px 24px 4px}
+  .promo-art svg{max-width:240px}
+  .promo-copy{padding:20px 30px 40px}
+  .foot-main{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  .announce{font-size:.7rem;letter-spacing:.05em;padding:.55rem .8rem}
+  .wrap,.header-inner,.hero-inner,.shop,.promo,.story,.site-footer{padding-left:18px;padding-right:18px}
+  .header-inner{height:64px;gap:10px}
+  .brand-text small{display:none}
+  .brand-text b{font-size:1.14rem}
+  .seal{width:36px;height:36px;font-size:12px}
+  .icon-btn{width:38px;height:38px}
+  .cart-btn{height:38px;padding:0 .8em;font-size:.8rem}
+  .cart-btn span:not(.badge){display:none}
+  .hero-inner{padding-top:30px;padding-bottom:48px}
+  .hero-copy h1{font-size:clamp(2.05rem,9.4vw,2.7rem)}
+  .hero-copy .lede{font-size:.94rem}
+  .hero-stats{gap:26px}
+  .hero-stats b{font-size:1.5rem}
+  .hero-float{left:8px;right:8px;bottom:14px;padding:10px 12px;gap:10px}
+  .hf-text b{font-size:.86rem}
+  .hf-price{font-size:1.05rem}
+  .stamp{width:86px;height:86px;top:-12px;right:-4px}
+  .stamp span{width:34px;height:34px;font-size:10px}
+  .stamp text{font-size:9.5px}
+  .shop{padding-top:60px}
+  .toolbar{width:100%}
+  .search-box{flex:1}
+  .search-box input{width:100%}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .grid{grid-template-columns:repeat(2,1fr);gap:16px 12px}
+  .p-body{padding:12px 12px 14px;gap:5px}
+  .p-name{font-size:.98rem}
+  .p-desc{font-size:.72rem}
+  .p-top{font-size:.64rem;letter-spacing:.1em}
+  .p-price b{font-size:1.08rem}
+  .p-price s{display:none}
+  .add-btn{padding:.42em .72em;font-size:.72rem}
+  .peek{display:none}
+  .p-tag{font-size:.62rem;padding:.28em .6em;top:8px;left:8px}
+  .story{padding-top:56px;padding-bottom:64px}
+  .story-pillars{grid-template-columns:1fr;gap:22px}
+  .qv-card{grid-template-columns:1fr;max-height:88vh;overflow-y:auto}
+  .qv-art{min-height:230px;aspect-ratio:4/3}
+  .qv-info{padding:26px 22px 24px}
+  .cart-drawer{width:100vw}
+  .to-top{right:14px;bottom:16px;width:40px;height:40px}
+  .foot-main{grid-template-columns:1fr 1fr;gap:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- 顶部公告 -->
+<div class="announce">冬至选物辑 · 全场满 <b>¥199</b> 顺丰包邮 · 新客首单 9 折</div>
+
+<!-- 头部 -->
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="山月集 首页">
+      <span class="seal" aria-hidden="true">山月</span>
+      <span class="brand-text"><b>山月集</b><small>SHANYUEJI · 东方生活选物</small></span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="#shop" data-navcat="all" class="on">本期选物</a>
+      <a href="#shop" data-navcat="茶器">茶器</a>
+      <a href="#shop" data-navcat="香氛">香氛</a>
+      <a href="#shop" data-navcat="织物">织物</a>
+      <a href="#shop" data-navcat="纸品">纸品</a>
+      <a href="#shop" data-navcat="家居">家居</a>
+      <a href="#story">品牌手记</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="searchBtn" aria-label="搜索好物" title="搜索好物">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+      </button>
+      <button class="cart-btn" id="cartBtn" aria-label="打开购物袋">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span>购物袋</span><span class="badge" id="cartBadge">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero" aria-label="冬至选物辑">
+    <div class="snow" id="snow" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-copy" data-reveal>
+        <p class="eyebrow">Winter Solstice · 2026 冬至选物辑</p>
+        <h1>山月入席，<br>把冬日的<span class="hl">暖意</span>带回家</h1>
+        <p class="lede">从景德镇的窑火到山间的松香，我们替你走了一遍山野，挑回十二件经得起日用的手作好物。慢慢看，总有一件适合这个冬天。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#shop">逛逛本期选物 →</a>
+          <a class="btn btn-ghost" href="#story">读一读品牌手记</a>
+        </div>
+        <ul class="hero-stats">
+          <li><b>12</b><span>位手作人</span></li>
+          <li><b>48</b><span>件器物</span></li>
+          <li><b>4.9</b><span>分口碑</span></li>
+        </ul>
+      </div>
+      <div class="hero-art" data-reveal style="--d:140ms">
+        <div class="hero-frame">
+          <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="月夜山景、松林小屋与柿子枝插画">
+            <defs>
+              <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f8ecd2"/><stop offset=".55" stop-color="#f3e2c2"/><stop offset="1" stop-color="#e7d2ab"/>
+              </linearGradient>
+              <radialGradient id="hMoon" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#fbecc4"/><stop offset=".62" stop-color="#f6dd9f" stop-opacity=".75"/><stop offset="1" stop-color="#f6dd9f" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="hM1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#88a493"/><stop offset="1" stop-color="#5f7f6e"/></linearGradient>
+              <linearGradient id="hM2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4e6e5d"/><stop offset="1" stop-color="#355245"/></linearGradient>
+              <linearGradient id="hM3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f4a3c"/><stop offset="1" stop-color="#1e3329"/></linearGradient>
+            </defs>
+            <rect width="600" height="600" fill="url(#hSky)"/>
+            <circle cx="392" cy="196" r="168" fill="url(#hMoon)"/>
+            <circle cx="392" cy="196" r="88" fill="#f9e7ba"/>
+            <circle cx="392" cy="196" r="88" fill="none" stroke="#e6cb90" stroke-width="1.6" stroke-dasharray="2 8" opacity=".9"/>
+            <path d="M300 214 q58 -14 148 -6" stroke="#f3ddb0" stroke-width="5" fill="none" stroke-linecap="round" opacity=".92"/>
+            <path d="M322 240 q66 -10 138 -4" stroke="#f3ddb0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".65"/>
+            <!-- 远山 -->
+            <path d="M0 404 L70 352 Q96 330 122 354 L190 390 L262 332 Q292 306 320 336 L392 386 L470 340 Q492 322 516 344 L600 404 V600 H0 Z" fill="url(#hM1)" opacity=".88"/>
+            <path d="M74 352 Q96 333 120 352" stroke="#f8f3e3" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+            <path d="M266 334 Q292 310 318 336" stroke="#f8f3e3" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+            <!-- 中山 -->
+            <path d="M0 472 L92 404 Q122 380 152 404 L232 464 L312 400 Q344 374 374 404 L462 472 L540 424 Q562 410 600 444 V600 H0 Z" fill="url(#hM2)"/>
+            <!-- 近山 -->
+            <path d="M0 546 L122 474 Q152 456 188 480 L272 546 L362 496 Q392 476 424 500 L520 556 Q560 524 600 544 V600 H0 Z" fill="url(#hM3)"/>
+            <!-- 小屋与灯火 -->
+            <g>
+              <rect x="418" y="474" width="48" height="30" fill="#1e3329"/>
+              <path d="M410 476 L442 450 L474 476 Z" fill="#1e3329"/>
+              <rect x="434" y="486" width="13" height="12" fill="#f3c877"/>
+              <path d="M447 451 q-8 -12 2 -22 q8 -9 0 -20" stroke="#f7efdc" stroke-width="3" fill="none" stroke-linecap="round" opacity=".72"/>
+            </g>
+            <!-- 柿子枝 -->
+            <path d="M0 86 C66 100 132 116 198 148" stroke="#4a3729" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M198 148 q16 16 14 38" stroke="#4a3729" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M74 102 q-8 20 -26 34" stroke="#4a3729" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M136 122 q30 -18 56 -4 q-28 18 -56 4 z" fill="#5d7a5a"/>
+            <path d="M144 121 q22 -6 42 -2" stroke="#3f5b41" stroke-width="1.6" fill="none" opacity=".7"/>
+            <!-- 柿子 -->
+            <g>
+              <circle cx="50" cy="152" r="17" fill="#cf6a3b"/>
+              <circle cx="45" cy="147" r="5" fill="#e08a58" opacity=".85"/>
+              <path d="M50 134 l4 6 l7 -2 l-5 6 l5 6 l-7 -2 l-4 6 l-4 -6 l-7 2 l5 -6 l-5 -6 l7 2 z" fill="#3f5b41"/>
+            </g>
+            <g>
+              <circle cx="214" cy="200" r="24" fill="#cf6a3b"/>
+              <circle cx="206" cy="192" r="7" fill="#e08a58" opacity=".85"/>
+              <path d="M214 175 l5 8 l9 -3 l-6 8 l6 8 l-9 -3 l-5 8 l-5 -8 l-9 3 l6 -8 l-6 -8 l9 3 z" fill="#3f5b41"/>
+            </g>
+            <!-- 落雪 -->
+            <g fill="#fff">
+              <circle cx="78" cy="318" r="3.4" opacity=".85"/><circle cx="150" cy="236" r="2.6" opacity=".7"/>
+              <circle cx="252" cy="286" r="3" opacity=".8"/><circle cx="330" cy="410" r="2.6" opacity=".65"/>
+              <circle cx="470" cy="300" r="3.2" opacity=".8"/><circle cx="540" cy="222" r="2.4" opacity=".7"/>
+              <circle cx="560" cy="360" r="3" opacity=".75"/><circle cx="418" cy="120" r="2.4" opacity=".7"/>
+              <circle cx="300" cy="70" r="2.8" opacity=".6"/><circle cx="196" cy="392" r="2.2" opacity=".6"/>
+            </g>
+          </svg>
+        </div>
+        <div class="stamp" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <defs><path id="stampCircle" d="M60,60 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"/></defs>
+            <text><textPath href="#stampCircle" startOffset="0%">山月集 · 冬至选物辑 · 手作与日常 · 慢慢挑 · </textPath></text>
+          </svg>
+          <span>山月</span>
+        </div>
+        <div class="hero-float">
+          <span class="pulse" aria-hidden="true"></span>
+          <div class="hf-text"><small>本期主推</small><b>松雪 · 冷杉香薰蜡烛</b></div>
+          <span class="hf-price">¥98</span>
+          <button class="hf-btn" data-goto="snow-cedar-candle" type="button">看看 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 跑马灯 -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <div class="mq-group">
+        <span>山间拾物</span><i>✦</i><span>手作陶器</span><i>✦</i><span>松烟墨香</span><i>✦</i><span>山茶花烛</span><i>✦</i><span>手织粗布</span><i>✦</i><span>岁时节礼</span><i>✦</i><span>器物日常</span><i>✦</i><span>东方选物</span><i>✦</i>
+      </div>
+      <div class="mq-group">
+        <span>山间拾物</span><i>✦</i><span>手作陶器</span><i>✦</i><span>松烟墨香</span><i>✦</i><span>山茶花烛</span><i>✦</i><span>手织粗布</span><i>✦</i><span>岁时节礼</span><i>✦</i><span>器物日常</span><i>✦</i><span>东方选物</span><i>✦</i>
+      </div>
+    </div>
+  </div>
+
+  <!-- 商品区 -->
+  <section class="shop" id="shop">
+    <header class="section-head" data-reveal>
+      <div>
+        <p class="eyebrow">Curated · 本期选物</p>
+        <h2>冬日器物志</h2>
+        <p class="section-sub">十二件经得起日用的手作，陪你过一个暖冬。</p>
+      </div>
+      <div class="toolbar">
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+          <input type="search" id="searchInput" placeholder="搜索好物：茶壶 / 香薰…" aria-label="搜索好物" autocomplete="off">
+        </label>
+        <label class="sort-box">排序
+          <select id="sortSelect" aria-label="排序方式">
+            <option value="default">默认推荐</option>
+            <option value="price-asc">价格从低到高</option>
+            <option value="price-desc">价格从高到低</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <div class="chips" id="chips" role="tablist" aria-label="商品分类" data-reveal>
+      <button class="chip active" type="button" data-cat="all">全部<em>12</em></button>
+      <button class="chip" type="button" data-cat="茶器">茶器<em>3</em></button>
+      <button class="chip" type="button" data-cat="香氛">香氛<em>3</em></button>
+      <button class="chip" type="button" data-cat="织物">织物<em>2</em></button>
+      <button class="chip" type="button" data-cat="纸品">纸品<em>2</em></button>
+      <button class="chip" type="button" data-cat="家居">家居<em>2</em></button>
+    </div>
+    <p class="result-line" id="resultLine" data-reveal>共 12 件好物</p>
+
+    <div class="grid" id="grid">
+
+      <!-- 01 雾山茶壶 -->
+      <article class="product" data-reveal data-id="wu-shan-pot" data-cat="茶器" data-price="268" data-orig="328" data-rating="4.9"
+        data-name="「雾山」手作白瓷茶壶" data-en="WU SHAN · HANDMADE TEAPOT"
+        data-desc="德化白瓷，手拉坯成型，壶身温润如雾中山脊。出水爽利，断水干净，一壶两杯刚刚好。"
+        data-spec="德化白瓷|180ml|手拉坯">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#d9e6da"/>
+            <circle cx="308" cy="64" r="104" fill="#e9f2e8"/>
+            <circle cx="308" cy="64" r="104" fill="none" stroke="#c3d8c5" stroke-width="1.5" stroke-dasharray="3 8"/>
+            <circle cx="60" cy="250" r="46" fill="#cbdccc" opacity=".7"/>
+            <ellipse cx="204" cy="240" rx="96" ry="10" fill="#1f2a24" opacity=".12"/>
+            <path d="M138 170 C110 164 94 144 90 118 C89 110 98 106 104 112 C116 128 130 140 150 146 Z" fill="#f8f3e7"/>
+            <path d="M262 152 C300 150 312 182 300 206 C290 226 268 232 250 226" fill="none" stroke="#f8f3e7" stroke-width="13" stroke-linecap="round"/>
+            <path d="M133 182 C133 148 162 134 200 134 C238 134 267 148 267 182 C267 214 240 238 200 238 C160 238 133 214 133 182 Z" fill="#fcf9f0"/>
+            <path d="M200 134 C238 134 267 148 267 182 C267 214 240 238 200 238 Z" fill="#ece4d2" opacity=".8"/>
+            <ellipse cx="200" cy="136" rx="40" ry="9" fill="#f0e8d6"/>
+            <path d="M162 134 C170 121 230 121 238 134" fill="#f8f3e7"/>
+            <circle cx="200" cy="117" r="9" fill="#e7ddc5"/>
+            <path d="M140 200 H260" stroke="#b9ad93" stroke-width="1.6" stroke-dasharray="1 6" opacity=".9"/>
+            <path d="M180 104 c-8 -10 8 -16 0 -28" stroke="#8aa693" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
+            <path d="M206 100 c-8 -12 8 -18 0 -32" stroke="#8aa693" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>
+          </svg>
+        </div>
+        <span class="p-tag">热卖</span>
+        <button class="peek" type="button" aria-label="快速预览">预览</button>
+        <div class="p-body">
+          <div class="p-top"><span class="p-cat">茶器</span><span class="p-rating"><b>★</b>4.9</span></div>
+          <h3 class="p-name">「雾山」手作白瓷茶壶</h3>
+          <p class="p-desc">德化白瓷 · 180ml · 手拉坯</p>
+          <div class="p-foot">
+            <div class="p-price"><b>¥268</b><s>¥328</s></div>
+            <button class="add-btn" type="button">加入购物袋</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 松风主人杯 -->
+      <article class="product" data-reveal data-id="song-feng-cup" data-cat="茶器" data-price="88" data-rating="4.8"
+        data-name="「松风」粗陶主人杯" data-en="SONG FENG · HANDMADE CUP"
+        data-desc="柴烧粗陶，杯壁留有火痕，每一只都不一样。握在手心厚实温润，适合独饮时慢慢喝茶。"
+        data-spec="柴烧粗陶|120ml|单只">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#dfe8dc"/>
+            <circle cx="96" cy="72" r="90" fill="#edf4ec"/>
+            <circle cx="330" cy="240" r="52" fill="#cddfd1" opacity=".7"/>
+            <ellipse cx="200" cy="244" rx="104" ry="11" fill="#1f2a24" opacity=".12"/>
+            <ellipse cx="200" cy="236" rx="86" ry="15" fill="#c9b99b"/>
+            <ellipse cx="200" cy="232" rx="86" ry="14" fill="#e6d9bf"/>
+            <path d="M150 132 Q152 196 168 216 Q182 232 200 232 Q218 232 232 216 Q248 196 250 132 Z" fill="#b98f63"/>
+            <path d="M150 132 Q152 196 168 216 Q182 232 200 232 Q218 232 232 216 Q248 196 250 132 Z" fill="none" stroke="#9d754d" stroke-width="2" opacity=".45"/>
+            <ellipse cx="200" cy="132" rx="50" ry="11" fill="#d9c6a6"/>
+            <ellipse cx="200" cy="133" rx="42" ry="8" fill="#7a5c3d"/>
+            <ellipse cx="200" cy="136" rx="34" ry="6" fill="#3d2c1e"/>
+            <path d="M176 174 q16 16 0 34" stroke="#8f6a45" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>
+            <path d="M222 168 q-12 18 2 36" stroke="#d7b58a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+            <path d="M186 112 c-8 -10 8 -16 0 -26" stroke="#7f9b8b" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+            <path d="M212 110 c-8 -12 8 -18 0 -30" stroke="#7f9b8b" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>
+          </svg>
+        </div>
+        <span class="p-tag new">新品</span>
+        <button class="peek" type="button" aria-label="快速预览">预览</button>
+        <div class="p-body">
+          <div class="p-top"><span class="p-cat">茶器</span><span class="p-rating"><b>★</b>4.8</span></div>
+          <h3 class="p-name">「松风」粗陶主人杯</h3>
+          <p class="p-desc">柴烧粗陶 · 120ml · 单只</p>
+          <div class="p-foot">
+            <div class="p-price"><b>¥88</b></div>
+            <button class="add-btn" type="button">加入购物袋</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03 闻香品茗杯一对 -->
+      <article class="product" data-reveal data-id="wen-xiang-cup" data-cat="茶器" data-price="128" data-rating="4.9"
+        data-name="「闻香」品茗杯一对" data-en="WEN XIANG · PAIR OF CUPS"
+        data-desc="薄胎白瓷，两只对饮，茶汤色更清。杯口微敞，聚香又不烫手，配礼盒包装。"
+        data-spec="薄胎白瓷|60ml×2|礼盒装">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#dfe8dc"/>
+            <circle cx="330" cy="90" r="72" fill="#edf4ec"/>
+            <circle cx="70" cy="238" r="40" fill="#cddfd1" opacity=".7"/>
+            <ellipse cx="200" cy="242" rx="122" ry="12" fill="#1f2a24" opacity=".12"/>
+            <!-- 右杯 -->
+            <path d="M214 138 H294 L286 204 Q284 220 266 220 H242 Q224 220 222 204 Z" fill="#fbf8ef"/>
+            <path d="M294 138 L286 204 Q284 220 266 220 H256 Z" fill="#eae2cf" opacity=".85"/>
+            <ellipse cx="254" cy="138" rx="40" ry="9" fill="#eee6d4"/>
+            <ellipse cx="254" cy="139" rx="32" ry="6" fill="#9fb7a4"/>
+            <path d="M244 118 c-8 -10 8 -16 0 -26" stroke="#7f9b8b" stroke-width="3" fill="none" stroke-linecap="round" opacity=".65"/>
+            <!-- 左杯 -->
+            <path d="M108 152 H190 L182 216 Q180 232 162 232 H136 Q118 232 116 216 Z" fill="#fbf8ef"/>
+            <path d="M190 152 L182 216 Q180 232 162 232 H152 Z" fill="#eae2cf" opacity=".85"/>
+            <ellipse cx="149" cy="152" rx="41" ry="9" fill="#eee6d4"/>
+            <ellipse cx="149" cy="153" rx="33" ry="6" fill="#9fb7a4"/>
+            <path d="M138 128 c-8 -12 8 -18 0 -30" stroke="#7f9b8b" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>
+          </svg>
+        </div>
+        <button class="peek" type="button" aria-label="快速预览">预览</button>
+        <div class="p-body">
+          <div class="p-top"><span class="p-cat">茶器</span><span class="p-rating"><b>★</b>4.9</span></div>
+          <h3 class="p-name">「闻香」品茗杯一对</h3>
+          <p class="p-desc">薄胎白瓷 · 60ml×2 · 礼盒装</p>
+          <div class="p-foot">
+            <div class="p-price"><b>¥128</b></div>
+            <button class="add-btn" type="button">加入购物袋</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04 松雪香薰蜡烛 -->
+      <article class="product" data-reveal data-id="snow-cedar-candle" data-cat="香氛" data-price="98" data-rating="5.0"
+        data-name="「松雪」冷杉香薰蜡烛" data-en="SNOW CEDAR · SCENTED CANDLE"
+        data-desc="雪松与冷杉的干净木气，点燃像走进落雪的松林。大豆蜡手工灌注，燃烧无黑烟。"
+        data-spec="大豆蜡|180g|约烧 45 小时">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#f2e2c9"/>
+            <circle cx="200" cy="150" r="118" fill="#fbefd9"/>
+            <circle cx="200" cy="150" r="118" fill="none" stroke="#ecd3ad" stroke-width="1.5" stroke-dasharray="3 9"/>
+            <ellipse cx="200" cy="244" rx="80" ry="10" fill="#1f2a24" opacity=".12"/>
+            <circle cx="200" cy="116" r="44" fill="#f7c66f" opacity=".25"/>
+            <rect x="150" y="142" width="100" height="96" rx="16" fill="#f9efd9"/>
+            <path d="M150 176 v46 a16 16 0 0 0 16 16 h68 a16 16 0 0 0 16 -16 v-46 z" fill="#ecd9b8" opacity=".7"/>
+            <rect x="150" y="142" width="100" height="96" rx="16" fill="none" stroke="#d9bf92" stroke-width="2"/>
+            <ellipse cx="200" cy="144" rx="46" ry="11" fill="#fdf6e7"/>
+            <line x1="200" y1="138" x2="200" y2="122" stroke="#5a4634" stroke-width="3" stroke-linecap="round"/>
+            <path d="M200 96 q14 16 0 26 q-14 -10 0 -26 z" fill="#e79b3f"/>
+            <path d="M200 104 q7 9 0 15 q-7 -6 0 -15 z" fill="#f6d27a"/>
+            <rect x="170" y="174" width="60" height="46" rx="6" fill="#fdf8ec" stroke="#d9c39b" stroke-width="1.4"/>
+            <path d="M200 182 l9 13 h-18 z" fill="#3f5b40"/>
+            <path d="M200 190 l11 15 h-22 z" fill="#3f5b40"/>
+            <rect x="197" y="204" width="6" height="8" fill="#7a5c3d"/>
+          </svg>
+        </div>
+        <span class="p-tag">热卖</span>
+        <button class="peek" type="button" aria-label="快速预览">预览</button>
+        <div class="p-body">
+          <div class="p-top"><span class="p-cat">香氛</span><span class="p-rating"><b>★</b>5.0</span></div>
+          <h3 class="p-name">「松雪」冷杉香薰蜡烛</h3>
+          <p class="p-desc">大豆蜡 · 180g · 约烧 45 小时</p>
+          <div class="p-foot">
+            <div class="p-price"><b>¥98</b></div>
+            <button class="add-btn" type="button">加入购物袋</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 05 止语线香礼盒 -->
+      <article class="product" data-reveal data-id="zhi-yu-incense" data-cat="香氛" data-price="68" data-rating="4.8"
+        data-name="「止语」线香礼盒" data-en="ZHI YU · INCENSE SET"
+        data-desc="老山檀香三十支，配一枚黄铜香插。静坐或读书时点一支，气味沉静悠长。"
+        data-spec="檀香 30 支|黄铜香插|礼盒装">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#efe1cb"/>
+            <circle cx="112" cy="84" r="96" fill="#f8efdc"/>
+            <circle cx="330" cy="240" r="46" fill="#e6d2b1" opacity=".8"/>
+            <ellipse cx="200" cy="246" rx="92" ry="10" fill="#1f2a24" opacity=".12"/>
+            <path d="M158 210 Q160 236 200 236 Q240 236 242 210 Z" fill="#b4643c"/>
+            <ellipse cx="200" cy="210" rx="42" ry="9" fill="#c67a52"/>
+            <ellipse cx="200" cy="211" rx="30" ry="5" fill="#6f4327"/>
+            <line x1="194" y1="210" x2="168" y2="112" stroke="#6e5136" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="200" y1="210" x2="200" y2="96" stroke="#6e5136" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="206" y1="210" x2="232" y2="114" stroke="#6e5136" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="200" cy="96" r="3.6" fill="#d0662f"/>
+            <path d="M200 88 c-10 -14 10 -22 0 -38 c-8 -12 8 -20 2 -34" stroke="#a38f77" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".75"/>
+            <path d="M168 104 c-8 -12 8 -18 2 -30" stroke="#a38f77" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".45"/>
+          </svg>
+        </div>
+        <button class="peek" type="button" aria-label="快速预览">预览</button>
+        <div class="p-body">
+          <div class="p-top"><span class="p-cat">香氛</span><span class="p-rating"><b>★</b>4.8</span></div>
+          <h3 class="p-name">「止语」线香礼盒</h3>
+          <p class="p-desc">檀香 30 支 · 黄铜香插 · 礼盒装</p>
+          <div class="p-foot">
+            <div class="p-price"><b>¥68</b></div>
+            <button class="add-btn" type="button">加入购物袋</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 06 山茶护手霜 -->
+      <article class="product" data-reveal data-id="camellia-hand" data-cat="香氛" data-price="58" data-rating="4.9"
+        data-name="「山茶」护手霜" data-en="CAMELLIA · HAND CREAM"
+        data-desc="山茶花籽油配方，清爽不腻，闻起来是淡淡的花与草木。冬天放在包里刚刚好。"
+        data-spec="山茶籽油|30ml|清爽型">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#f6e2d7"/>
+            <circle cx="300" cy="78" r="96" fill="#fbece4"/>
+            <circle cx="84" cy="230" r="56" fill="#f2d2c2" opacity=".7"/>
+            <ellipse cx="200" cy="250" rx="62" ry="9" fill="#1f2a24" opacity=".1"/>
+            <rect x="168" y="98" width="64" height="118" rx="12" fill="#fdf7f0"/>
+            <rect x="168" y="98" width="64" height="118" rx="12" fill="none" stroke="#e6c9bb" stroke-width="2"/>
+            <rect x="174" y="208" width="52" height="8" rx="3" fill="#e8c8b8"/>
+            <rect x="176" y="216" width="48" height="30" rx="7" fill="#bf5a32"/>
+            <g transform="translate(200 148)">
+              <circle cx="0" cy="-13" r="9.5" fill="#d76a4a"/><circle cx="12" cy="-4" r="9.5" fill="#d76a4a"/><circle cx="8" cy="11" r="9.5" fill="#d76a4a"/><circle cx="-8" cy="11" r="9.5" fill="#d76a4a"/><circle cx="-12" cy="-4" r="9.5" fill="#d76a4a"/>
+              <circle cx="0" cy="1" r="7.2" fill="#e8b84b"/>
+            </g>
+            <path d="M184 190 h32" stroke="#d9b6a4" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="p-tag new">新品</span>
+        <button class="peek" type="button" aria-label="快速预览">预览</button>
+        <div class="p-body">
+          <div class="p-top"><span class="p-cat">香氛</span><span class="p-rating"><b>★</b>4.9</span></div>
+          <h3 class="p-name">「山茶」护手霜</h3>
+          <p class="p-desc">山茶籽油 · 30ml · 清爽型</p>
+          <div class="p-foot">
+            <div class="p-price"><b>¥58</b></div>
+            <button class="add-btn" type="button">加入购物袋</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 07 云絮羊毛盖毯 -->
+      <article class="product" data-reveal data-id="cloud-blanket" data-cat="织物" data-price="399" data-rating="4.9"
+        data-name="「云絮」手织羊毛盖毯" data-en="CLOUD · HANDWOVEN WOOL BLANKET"
+        data-desc="内蒙羊毛原色手织，蓬松轻软，午睡时刚好盖上。边缘手工打穗，自然垂坠。"
+        data-spec="内蒙羊毛|130×180cm|原色">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#d7e0e7"/>
+            <circle cx="86" cy="70" r="96" fill="#ecf2f6"/>
+            <circle cx="336" cy="240" r="44" fill="#c5d3dd" opacity=".7"/>
+            <ellipse cx="200" cy="250" rx="110" ry="11" fill="#1f2a24" opacity=".12"/>
+            <rect x="118" y="116" width="164" height="108" rx="16" fill="#e8e1d0"/>
+            <rect x="118" y="132" width="164" height="100" rx="16" fill="#f5f0e4"/>
+            <path d="M132 132 q68 -24 136 0" fill="none" stroke="#d6ccb6" stroke-width="2.5"/>
+            <path d="M140 198 q60 18 120 0" fill="none" stroke="#d6ccb6" stroke-width="2.5" opacity=".8"/>
+            <path d="M148 152 V212 M238 152 V212" stroke="#bf5a32" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round" opacity=".85"/>
+            <path d="M158 152 V212 M228 152 V212" stroke="#b08a4f" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" opacity=".7"/>
+            <path d="M126 232v12M136 232v14M146 232v12M156 232v14M166 232v12M176 232v14M186 232v12M196 232v14M206 232v12M216 232v14M226 232v12M236 232v14M246 232v12M256 232v14M266 232v12M276 232v12" stroke="#f1ebdc" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <button class="peek" type="button" aria-label="快速预览">预览</button>
+        <div class="p-body">
+          <div class="p-top"><span class="p-cat">织物</span><span class="p-rating"><b>★</b>4.9</span></div>
+          <h3 class="p-name">「云絮」手织羊毛盖毯</h3>
+          <p class="p-desc">内蒙羊毛 · 130×180cm · 原色</p>
+          <div class="p-foot">
+            <div class="p-price"><b>¥399</b></div>
+            <button class="add-btn" type="button">加入购物袋</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 08 柿染抱枕 -->
+      <article class="product" data-reveal data-id="persimmon-cushion" data-cat="织物" data-price="159" data-rating="4.8"
+        data-name="「柿染」抱枕" data-en="PERSIMMON · CUSHION"
+        data-desc="草木柿染，柿蒂纹手绣，越晒越有味道。棉麻面料透气亲肤，内芯蓬松回弹。"
+        data-spec="棉麻|45×45cm|柿染">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#ecdfcd"/>
+            <circle cx="312" cy="70" r="92" fill="#f7eee1"/>
+            <circle cx="70" cy="236" r="44" fill="#e2cdb2" opacity=".7"/>
+            <ellipse cx="200" cy="244" rx="98" ry="10" fill="#1f2a24" opacity=".13"/>
+            <g transform="rotate(-4 200 176)">
+              <rect x="126" y="118" width="148" height="116" rx="26" fill="#c0683f"/>
+              <rect x="126" y="118" width="148" height="116" rx="26" fill="none" stroke="#a5532d" stroke-width="2" opacity=".6"/>
+              <rect x="138" y="130" width="124" height="92" rx="18" fill="none" stroke="#f0d7c0" stroke-width="1.6" stroke-dasharray="2 6" opacity=".8"/>
+              <path d="M136 128 Q172 152 194 172" stroke="#9c4a26" fill="none" stroke-width="2" opacity=".55"/>
+              <path d="M264 128 Q228 152 206 172" stroke="#9c4a26" fill="none" stroke-width="2" opacity=".55"/>
+              <path d="M136 224 Q172 200 194 180" stroke="#9c4a26" fill="none" stroke-width="2" opacity=".55"/>
+              <path d="M264 224 Q228 200 206 180" stroke="#9c4a26" fill="none" stroke-width="2" opacity=".55"/>
+              <circle cx="200" cy="176" r="10" fill="#f0dfc8"/>
+              <circle cx="200" cy="176" r="4.5" fill="#9c4a26"/>
+            </g>
+          </svg>
+        </div>
+        <span class="p-tag low">仅余 3 件</span>
+        <button class="peek" type="button" aria-label="快速预览">预览</button>
+        <div class="p-body">
+          <div class="p-top"><span class="p-cat">织物</span><span class="p-rating"><b>★</b>4.8</span></div>
+          <h3 class="p-name">「柿染」抱枕</h3>
+          <p class="p-desc">棉麻 · 45×45cm · 柿染</p>
+          <div class="p-foot">
+            <div class="p-price"><b>¥159</b></div>
+            <button class="add-btn" type="button">加入购物袋</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 09 岁寒线装笔记本 -->
+      <article class="product" data-reveal data-id="sui-han-notebook" data-cat="纸品" data-price="46" data-rating="4.9"
+        data-name="「岁寒」线装笔记本" data-en="SUI HAN · THREAD-BOUND NOTEBOOK"
+        data-desc="手工宣纸内页，裸脊线装，摊得平、写得顺。封面素净，题签与朱印都是手作温度。"
+        data-spec="手工宣纸|96 页|裸脊线装">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#ebe3d1"/>
+            <circle cx="316" cy="86" r="86" fill="#f7f2e4"/>
+            <circle cx="66" cy="240" r="40" fill="#e0d5bc" opacity=".7"/>
+            <ellipse cx="200" cy="262" rx="86" ry="10" fill="#1f2a24" opacity=".12"/>
+            <g transform="rotate(-3 200 170)">
+              <rect x="140" y="86" width="126" height="160" rx="8" fill="#fbf7eb"/>
+              <rect x="140" y="86" width="126" height="160" rx="8" fill="none" stroke="#ded3ba" stroke-width="2"/>
+              <rect x="140" y="86" width="22" height="160" rx="8" fill="#2f4a3c"/>
+              <g stroke="#e7dcc4" stroke-width="2.4" stroke-linecap="round">
+                <path d="M152 108 h10 M152 124 h10 M152 148 h10 M152 164 h10 M152 188 h10 M152 204 h10 M152 220 h10"/>
+              </g>
+              <rect x="206" y="104" width="34" height="96" rx="2" fill="#f5eeda" stroke="#d8c9a8" stroke-width="1.4"/>
+              <text x="223" y="136" font-size="18" text-anchor="middle" fill="#2f4a3c" style="font-family:'Noto Serif SC',serif">岁</text>
+              <text x="223" y="166" font-size="18" text-anchor="middle" fill="#2f4a3c" style="font-family:'Noto Serif SC',serif">寒</text>
+              <rect x="213" y="178" width="20" height="20" rx="3" fill="#bf5a32"/>
+            </g>
+          </svg>
+        </div>
+        <button class="peek" type="button" aria-label="快速预览">预览</button>
+        <div class="p-body">
+          <div class="p-top"><span class="p-cat">纸品</span><span class="p-rating"><b>★</b>4.9</span></div>
+          <h3 class="p-name">「岁寒」线装笔记本</h3>
+          <p class="p-desc">手工宣纸 · 96 页 · 裸脊线装</p>
+          <div class="p-foot">
+            <div class="p-price"><b>¥46</b></div>
+            <button class="add-btn" type="button">加入购物袋</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 10 听雪黄铜书签 -->
+      <article class="product" data-reveal data-id="ting-xue-bookmark" data-cat="纸品" data-price="36" data-rating="5.0"
+        data-name="「听雪」黄铜书签" data-en="TING XUE · BRASS BOOKMARK"
+        data-desc="黄铜蚀刻山月纹，夹在书里，读到哪里都是风景。用久了会养出温润的包浆。"
+        data-spec="黄铜|蚀刻工艺|礼盒装">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#e9e1cf"/>
+            <circle cx="86" cy="76" r="94" fill="#f5efdf"/>
+            <circle cx="330" cy="236" r="46" fill="#ddd1b6" opacity=".7"/>
+            <ellipse cx="200" cy="262" rx="60" ry="8" fill="#1f2a24" opacity=".1"/>
+            <path d="M172 78 a28 28 0 0 1 56 0 V 250 l-28 -18 l-28 18 Z" fill="#c8a35b"/>
+            <path d="M172 78 a28 28 0 0 1 56 0 V 250 l-28 -18 l-28 18 Z" fill="none" stroke="#a8813e" stroke-width="2"/>
+            <circle cx="200" cy="76" r="8" fill="#e9e1cf"/>
+            <circle cx="200" cy="130" r="16" fill="#a8813e"/>
+            <path d="M174 206 l16 -22 l10 12 l14 -20 l22 30 z" fill="#a8813e"/>
+            <path d="M200 74 q26 -22 46 -2" stroke="#bf5a32" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M240 72 l6 24 M245 70 l6 24 M250 70 l6 24" stroke="#bf5a32" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="p-tag new">新品</span>
+        <button class="peek" type="button" aria-label="快速预览">预览</button>
+        <div class="p-body">
+          <div class="p-top"><span class="p-cat">纸品</span><span class="p-rating"><b>★</b>5.0</span></div>
+          <h3 class="p-name">「听雪」黄铜书签</h3>
+          <p class="p-desc">黄铜 · 蚀刻工艺 · 礼盒装</p>
+          <div class="p-foot">
+            <div class="p-price"><b>¥36</b></div>
+            <button class="add-btn" type="button">加入购物袋</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 11 拾光纸艺小夜灯 -->
+      <article class="product" data-reveal data-id="shi-guang-lamp" data-cat="家居" data-price="188" data-rating="4.9"
+        data-name="「拾光」纸艺小夜灯" data-en="SHI GUANG · PAPER LAMP"
+        data-desc="桑皮纸灯罩配原木底座，暖黄灯光，夜里不刺眼。放床头或书桌，一开就是一屋子的温柔。"
+        data-spec="桑皮纸|暖黄光|USB 供电">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#e9d9c6"/>
+            <circle cx="200" cy="158" r="128" fill="#f9edd9"/>
+            <circle cx="200" cy="158" r="128" fill="none" stroke="#e6cda9" stroke-width="1.5" stroke-dasharray="3 9"/>
+            <ellipse cx="200" cy="244" rx="84" ry="10" fill="#1f2a24" opacity=".12"/>
+            <rect x="150" y="96" width="100" height="112" rx="22" fill="#fbf3e2"/>
+            <rect x="150" y="96" width="100" height="112" rx="22" fill="none" stroke="#dcc49c" stroke-width="2"/>
+            <path d="M152 126 H248 M152 156 H248 M152 184 H248" stroke="#e4d0ae" stroke-width="1.6" opacity=".8"/>
+            <circle cx="200" cy="152" r="32" fill="#f7c66f" opacity=".45"/>
+            <rect x="176" y="208" width="48" height="10" rx="4" fill="#8a6a48"/>
+            <path d="M188 218 q12 14 24 0" fill="#8a6a48"/>
+            <path d="M224 222 q40 6 48 24" stroke="#8a6a48" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="p-tag">热卖</span>
+        <button class="peek" type="button" aria-label="快速预览">预览</button>
+        <div class="p-body">
+          <div class="p-top"><span class="p-cat">家居</span><span class="p-rating"><b>★</b>4.9</span></div>
+          <h3 class="p-name">「拾光」纸艺小夜灯</h3>
+          <p class="p-desc">桑皮纸 · 暖黄光 · USB 供电</p>
+          <div class="p-foot">
+            <div class="p-price"><b>¥188</b></div>
+            <button class="add-btn" type="button">加入购物袋</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 12 归巢藤编托盘 -->
+      <article class="product" data-reveal data-id="guide-nest-tray" data-cat="家居" data-price="138" data-rating="4.8"
+        data-name="「归巢」藤编托盘" data-en="GUI CHAO · RATTAN TRAY"
+        data-desc="手工藤编，收放茶点与小物，桌面立刻清爽。天然藤条柔韧耐用，越用越顺眼。"
+        data-spec="天然藤|30×20cm|手编">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#e5d8c2"/>
+            <circle cx="300" cy="70" r="100" fill="#f3ead8"/>
+            <circle cx="66" cy="236" r="40" fill="#d9c7a8" opacity=".7"/>
+            <ellipse cx="200" cy="252" rx="112" ry="12" fill="#1f2a24" opacity=".12"/>
+            <ellipse cx="200" cy="186" rx="108" ry="54" fill="#bd8f52"/>
+            <ellipse cx="200" cy="176" rx="108" ry="54" fill="#dcb578"/>
+            <ellipse cx="200" cy="176" rx="86" ry="40" fill="#c89e63"/>
+            <g fill="none" stroke="#a97f47" stroke-width="2" opacity=".55">
+              <ellipse cx="200" cy="176" rx="68" ry="30"/>
+              <ellipse cx="200" cy="176" rx="48" ry="21"/>
+              <ellipse cx="200" cy="176" rx="28" ry="12"/>
+              <path d="M200 140 V212 M118 176 H282 M140 148 L260 204 M260 148 L140 204 M130 162 L270 190 M270 162 L130 190"/>
+            </g>
+            <path d="M96 168 q-14 8 -2 18" stroke="#c99c5f" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M304 168 q14 8 2 18" stroke="#c99c5f" stroke-width="6" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <button class="peek" type="button" aria-label="快速预览">预览</button>
+        <div class="p-body">
+          <div class="p-top"><span class="p-cat">家居</span><span class="p-rating"><b>★</b>4.8</span></div>
+          <h3 class="p-name">「归巢」藤编托盘</h3>
+          <p class="p-desc">天然藤 · 30×20cm · 手编</p>
+          <div class="p-foot">
+            <div class="p-price"><b>¥138</b></div>
+            <button class="add-btn" type="button">加入购物袋</button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <div class="empty" id="empty" hidden>
+      <div class="e-ico" aria-hidden="true">🍂</div>
+      <b>没有找到相关好物</b>
+      <p>换个关键词试试，或者看看全部选物。</p>
+      <button class="btn btn-ghost" type="button" id="resetFilter">查看全部选物</button>
+    </div>
+  </section>
+
+  <!-- 礼盒 Promotion -->
+  <section class="promo" aria-label="冬至限量礼盒">
+    <div class="promo-card" data-reveal>
+      <div class="promo-art">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <circle cx="200" cy="150" r="132" fill="#f0c891" opacity=".12"/>
+          <circle cx="200" cy="150" r="132" fill="none" stroke="#e3bd85" stroke-width="1.4" stroke-dasharray="2 9" opacity=".5"/>
+          <rect x="118" y="132" width="164" height="112" rx="10" fill="#f3e9d2"/>
+          <rect x="118" y="132" width="164" height="112" rx="10" fill="none" stroke="#d8c39a" stroke-width="2"/>
+          <rect x="106" y="100" width="188" height="42" rx="10" fill="#faf2de"/>
+          <rect x="106" y="100" width="188" height="42" rx="10" fill="none" stroke="#d8c39a" stroke-width="2"/>
+          <rect x="186" y="100" width="28" height="144" fill="#bf5a32"/>
+          <rect x="106" y="114" width="188" height="18" fill="#bf5a32" opacity=".95"/>
+          <ellipse cx="176" cy="88" rx="26" ry="12" transform="rotate(-24 176 88)" fill="#bf5a32"/>
+          <ellipse cx="224" cy="88" rx="26" ry="12" transform="rotate(24 224 88)" fill="#bf5a32"/>
+          <circle cx="200" cy="98" r="9" fill="#9d4424"/>
+          <rect x="238" y="170" width="36" height="36" rx="5" fill="#2f4a3c"/>
+          <text x="256" y="194" text-anchor="middle" font-size="17" fill="#f3e9d2" style="font-family:'Noto Serif SC',serif">月</text>
+          <g fill="#e3bd85"><circle cx="92" cy="96" r="3"/><circle cx="318" cy="84" r="2.5"/><circle cx="330" cy="212" r="2.2"/><circle cx="76" cy="208" r="2.4"/><circle cx="300" cy="262" r="2"/></g>
+        </svg>
+      </div>
+      <div class="promo-copy">
+        <p class="eyebrow light">Limited · 冬至限量</p>
+        <h2>山月一匣 · 冬至礼盒</h2>
+        <p>「松雪」冷杉香薰蜡烛 + 「止语」线香礼盒 + 「岁寒」线装笔记本，三件暖冬小物，装进一只桐木匣，附手写贺卡。</p>
+        <div class="promo-price"><b>¥168</b><s>¥212</s><span class="save">立省 ¥44</span></div>
+        <div class="promo-actions">
+          <button class="btn btn-light" type="button" data-add="gift-box">把礼盒加入购物袋</button>
+          <span class="promo-note">限量 60 匣 · 售完即止</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 品牌手记 -->
+  <section class="story" id="story">
+    <div class="story-quote" data-reveal>
+      <p class="eyebrow">Note · 品牌手记</p>
+      <blockquote>“器物不必多，<br>顺手的，留一件就够。”</blockquote>
+      <p class="story-by">—— 阿岚，山月集主理人</p>
+      <span class="seal sm" aria-hidden="true">山月</span>
+    </div>
+    <div class="story-pillars">
+      <div class="pillar" data-reveal style="--d:80ms">
+        <span class="p-ico">01</span>
+        <h3>手作</h3>
+        <p>每一件器物都经过人手——拉坯、晾坯、上釉、入窑，留下细微而不重复的手痕。</p>
+      </div>
+      <div class="pillar" data-reveal style="--d:160ms">
+        <span class="p-ico">02</span>
+        <h3>自然</h3>
+        <p>只选天然材料：羊毛、棉麻、桑皮纸、原木与草木染，让器物和环境一起慢慢变旧。</p>
+      </div>
+      <div class="pillar" data-reveal style="--d:240ms">
+        <span class="p-ico">03</span>
+        <h3>日用</h3>
+        <p>好看之外，更要经得起每天的用与洗。我们偏爱那些越用越顺手的日常之物。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 页脚 -->
+<footer class="site-footer">
+  <div class="foot-main">
+    <div class="foot-brand">
+      <a class="brand" href="#top" aria-label="山月集 首页">
+        <span class="seal sm" aria-hidden="true">山月</span>
+        <span class="brand-text"><b style="color:#f3ecda">山月集</b><small>SHANYUEJI</small></span>
+      </a>
+      <p>把山间的冬意，带回家。</p>
+    </div>
+    <div class="foot-col">
+      <h4>选物分类</h4>
+      <a href="#shop" data-navcat="茶器">茶器</a>
+      <a href="#shop" data-navcat="香氛">香氛</a>
+      <a href="#shop" data-navcat="织物">织物</a>
+      <a href="#shop" data-navcat="纸品">纸品</a>
+      <a href="#shop" data-navcat="家居">家居</a>
+    </div>
+    <div class="foot-col">
+      <h4>关于山月</h4>
+      <a href="#story">品牌手记</a>
+      <a href="#" class="demo-link">手作人计划</a>
+      <a href="#" class="demo-link">线下快闪</a>
+    </div>
+    <div class="foot-col">
+      <h4>帮助</h4>
+      <a href="#" class="demo-link">配送与运费</a>
+      <a href="#" class="demo-link">退换货说明</a>
+      <a href="#" class="demo-link">联系客服</a>
+    </div>
+    <div class="foot-sub">
+      <h4>订阅「岁时手记」</h4>
+      <p>每月一封，聊聊节气、风物与新到的器物。</p>
+      <form id="subForm" novalidate>
+        <input type="email" id="subEmail" placeholder="你的邮箱" aria-label="订阅邮箱">
+        <button type="submit">订阅 →</button>
+      </form>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 山月集 SHANYUEJI · 东方生活选物</span>
+    <span>网页设计演示 · 商品与价格均为虚构</span>
+  </div>
+</footer>
+
+<!-- 遮罩 -->
+<div class="overlay" id="overlay"></div>
+
+<!-- 购物袋 -->
+<aside class="cart-drawer is-empty" id="cartDrawer" aria-hidden="true" aria-label="购物袋">
+  <div class="cart-head">
+    <h3>购物袋 <span id="cartCount2">0</span></h3>
+    <button class="x-btn" id="cartClose" type="button" aria-label="关闭购物袋">✕</button>
+  </div>
+  <div class="ship-bar" id="shipBar">
+    <p id="shipText">再买 ¥199 即可免运费</p>
+    <div class="ship-track"><i id="shipFill"></i></div>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-empty">
+    <div class="ce-ico" aria-hidden="true">🧺</div>
+    <b>购物袋还空着</b>
+    <p>去挑一件顺手的冬日好物吧。</p>
+    <button class="btn btn-ghost" id="goShop" type="button">去逛逛 →</button>
+  </div>
+  <div class="cart-foot">
+    <div class="sum-row"><span>商品小计</span><span id="cartSubtotal">¥0</span></div>
+    <div class="sum-row"><span>运费</span><span id="cartShip">¥0</span></div>
+    <div class="sum-row total"><span>合计</span><b id="cartTotal">¥0</b></div>
+    <p class="cart-tip">满 ¥199 免运费 · 演示页面，不会产生真实订单</p>
+    <button class="btn btn-primary full" id="checkoutBtn" type="button">去结算</button>
+    <button class="link-clear" id="clearCart" type="button">清空购物袋</button>
+  </div>
+</aside>
+
+<!-- 快速预览弹窗 -->
+<div class="modal" id="quickView" aria-hidden="true" role="dialog" aria-modal="true" aria-label="商品快速预览">
+  <div class="modal-card qv-card">
+    <button class="modal-close" type="button" data-close aria-label="关闭">✕</button>
+    <div class="qv-art" id="qvArt"></div>
+    <div class="qv-info">
+      <p class="eyebrow" id="qvEn" style="margin-bottom:0"></p>
+      <h3 id="qvName"></h3>
+      <div class="qv-rating"><b>★</b><span id="qvRating">4.9</span> · 手作 · 现货</div>
+      <p class="qv-desc" id="qvDesc"></p>
+      <ul class="qv-meta" id="qvMeta"></ul>
+      <div class="qv-price"><b id="qvPrice">¥0</b><s id="qvOrig"></s></div>
+      <button class="btn btn-primary full" id="qvAdd" type="button">加入购物袋</button>
+      <p class="qv-note">48 小时内发出 · 满 ¥199 顺丰免运费 · 七天无理由</p>
+    </div>
+  </div>
+</div>
+
+<!-- 下单成功弹窗 -->
+<div class="modal" id="orderModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="下单成功">
+  <div class="modal-card order-card">
+    <div class="order-check">
+      <svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
+        <circle class="oc-c" cx="32" cy="32" r="28" fill="none" stroke="#2f4a3c" stroke-width="2.6"/>
+        <path class="oc-p" d="M20 33 l8 8 l16 -18" fill="none" stroke="#bf5a32" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h3>下单成功</h3>
+    <p>感谢你的喜欢。本页为演示，不会产生真实扣款与发货。</p>
+    <p class="order-no" id="orderNo">SYJ-00000000-0000</p>
+    <p class="order-total">合计 <b id="orderTotal">¥0</b></p>
+    <button class="btn btn-primary" type="button" data-close>继续逛逛</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+</button>
+
+<noscript><div style="padding:20px;text-align:center">请开启 JavaScript 以使用购物袋与筛选功能。</div></noscript>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  var money = function (n) { return '¥' + (Math.round(n * 100) / 100).toLocaleString('zh-CN'); };
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 商品数据（从 DOM 收集） ---------- */
+  var products = {};
+  $$('.product').forEach(function (el) {
+    var d = el.dataset;
+    products[d.id] = {
+      id: d.id, name: d.name, en: d.en || '', cat: d.cat, price: +d.price,
+      orig: d.orig ? +d.orig : null, rating: d.rating || '4.9', tag: d.tag || '',
+      desc: d.desc || '', spec: (d.spec || '').split('|').filter(Boolean),
+      art: el.querySelector('.art').innerHTML, el: el
+    };
+  });
+  products['gift-box'] = {
+    id: 'gift-box', name: '山月一匣 · 冬至礼盒', en: 'WINTER SOLSTICE GIFT BOX', cat: '礼盒',
+    price: 168, orig: 212, rating: '5.0', tag: '限量',
+    desc: '「松雪」冷杉香薰蜡烛 + 「止语」线香礼盒 + 「岁寒」线装笔记本，三件暖冬小物，装进一只桐木匣，附手写贺卡。',
+    spec: ['限量 60 匣', '含手写贺卡', '桐木礼盒'], art: $('.promo-art').innerHTML, el: null
+  };
+
+  /* ---------- 购物袋状态 ---------- */
+  var CART_KEY = 'shanyueji-cart-v1';
+  var FREE = 199, SHIP = 10;
+  var cart = {};
+  try {
+    var saved = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+    Object.keys(saved).forEach(function (k) {
+      if (products[k] && Number.isInteger(saved[k]) && saved[k] > 0) cart[k] = saved[k];
+    });
+  } catch (e) { cart = {}; }
+  function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
+  function cartCount() { return Object.keys(cart).reduce(function (a, k) { return a + cart[k]; }, 0); }
+  function cartSubtotal() { return Object.keys(cart).reduce(function (s, k) { return s + products[k].price * cart[k]; }, 0); }
+
+  var overlay = $('#overlay'), drawer = $('#cartDrawer'), badge = $('#cartBadge');
+  var cartItemsEl = $('#cartItems');
+  var openPanel = null;
+
+  function renderCart() {
+    var ids = Object.keys(cart), empty = ids.length === 0, count = cartCount();
+    drawer.classList.toggle('is-empty', empty);
+    badge.textContent = count;
+    badge.classList.toggle('on', count > 0);
+    $('#cartCount2').textContent = count;
+
+    cartItemsEl.innerHTML = ids.map(function (id) {
+      var p = products[id], q = cart[id];
+      return '<div class="cart-item" data-id="' + id + '">' +
+        '<div class="ci-art">' + p.art + '</div>' +
+        '<div class="ci-info">' +
+          '<div class="ci-top"><b>' + p.name + '</b><button class="ci-del" type="button" data-del="' + id + '" aria-label="移除商品">✕</button></div>' +
+          '<span class="ci-sub">' + p.cat + ' · 单价 ' + money(p.price) + '</span>' +
+          '<div class="ci-bottom">' +
+            '<div class="qty"><button type="button" data-q="-1" data-id="' + id + '" aria-label="减少数量">−</button><span>' + q + '</span><button type="button" data-q="1" data-id="' + id + '" aria-label="增加数量">+</button></div>' +
+            '<b class="ci-price">' + money(p.price * q) + '</b>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    var sub = cartSubtotal();
+    var ship = (sub === 0 || sub >= FREE) ? 0 : SHIP;
+    $('#cartSubtotal').textContent = money(sub);
+    $('#cartShip').textContent = sub === 0 ? '¥0' : (ship === 0 ? '免运费' : money(ship));
+    $('#cartTotal').textContent = money(sub + ship);
+    var rest = Math.max(0, FREE - sub);
+    $('#shipText').innerHTML = rest === 0 ? '已享 <b>免运费</b> 🎉' : '再买 <b>' + money(rest) + '</b> 即可免运费';
+    $('#shipFill').style.width = Math.min(100, sub / FREE * 100) + '%';
+  }
+
+  function lockScroll(on) { document.body.classList.toggle('locked', on); }
+
+  function openDrawer() {
+    closeModalsSilent();
+    drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+    overlay.classList.add('show'); lockScroll(true); openPanel = 'cart';
+  }
+  function closeDrawer() {
+    drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
+    if (openPanel === 'cart') { overlay.classList.remove('show'); lockScroll(false); openPanel = null; }
+  }
+  function closeModalsSilent() {
+    $$('.modal.show').forEach(function (m) { m.classList.remove('show'); m.setAttribute('aria-hidden', 'true'); });
+  }
+  function openModal(m) {
+    closeDrawerSilent();
+    closeModalsSilent();
+    m.classList.add('show'); m.setAttribute('aria-hidden', 'false');
+    overlay.classList.add('show'); lockScroll(true); openPanel = 'modal';
+  }
+  function closeDrawerSilent() {
+    drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
+  }
+  function closeModals() {
+    closeModalsSilent();
+    if (openPanel === 'modal') { overlay.classList.remove('show'); lockScroll(false); openPanel = null; }
+  }
+
+  /* ---------- Toast ---------- */
+  var toastWrap = $('#toasts');
+  function toast(msg) {
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = '<span class="t-ok">✓</span>' + msg;
+    toastWrap.appendChild(t);
+    setTimeout(function () {
+      t.classList.add('out');
+      setTimeout(function () { t.remove(); }, 380);
+    }, 2300);
+  }
+
+  /* ---------- 加购 ---------- */
+  function bumpBadge() {
+    badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop');
+  }
+  function markAdded(id) {
+    var p = products[id]; if (!p || !p.el) return;
+    var b = p.el.querySelector('.add-btn'); if (!b) return;
+    b.classList.add('done'); b.textContent = '已加入 ✓';
+    clearTimeout(b._t);
+    b._t = setTimeout(function () { b.classList.remove('done'); b.textContent = '加入购物袋'; }, 1300);
+  }
+  function addToCart(id, qty, silent) {
+    if (!products[id]) return;
+    cart[id] = (cart[id] || 0) + (qty || 1);
+    saveCart(); renderCart(); bumpBadge();
+    if (!silent) { toast('已加入购物袋：' + products[id].name); markAdded(id); }
+  }
+
+  /* ---------- 筛选 / 搜索 / 排序 ---------- */
+  var state = { cat: 'all', q: '', sort: 'default' };
+  var grid = $('#grid');
+  var cards = $$('.product', grid);
+  function applyFilter() {
+    var q = state.q.trim().toLowerCase();
+    var visible = [];
+    cards.forEach(function (c) {
+      var p = products[c.dataset.id];
+      var hay = (p.name + ' ' + p.desc + ' ' + p.en + ' ' + p.cat + ' ' + p.tag + ' ' + p.spec.join(' ')).toLowerCase();
+      var ok = (state.cat === 'all' || p.cat === state.cat) && (!q || hay.indexOf(q) !== -1);
+      c.classList.toggle('hide', !ok);
+      if (ok) visible.push(c);
+    });
+    if (state.sort === 'price-asc') visible.sort(function (a, b) { return a.dataset.price - b.dataset.price; });
+    else if (state.sort === 'price-desc') visible.sort(function (a, b) { return b.dataset.price - a.dataset.price; });
+    else visible.sort(function (a, b) { return cards.indexOf(a) - cards.indexOf(b); });
+    visible.forEach(function (c) { grid.appendChild(c); });
+    $('#resultLine').textContent = visible.length === cards.length ? ('共 ' + visible.length + ' 件好物') : ('为你找到 ' + visible.length + ' 件好物');
+    $('#empty').hidden = visible.length !== 0;
+    grid.style.display = visible.length ? '' : 'none';
+  }
+  function setCat(cat) {
+    state.cat = cat;
+    $$('.chip').forEach(function (ch) { ch.classList.toggle('active', ch.dataset.cat === cat); });
+    $$('.main-nav a[data-navcat]').forEach(function (a) { a.classList.toggle('on', a.dataset.navcat === cat); });
+    applyFilter();
+  }
+
+  /* ---------- 快速预览 ---------- */
+  var qv = $('#quickView'), qvId = null;
+  function openQuick(id) {
+    var p = products[id]; if (!p) return;
+    qvId = id;
+    $('#qvArt').innerHTML = p.art;
+    $('#qvEn').textContent = p.en;
+    $('#qvName').textContent = p.name;
+    $('#qvRating').textContent = p.rating;
+    $('#qvDesc').textContent = p.desc;
+    $('#qvMeta').innerHTML = p.spec.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+    $('#qvPrice').textContent = money(p.price);
+    var origEl = $('#qvOrig');
+    if (p.orig) { origEl.textContent = money(p.orig); origEl.style.display = ''; } else { origEl.style.display = 'none'; }
+    openModal(qv);
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  // 商品卡片点击（加入按钮除外）→ 快速预览
+  grid.addEventListener('click', function (e) {
+    var btn = e.target.closest('.add-btn');
+    var card = e.target.closest('.product');
+    if (!card) return;
+    if (btn) { e.stopPropagation(); addToCart(card.dataset.id); return; }
+    openQuick(card.dataset.id);
+  });
+
+  // 分类 chips
+  $('#chips').addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip'); if (!chip) return;
+    setCat(chip.dataset.cat);
+  });
+  // 导航 / 页脚里的分类链接
+  $$('[data-navcat]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      setCat(a.dataset.navcat);
+      $('#shop').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+  // 搜索
+  $('#searchInput').addEventListener('input', function (e) { state.q = e.target.value; applyFilter(); });
+  // 排序
+  $('#sortSelect').addEventListener('change', function (e) { state.sort = e.target.value; applyFilter(); });
+  // 重置筛选
+  $('#resetFilter').addEventListener('click', function () {
+    state.q = ''; $('#searchInput').value = ''; $('#sortSelect').value = 'default'; state.sort = 'default';
+    setCat('all');
+  });
+  // 头部搜索按钮
+  $('#searchBtn').addEventListener('click', function () {
+    $('#shop').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    setTimeout(function () { $('#searchInput').focus(); }, 450);
+  });
+  // 购物袋开关
+  $('#cartBtn').addEventListener('click', openDrawer);
+  $('#cartClose').addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', function () { closeModals(); closeDrawer(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeModals(); closeDrawer(); }
+  });
+  // 购物袋内操作
+  cartItemsEl.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-q]');
+    if (q) {
+      var id = q.dataset.id, next = (cart[id] || 0) + (+q.dataset.q);
+      if (next <= 0) delete cart[id]; else cart[id] = next;
+      saveCart(); renderCart();
+      return;
+    }
+    var del = e.target.closest('[data-del]');
+    if (del) { delete cart[del.dataset.del]; saveCart(); renderCart(); toast('已从购物袋移除'); }
+  });
+  $('#clearCart').addEventListener('click', function () {
+    if (!cartCount()) return;
+    cart = {}; saveCart(); renderCart(); toast('购物袋已清空');
+  });
+  $('#goShop').addEventListener('click', function () {
+    closeDrawer();
+    $('#shop').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  });
+  // 快速预览里的加购
+  $('#qvAdd').addEventListener('click', function () {
+    if (!qvId) return;
+    addToCart(qvId, 1, true);
+    closeModals();
+    openDrawer();
+  });
+  // 弹窗关闭按钮
+  $$('[data-close]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var m = b.closest('.modal');
+      if (m) { m.classList.remove('show'); m.setAttribute('aria-hidden', 'true'); }
+      if (openPanel === 'modal' && !$('.modal.show')) { overlay.classList.remove('show'); lockScroll(false); openPanel = null; }
+    });
+  });
+  // 礼盒加购
+  $$('[data-add="gift-box"]').forEach(function (b) {
+    b.addEventListener('click', function () { addToCart('gift-box'); markGift(b); });
+  });
+  function markGift(b) {
+    var t = b.textContent; b.textContent = '已加入 ✓';
+    clearTimeout(b._t);
+    b._t = setTimeout(function () { b.textContent = t; }, 1300);
+  }
+  // Hero 小卡片「看看」
+  $$('[data-goto]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = products[b.dataset.goto]; if (!p || !p.el) return;
+      if (p.el.classList.contains('hide')) { state.q = ''; $('#searchInput').value = ''; setCat('all'); }
+      p.el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      p.el.classList.remove('flash'); void p.el.offsetWidth; p.el.classList.add('flash');
+      setTimeout(function () { openQuick(p.id); }, reduced ? 0 : 700);
+    });
+  });
+  // 结算
+  $('#checkoutBtn').addEventListener('click', function () {
+    var sub = cartSubtotal(); if (sub === 0) return;
+    var ship = sub >= FREE ? 0 : SHIP;
+    var now = new Date();
+    var ymd = now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+    var rand = (Math.random().toString(36) + '0000').slice(2, 6).toUpperCase();
+    $('#orderNo').textContent = 'SYJ-' + ymd + '-' + rand;
+    $('#orderTotal').textContent = money(sub + ship);
+    cart = {}; saveCart(); renderCart();
+    closeDrawer();
+    var om = $('#orderModal');
+    om.classList.remove('show'); void om.offsetWidth; // 重播勾选动画
+    openModal(om);
+  });
+  // 演示链接
+  $$('.demo-link').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); toast('演示页面：该栏目暂未开放'); });
+  });
+  // 订阅
+  $('#subForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('#subEmail').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast('请填写正确的邮箱地址'); $('#subEmail').focus(); return; }
+    $('#subEmail').value = '';
+    toast('订阅成功！岁时手记会寄到你的邮箱');
+  });
+
+  /* ---------- 回到顶部 / 头部状态 ---------- */
+  var header = $('.site-header'), toTop = $('#toTop');
+  function onScroll() {
+    header.classList.toggle('scrolled', window.scrollY > 24);
+    toTop.classList.toggle('show', window.scrollY > 640);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
+
+  /* ---------- 滚动浮现 ---------- */
+  if ('IntersectionObserver' in window && !reduced) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    $$('[data-reveal]').forEach(function (el, i) {
+      if (!el.style.getPropertyValue('--d')) el.style.setProperty('--d', (i % 4) * 70 + 'ms');
+      io.observe(el);
+    });
+  } else {
+    $$('[data-reveal]').forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* ---------- 落雪 ---------- */
+  var snow = $('#snow');
+  if (snow && !reduced) {
+    for (var i = 0; i < 22; i++) {
+      var s = document.createElement('i');
+      var size = 3 + Math.random() * 4;
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.width = s.style.height = size.toFixed(1) + 'px';
+      s.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+      s.style.animationDuration = (10 + Math.random() * 14).toFixed(1) + 's';
+      s.style.animationDelay = (-Math.random() * 20).toFixed(1) + 's';
+      snow.appendChild(s);
+    }
+  }
+
+  /* ---------- 初始化 ---------- */
+  renderCart();
+  applyFilter();
+  onScroll();
+})();
+</script>
+</body>
+</html>

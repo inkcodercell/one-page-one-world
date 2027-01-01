@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<title>浮光七境 · 生成光影艺术</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{
+    margin:0;width:100%;height:100%;overflow:hidden;background:#04060d;color:var(--fg);
+    font-family:"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+    user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;
+    transition:color 1s ease;
+  }
+  body{
+    --fg:#f3f1ea;--dim:rgba(243,241,234,.62);--line:rgba(243,241,234,.22);
+    --accent:#e7c37c;--accent-rgb:231,195,124;--seal:#a43026;
+  }
+  body.theme-light{
+    --fg:#1c2127;--dim:rgba(28,33,39,.64);--line:rgba(28,33,39,.22);
+    --seal:#9f3024;
+  }
+  canvas#gl,canvas#fx{position:fixed;inset:0;width:100%;height:100%;display:block}
+  canvas#gl{z-index:1;background:#04060d}
+  body.no-gl{background:radial-gradient(circle at 30% 28%,#1a2442,#080c1a 58%,#04060d)}
+  body.no-gl #gl{display:none}
+  canvas#fx{z-index:2;pointer-events:none;touch-action:none}
+
+  .ui{position:fixed;inset:0;z-index:5;pointer-events:none;transition:opacity .9s ease}
+  body.ui-hidden .ui{opacity:0}
+  body.ui-hidden .auto-btn,body.ui-hidden .chapters{pointer-events:none}
+  .ui::before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:
+      linear-gradient(to bottom, rgba(0,0,0,.34) 0%, rgba(0,0,0,0) 16%),
+      linear-gradient(to top, rgba(0,0,0,.50) 0%, rgba(0,0,0,0) 32%),
+      linear-gradient(to left, rgba(0,0,0,.44) 0%, rgba(0,0,0,0) 18%);
+    transition:opacity 1s ease;
+  }
+  body.theme-light .ui::before{
+    background:
+      linear-gradient(to bottom, rgba(242,235,220,.55) 0%, rgba(242,235,220,0) 15%),
+      linear-gradient(to top, rgba(242,235,220,.55) 0%, rgba(242,235,220,0) 28%),
+      linear-gradient(to left, rgba(242,235,220,.45) 0%, rgba(242,235,220,0) 15%);
+  }
+  .top{
+    position:absolute;top:0;left:0;right:0;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;
+    padding:max(24px,env(safe-area-inset-top)) clamp(20px,4vw,50px) 0;
+    animation:uiIn 1.3s .15s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .brand{display:flex;align-items:center;gap:13px}
+  .seal{
+    width:38px;height:38px;border-radius:4px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(155deg,color-mix(in srgb,var(--seal) 88%,#fff 12%),var(--seal));
+    color:#f8ead2;font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:22px;font-weight:700;line-height:1;
+    box-shadow:inset 0 0 0 1px rgba(255,236,205,.32),0 4px 14px rgba(0,0,0,.25);transform:rotate(-2.5deg);
+    transition:background 1s ease;
+  }
+  .brand h1{margin:0;font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;font-size:18px;font-weight:600;letter-spacing:.3em;line-height:1.1;color:var(--fg);transition:color 1s ease}
+  .brand p{margin:6px 0 0;font-size:8.5px;letter-spacing:.3em;color:var(--dim);font-weight:500;transition:color 1s ease}
+  .auto-btn{
+    position:relative;
+    pointer-events:auto;display:flex;align-items:center;gap:8px;padding:9px 15px 9px 12px;border-radius:99px;
+    background:rgba(8,12,22,.16);border:1px solid var(--line);color:var(--dim);
+    font:inherit;font-size:10.5px;letter-spacing:.22em;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transition:border-color .45s,color .45s,background .45s,opacity .45s;
+  }
+  body.theme-light .auto-btn{background:rgba(255,255,255,.22)}
+  .auto-btn:hover{border-color:var(--accent);color:var(--fg)}
+  .auto-btn i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(var(--accent-rgb),.9);transition:background .45s,box-shadow .45s,opacity .45s;animation:autoPulse 2.4s ease-in-out infinite}
+  .auto-btn[aria-pressed="false"] i{background:var(--dim);box-shadow:none;opacity:.4;animation:none}
+  .auto-btn[aria-pressed="false"]{opacity:.72}
+  .auto-btn::before{
+    content:"";position:absolute;inset:-1px;border-radius:99px;pointer-events:none;padding:1px;
+    background:conic-gradient(from -90deg, var(--accent) calc(var(--p,0) * 360deg), rgba(255,255,255,.12) 0);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite:exclude;
+    opacity:.9;transition:opacity .5s;
+  }
+  .auto-btn[aria-pressed="false"]::before{opacity:.22}
+  body.theme-light .auto-btn::before{background:conic-gradient(from -90deg, var(--accent) calc(var(--p,0) * 360deg), rgba(70,52,32,.14) 0)}
+  @keyframes autoPulse{0%,100%{opacity:.55;transform:scale(.86)}50%{opacity:1;transform:scale(1.12)}}
+
+  .chapters{
+    position:absolute;right:clamp(34px,4.6vw,66px);top:50%;z-index:1;transform:translateY(-50%);
+    display:flex;flex-direction:column;align-items:flex-end;gap:15px;pointer-events:auto;
+    animation:chIn 1.3s .3s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .chapters button{
+    position:relative;display:flex;align-items:center;gap:10px;padding:5px 0;border:0;background:none;cursor:pointer;
+    color:var(--dim);font:inherit;opacity:.74;transition:opacity .45s,color .45s,transform .45s;
+    text-shadow:0 1px 2px rgba(0,0,0,.92),0 0 4px rgba(0,0,0,.68),0 0 14px rgba(0,0,0,.6);
+  }
+  body.theme-light .chapters button{opacity:.86;color:#3e372e;text-shadow:0 1px 2px rgba(255,255,255,.78),0 0 12px rgba(255,255,255,.6)}
+  body.theme-light .chapters button.active{opacity:1;color:#1c2127}
+  .chapters button span{font-size:9px;letter-spacing:.14em;font-variant-numeric:tabular-nums;transition:color .45s}
+  .chapters button em{font-style:normal;font-family:"Songti SC","STSong","SimSun",serif;font-size:12.5px;letter-spacing:.22em;transition:color .45s}
+  .chapters button::after{content:"";position:absolute;right:-16px;top:50%;height:1px;width:12px;background:var(--accent);opacity:0;transform:scaleX(.2);transform-origin:right center;transition:opacity .45s,transform .45s,width .45s}
+  .chapters button:hover{opacity:.9;color:var(--fg)}
+  .chapters button.active{opacity:1;color:var(--fg);transform:translateX(-5px)}
+  .chapters button.active span{color:var(--accent)}
+  .chapters button.active em{color:var(--fg)}
+  .chapters button.active::after{opacity:.95;transform:scaleX(1);width:22px}
+
+  .caption{
+    position:absolute;left:clamp(20px,4.8vw,74px);bottom:clamp(30px,6.6vh,66px);z-index:1;
+    max-width:min(600px,72vw);pointer-events:none;
+  }
+  .cap-meta{display:flex;align-items:center;gap:12px;font-size:9.5px;letter-spacing:.3em;color:var(--dim);transition:color 1s ease;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 12px rgba(0,0,0,.45)}
+  #capNum{color:var(--accent);font-weight:600;letter-spacing:.24em;transition:color .6s ease}
+  .cap-meta i{display:block;width:32px;height:1px;background:currentColor;color:var(--accent);opacity:.7;transition:background .6s ease}
+  #capEn{font-size:9px;letter-spacing:.34em;font-weight:500}
+  .caption h2{
+    margin:12px 0 11px -4px;font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+    font-size:clamp(44px,6.6vw,88px);line-height:1.02;font-weight:500;letter-spacing:.16em;color:var(--fg);
+    text-shadow:0 2px 28px rgba(0,0,0,.22);transition:color 1s ease,text-shadow 1s ease;
+  }
+  body.theme-light .caption h2{text-shadow:0 1px 0 rgba(255,255,255,.4)}
+  body.theme-light .cap-meta,body.theme-light .caption p{text-shadow:none}
+  .caption p{margin:0;font-size:13px;line-height:1.9;letter-spacing:.16em;color:var(--dim);transition:color 1s ease;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 12px rgba(0,0,0,.45)}
+  .caption.swap .cap-meta{animation:capIn .85s cubic-bezier(.2,.75,.2,1) both}
+  .caption.swap h2{animation:capIn .95s .05s cubic-bezier(.2,.75,.2,1) both}
+  .caption.swap p{animation:capIn .95s .12s cubic-bezier(.2,.75,.2,1) both}
+  @keyframes capIn{from{opacity:0;transform:translateY(16px);filter:blur(7px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+  @keyframes uiIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes chIn{from{opacity:0;transform:translateY(calc(-50% - 10px))}to{opacity:1;transform:translateY(-50%)}}
+
+  .hint{
+    position:absolute;right:clamp(20px,4vw,50px);bottom:clamp(24px,4vh,38px);z-index:1;
+    font-size:10px;letter-spacing:.18em;color:var(--dim);opacity:.86;transition:opacity 1.4s ease,color 1s ease;
+    text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 12px rgba(0,0,0,.55);
+  }
+  body.theme-light .hint{text-shadow:none}
+  .hint::before{content:"";display:inline-block;width:5px;height:5px;border:1px solid var(--accent);border-radius:50%;margin-right:8px;vertical-align:1px}
+  .hint.faded{opacity:0}
+  .timeline{position:absolute;left:0;right:0;bottom:0;z-index:1;height:1px;background:var(--line);transition:background 1s ease}
+  .timeline i{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(90deg,transparent 0%,var(--accent) 100%);transform-origin:left center;transform:scaleX(0);box-shadow:0 0 12px rgba(var(--accent-rgb),.7);transition:background .6s ease}
+  .noscript{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#060913;color:#eee6d6;font-size:14px;letter-spacing:.12em}
+
+  button:focus-visible{outline:1px solid var(--accent);outline-offset:4px;border-radius:4px}
+  .auto-btn:focus-visible{border-radius:99px;outline-offset:3px}
+  button:focus:not(:focus-visible){outline:none}
+
+  @media (hover:hover) and (pointer:fine){
+    html,body{cursor:none}
+    button{cursor:pointer}
+  }
+  @media (max-width:720px){
+    .top{padding:max(16px,env(safe-area-inset-top)) 16px 0}
+    .brand{gap:9px}
+    .seal{width:30px;height:30px;font-size:18px}
+    .brand h1{font-size:15px;letter-spacing:.24em}
+    .brand p{font-size:7px;letter-spacing:.22em;margin-top:4px}
+    .auto-btn{padding:7px 11px 7px 9px;font-size:9px;letter-spacing:.16em;gap:6px}
+    .chapters{
+      top:calc(max(16px,env(safe-area-inset-top)) + 50px);left:50%;right:auto;transform:translateX(-50%);
+      flex-direction:row;justify-content:center;align-items:center;gap:14px;animation:none;white-space:nowrap;
+      padding:5px 14px 4px;border-radius:99px;background:rgba(8,12,22,.32);border:1px solid rgba(255,255,255,.10);
+      backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    }
+    body.theme-light .chapters{background:rgba(252,248,238,.46);border-color:rgba(40,30,20,.10)}
+    body.theme-light .chapters button{text-shadow:none}
+    .chapters button{padding:5px 0;gap:0}
+    .chapters button em{display:none}
+    .chapters button span{font-size:9.5px;letter-spacing:.08em;padding-bottom:4px;border-bottom:1px solid transparent;transition:color .4s,border-color .4s}
+    .chapters button::after{display:none}
+    .chapters button.active{transform:none}
+    .chapters button.active span{border-color:var(--accent);text-shadow:0 0 12px rgba(var(--accent-rgb),.7)}
+    .caption{left:18px;right:18px;bottom:max(26px,calc(env(safe-area-inset-bottom) + 20px));max-width:none}
+    .cap-meta{gap:9px;font-size:8.5px;letter-spacing:.22em}
+    .cap-meta i{width:22px}
+    #capEn{font-size:8px;letter-spacing:.24em}
+    .caption h2{font-size:clamp(34px,11vw,46px);letter-spacing:.14em;margin:9px 0 8px -2px}
+    .caption p{font-size:12px;line-height:1.75;letter-spacing:.1em;max-width:86vw}
+    .hint{display:none}
+  }
+  @media (max-height:560px){
+    .top{padding-top:max(14px,env(safe-area-inset-top))}
+    .chapters{gap:9px}
+    .chapters button{padding:4px 0}
+    .caption{bottom:18px}
+    .caption h2{font-size:clamp(34px,5vw,50px);margin:7px 0 6px -2px}
+    .hint{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .top,.chapters,.auto-btn i{animation:none}
+    .caption.swap .cap-meta,.caption.swap h2,.caption.swap p{animation:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="ui">
+  <header class="top">
+    <div class="brand">
+      <span class="seal" aria-hidden="true">光</span>
+      <div class="brand-txt">
+        <h1>浮光七境</h1>
+        <p>GENERATIVE LIGHT STUDIES</p>
+      </div>
+    </div>
+    <button id="autoBtn" class="auto-btn" type="button" aria-pressed="true" title="自动流转 (A)"><i aria-hidden="true"></i><span>自动流转</span></button>
+  </header>
+
+  <nav class="chapters" id="chapters" aria-label="光影章节"></nav>
+
+  <section class="caption" id="caption" aria-live="polite">
+    <div class="cap-meta"><span id="capNum">01</span><i aria-hidden="true"></i><span id="capEn">STELLAR NOCTURNE</span></div>
+    <h2 id="capTitle">星穹</h2>
+    <p id="capDesc">星河缓缓，坠入长夜的呼吸。</p>
+  </section>
+
+  <div class="hint" id="hint">移动或按住 · 搅动光影　/　轻点或滚轮切换下一境</div>
+  <div class="timeline" aria-hidden="true"><i id="timelineFill"></i></div>
+</div>
+
+<noscript><div class="noscript">请启用 JavaScript 以观看生成光影。</div></noscript>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+   * 基础工具
+   * ============================================================ */
+  const $ = s => document.querySelector(s);
+  const TAU = Math.PI * 2;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const rr = (a, b) => a + Math.random() * (b - a);
+  const rnd = Math.random;
+  const easeOut = t => 1 - (1 - t) * (1 - t);
+  const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
+
+  const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ============================================================
+   * 七境设定
+   * ============================================================ */
+  const MODES = [
+    {
+      id: 'stars', title: '星穹', en: 'STELLAR NOCTURNE', desc: '星河缓缓，坠入长夜的呼吸。',
+      accent: '#a9c8ff', rgb: '169,200,255', light: false,
+      palette: [[190,214,255],[255,236,200],[130,170,255],[220,200,255]]
+    },
+    {
+      id: 'ink', title: '墨澜', en: 'INK TIDE', desc: '一砚烟云，泼开纸上的山河。',
+      accent: '#9d3427', rgb: '157,52,39', light: true,
+      palette: [[20,24,30],[44,50,58],[152,44,32]]
+    },
+    {
+      id: 'neon', title: '霓虹', en: 'NEON RAIN', desc: '雨落成电，霓虹在夜里洇开。',
+      accent: '#ff62af', rgb: '255,98,175', light: false,
+      palette: [[255,70,160],[90,225,255],[255,180,90],[170,110,255]]
+    },
+    {
+      id: 'fluid', title: '流曜', en: 'LIQUID AURUM', desc: '流光成绸，缓缓卷入暮色。',
+      accent: '#ffd08a', rgb: '255,208,138', light: false,
+      palette: [[255,150,110],[255,206,128],[255,238,214],[110,220,205]]
+    },
+    {
+      id: 'bokeh', title: '浮光', en: 'GOLDEN BOKEH', desc: '黄昏失焦，光斑落成碎金。',
+      accent: '#ffd27d', rgb: '255,210,125', light: false,
+      palette: [[255,196,110],[255,224,165],[255,170,110],[170,230,190]]
+    },
+    {
+      id: 'mist', title: '云岫', en: 'CLOUD CISTERN', desc: '云起山隐，日光穿过千重雾。',
+      accent: '#ffd8a6', rgb: '255,216,166', light: false,
+      palette: [[255,222,170],[225,235,245],[170,200,225]]
+    },
+    {
+      id: 'prism', title: '棱光', en: 'STAINED LIGHT', desc: '彩窗投影，尘埃在光里浮沉。',
+      accent: '#ffcb80', rgb: '255,203,128', light: false,
+      palette: [[255,196,110],[255,110,130],[110,190,255],[110,225,175]]
+    }
+  ];
+  const N = MODES.length;
+  const AUTO_DUR = 16;
+
+  /* ============================================================
+   * GLSL：七种生成式光影
+   * ============================================================ */
+  const VERT = 'attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }';
+
+  const FRAG = `
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime;
+uniform vec2 uMouse;
+uniform float uPulse;
+uniform float uSceneA;
+uniform float uSceneB;
+uniform float uMix;
+
+#define PI 3.14159265359
+#define TAU 6.28318530718
+
+float hash11(float n){ return fract(sin(n) * 43758.5453123); }
+float hash21(vec2 p){
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+vec2 hash22(vec2 p){
+  float n = hash21(p);
+  return vec2(n, hash21(p + n + 17.31));
+}
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+float sq(float x){ return x * x; }
+float fbm(vec2 p){
+  float s = 0.0, a = 0.5;
+  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for(int i = 0; i < 4; i++){
+    s += a * vnoise(p);
+    p = m * p + vec2(11.7, 7.3);
+    a *= 0.5;
+  }
+  return s;
+}
+
+/* ---------- 01 星穹 ---------- */
+vec3 sceneStars(vec2 p, float t){
+  vec2 q = p - uMouse * 0.028;
+  float h = clamp(q.y + 0.5, 0.0, 1.0);
+  vec3 col = mix(vec3(0.010, 0.016, 0.058), vec3(0.030, 0.042, 0.140), smoothstep(0.0, 0.72, h));
+  col = mix(col, vec3(0.075, 0.040, 0.185), smoothstep(0.42, 1.0, h) * 0.58);
+  col += vec3(0.045, 0.125, 0.25) * exp(-sq((q.y + 0.42) * 3.2)) * 0.55;
+
+  vec2 nseed = vec2(t * 0.013, 2.0);
+  vec2 nq = vec2(fbm(q * 2.1 + nseed), fbm(q * 2.1 + vec2(5.2, 1.3) - nseed * 0.8));
+  float n = fbm(q * 3.0 + nq * 2.6 + vec2(0.0, t * 0.012));
+  float bandCoord = q.x * 0.58 + q.y * 0.95 + 0.06 + (nq.x - 0.5) * 0.28;
+  float band = exp(-sq(bandCoord) * 6.25);
+  float neb = smoothstep(0.34, 0.78, n) * band;
+  vec3 nebCol = mix(vec3(0.08, 0.32, 0.72), vec3(0.60, 0.22, 0.62), smoothstep(0.25, 0.8, nq.x));
+  nebCol = mix(nebCol, vec3(0.12, 0.58, 0.58), smoothstep(0.55, 0.9, nq.y) * 0.55);
+  nebCol = mix(nebCol, vec3(0.95, 0.55, 0.62), smoothstep(0.62, 0.95, n) * 0.35);
+  col += nebCol * neb * 0.80;
+  // 银河核心：更亮更暖的星云核与尘埃辉光
+  float coreBand = exp(-sq(bandCoord) * 15.0) * smoothstep(0.28, 0.80, n);
+  vec3 coreCol = mix(vec3(1.0, 0.80, 0.68), vec3(0.68, 0.82, 1.0), smoothstep(0.32, 0.72, nq.x));
+  col += coreCol * coreBand * 0.24;
+  col += vec3(0.13, 0.30, 0.52) * band * 0.10;
+  float rift = smoothstep(0.50, 0.72, fbm(q * 4.4 + nq * 2.0 + 8.0)) * band;
+  col *= 1.0 - rift * 0.34;
+
+  vec2 sp = (q + vec2(t * 0.0022, 0.0)) * 24.0;
+  for(int i = 0; i < 3; i++){
+    float fi = float(i);
+    vec2 g = sp * (1.0 + fi * 0.62) + fi * vec2(13.7, 7.1);
+    vec2 id = floor(g), f = fract(g) - 0.5;
+    vec2 rnd = hash22(id + fi * 19.3);
+    vec2 off = (rnd - 0.5) * 0.72;
+    float d = length(f - off);
+    float presence = step(mix(0.68, 0.53, band), rnd.x);
+    float sz = mix(0.055, 0.12, rnd.y) * (1.0 - fi * 0.18);
+    float tw = 0.55 + 0.45 * sin(t * (0.7 + rnd.y * 2.4) + rnd.x * 43.0);
+    float core = 1.0 - smoothstep(0.0, sz, d);
+    float halo = exp(-d * d * 180.0) * 0.35;
+    vec3 tint = mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.86, 0.66), step(0.72, fract(rnd.y * 7.7)));
+    col += tint * (core * 1.15 + halo) * presence * tw * (0.95 - fi * 0.22);
+  }
+
+  vec2 gb = q * 7.0 + vec2(3.1, 1.7);
+  vec2 ib = floor(gb), fb = fract(gb) - 0.5;
+  vec2 rb = hash22(ib + 5.0);
+  vec2 db = fb - (rb - 0.5) * 0.6;
+  float presB = step(0.78, rb.x);
+  float flare = exp(-abs(db.x) * 90.0) * exp(-abs(db.y) * 14.0) + exp(-abs(db.y) * 90.0) * exp(-abs(db.x) * 14.0);
+  float coreB = exp(-dot(db, db) * 420.0);
+  col += vec3(0.86, 0.92, 1.0) * (flare * 0.36 + coreB * 1.2) * presB;
+
+  float md = length(p - uMouse);
+  col += vec3(0.35, 0.55, 1.0) * exp(-md * 7.0) * (0.12 + uPulse * 0.45);
+  float ring = exp(-sq((md - (1.0 - uPulse) * 0.55) * 16.0)) * uPulse;
+  col += vec3(0.55, 0.72, 1.0) * ring * 0.6;
+  return col;
+}
+
+/* ---------- 02 墨澜 ---------- */
+vec3 sceneInk(vec2 p, float t){
+  vec2 d = p - uMouse;
+  float r = length(d);
+  float swirl = exp(-r * r * 24.0) * (1.0 + uPulse * 2.8) * sin(t * 0.65);
+  float cs = cos(swirl), sn = sin(swirl);
+  d = mat2(cs, -sn, sn, cs) * d;
+  vec2 q = uMouse + d;
+
+  float n1 = fbm(q * 2.2 + vec2(t * 0.020, 0.6));
+  float n2 = fbm(q * 2.7 + vec2(n1 * 1.8 + 4.7, -t * 0.018));
+  float field = fbm(q * 3.0 + vec2(n2 * 2.0 + t * 0.012, n2 * 1.25));
+  float ridge = fbm(vec2(q.x * 1.2 + q.y * 0.55, q.y * 2.4 - q.x * 0.5) * 2.6 + vec2(n1 * 2.2, t * 0.015));
+  // 为标题、章节导航与落款留出呼吸的留白，让浓墨聚在画面中段
+  float bias = 0.10 * smoothstep(-0.2, 0.7, q.x) - 0.05 * (1.0 - smoothstep(-0.4, 0.35, q.y));
+  bias -= 0.22 * exp(-sq((q.x - 0.80) * 4.0) - sq(q.y * 2.0));
+  bias -= 0.06 * smoothstep(0.70, 0.98, q.x);
+  bias -= 0.12 * exp(-sq((q.x + 0.70) * 3.2) - sq((q.y - 0.43) * 3.6));
+  bias -= 0.09 * exp(-sq((q.x + 0.60) * 2.8) - sq((q.y + 0.34) * 3.2));
+  float m = field * 0.66 + ridge * 0.48 - 0.08 + bias;
+
+  vec3 paper = vec3(0.930, 0.898, 0.836);
+  float aged = fbm(q * 6.0 + 3.0);
+  paper *= 0.92 + 0.12 * aged;
+  paper += vec3(0.018, 0.008, -0.012) * (0.45 - q.y);
+  float fiber = vnoise(vec2(q.x * 150.0, q.y * 24.0)) * vnoise(vec2(q.x * 34.0 + 3.0, q.y * 130.0));
+  paper -= (fiber - 0.25) * 0.05;
+
+  float wash = smoothstep(0.43, 0.60, m);
+  float mid = smoothstep(0.54, 0.68, m);
+  float deep = smoothstep(0.66, 0.80, m);
+  vec3 washCol = vec3(0.46, 0.48, 0.50);
+  vec3 midCol = vec3(0.21, 0.23, 0.26);
+  vec3 inkCol = vec3(0.035, 0.042, 0.058);
+  vec3 col = mix(paper, washCol, wash * 0.55);
+  col = mix(col, midCol, mid * 0.75);
+  col = mix(col, inkCol, deep * 0.94);
+
+  float rim = wash * (1.0 - smoothstep(0.60, 0.70, m));
+  col = mix(col, vec3(0.30, 0.33, 0.37), rim * 0.25);
+  float dry = smoothstep(0.56, 0.64, field) * (1.0 - smoothstep(0.66, 0.76, field));
+  col = mix(col, paper * 0.80, dry * deep * 0.34);
+  float streak = smoothstep(0.62, 0.70, ridge) * (1.0 - smoothstep(0.72, 0.80, ridge));
+  col = mix(col, paper * 0.92, streak * wash * 0.28);
+
+  // 疏落的飞墨点，点到为止
+  vec2 dg = q * 9.0 + 2.3;
+  vec2 did = floor(dg);
+  vec2 df = fract(dg) - 0.5;
+  vec2 dr = hash22(did + 7.0);
+  float dd = length(df - (dr - 0.5) * 0.5);
+  float dropOn = step(0.90, dr.x);
+  float drop = (1.0 - smoothstep(0.0, mix(0.028, 0.062, fract(dr.y * 7.1)), dd)) * dropOn;
+  col = mix(col, inkCol, drop * 0.72);
+  col = mix(col, vec3(0.24, 0.26, 0.29), exp(-dd * dd * 42.0) * dropOn * 0.10);
+
+  // 洒金笺：疏落金箔碎点，微微闪烁
+  vec2 sg = q * 13.0 + 1.3;
+  vec2 sid = floor(sg);
+  vec2 sf = fract(sg) - 0.5;
+  vec2 sr = hash22(sid + 31.0);
+  float sdist = length(sf - (sr - 0.5) * 0.62);
+  float sOn = step(0.925, sr.x);
+  float sTw = 0.45 + 0.55 * sin(t * (0.5 + sr.y * 1.4) + sr.x * 37.0);
+  float sGold = (1.0 - smoothstep(0.0, 0.05 + 0.03 * sr.y, sdist)) * sOn * (0.35 + 0.65 * max(sTw, 0.0));
+  col += vec3(0.56, 0.39, 0.13) * sGold * 0.34 * (1.0 - deep * 0.55);
+
+  col = mix(col, inkCol, exp(-r * r * 26.0) * (0.24 + uPulse * 1.5) * 0.72);
+  col *= vec3(1.0, 0.992, 0.97);
+  return col;
+}
+
+/* ---------- 03 霓虹 ---------- */
+vec3 neonShapes(vec2 q, float t){
+  vec3 c = vec3(0.0);
+  vec2 rc = q - vec2(0.20, 0.07);
+  float rr = length(rc);
+  float ang = atan(rc.y, rc.x);
+  float flick = 0.93 + 0.07 * sin(t * 17.0 + 1.3) * sin(t * 3.1);
+
+  // 主切换圆环：细缺口 + 白芯 + 霓虹辉光
+  float dRing = abs(rr - 0.245) - 0.004;
+  float gap = 1.0 - smoothstep(0.012, 0.045, abs(sin(ang * 1.5 + 0.65)));
+  float keep = 1.0 - gap;
+  vec3 ringCol = mix(vec3(1.0, 0.14, 0.52), vec3(0.12, 0.82, 1.0), 0.5 + 0.5 * sin(ang + 0.4));
+  float coreR = 1.0 - smoothstep(0.0, 0.012, abs(dRing));
+  float glowR = exp(-abs(dRing) * 36.0);
+  c += ringCol * (coreR * keep * 2.0 + glowR * (1.0 - gap * 0.45) * 0.58) * flick;
+  c += vec3(1.0, 0.96, 1.0) * coreR * keep * flick * 0.36;
+  // 主环外的柔和霓虹光晕
+  c += mix(vec3(1.0, 0.22, 0.55), vec3(0.25, 0.72, 1.0), 0.5 + 0.5 * sin(ang + 0.9)) * exp(-sq((rr - 0.245) * 8.5)) * 0.11 * flick;
+
+  // 内圈青色断弧
+  float dR2 = abs(rr - 0.174) - 0.0025;
+  float gap2 = 1.0 - smoothstep(0.02, 0.065, abs(sin(ang * 2.0 - 0.3)));
+  float core2 = 1.0 - smoothstep(0.0, 0.0075, abs(dR2));
+  c += vec3(0.22, 0.92, 1.0) * (core2 * (1.0 - gap2) * 1.35 + exp(-abs(dR2) * 46.0) * (1.0 - gap2 * 0.5) * 0.34) * 0.78;
+  c += vec3(0.85, 1.0, 1.0) * core2 * (1.0 - gap2) * 0.22;
+
+  // 外圈琥珀—紫罗兰细弧
+  float dR3 = abs(rr - 0.291) - 0.002;
+  float gap3 = 1.0 - smoothstep(0.015, 0.06, abs(sin(ang * 2.0 + 1.15)));
+  float core3 = 1.0 - smoothstep(0.0, 0.006, abs(dR3));
+  vec3 col3 = mix(vec3(1.0, 0.66, 0.22), vec3(0.74, 0.40, 1.0), 0.5 + 0.5 * sin(ang + 0.8));
+  c += col3 * (core3 * (1.0 - gap3) * 1.25 + exp(-abs(dR3) * 42.0) * (1.0 - gap3 * 0.4) * 0.30) * (0.78 + 0.22 * sin(t * 2.3 + ang));
+
+  // 左侧青色竖管
+  vec2 b1 = q - vec2(-0.335, 0.02);
+  vec2 bd1 = abs(b1) - vec2(0.007, 0.165);
+  float box1 = length(max(bd1, 0.0)) + min(max(bd1.x, bd1.y), 0.0);
+  float coreB1 = 1.0 - smoothstep(-0.004, 0.004, box1);
+  c += vec3(0.16, 0.90, 1.0) * (coreB1 * 1.8 + exp(-max(box1, 0.0) * 28.0) * 0.40);
+  c += vec3(0.85, 1.0, 1.0) * (1.0 - smoothstep(-0.003, 0.003, box1)) * 0.45;
+
+  // 左下洋红横管
+  vec2 b2 = q - vec2(-0.36, -0.185);
+  vec2 bd2 = abs(b2) - vec2(0.105, 0.006);
+  float box2 = length(max(bd2, 0.0)) + min(max(bd2.x, bd2.y), 0.0);
+  float coreB2 = 1.0 - smoothstep(-0.004, 0.004, box2);
+  c += vec3(1.0, 0.2, 0.6) * (coreB2 * 1.8 + exp(-max(box2, 0.0) * 28.0) * 0.40);
+  c += vec3(1.0, 0.86, 0.94) * (1.0 - smoothstep(-0.003, 0.003, box2)) * 0.42;
+
+  // 左上琥珀菱形
+  vec2 b3 = q - vec2(-0.31, 0.255);
+  float dia = abs(b3.x) + abs(b3.y) - 0.032;
+  c += vec3(1.0, 0.68, 0.22) * ((1.0 - smoothstep(-0.005, 0.005, dia)) * 1.45 + exp(-max(dia, 0.0) * 40.0) * 0.38) * (0.85 + 0.15 * sin(t * 9.0));
+  c += vec3(1.0, 0.96, 0.85) * (1.0 - smoothstep(-0.003, 0.003, dia)) * 0.35;
+
+  // 右上紫色短横管
+  vec2 b4 = q - vec2(0.34, -0.285);
+  vec2 bd4 = abs(b4) - vec2(0.09, 0.004);
+  float box4 = length(max(bd4, 0.0)) + min(max(bd4.x, bd4.y), 0.0);
+  c += vec3(0.62, 0.38, 1.0) * ((1.0 - smoothstep(-0.004, 0.004, box4)) * 1.3 + exp(-max(box4, 0.0) * 32.0) * 0.28);
+
+  // 右上粉色小十字
+  vec2 b5 = q - vec2(0.44, 0.31);
+  float plus = min(max(abs(b5.x) - 0.036, abs(b5.y) - 0.005), max(abs(b5.x) - 0.005, abs(b5.y) - 0.036));
+  c += vec3(1.0, 0.38, 0.62) * ((1.0 - smoothstep(-0.004, 0.004, plus)) * 1.4 + exp(-max(plus, 0.0) * 38.0) * 0.32) * (0.8 + 0.2 * sin(t * 5.0 + 1.2));
+  return c;
+}
+vec3 sceneNeon(vec2 p, float t){
+  vec2 q = p;
+  vec2 dm = q - uMouse;
+  float mlen = length(dm);
+  q += normalize(dm + 1e-4) * uPulse * exp(-mlen * 4.5) * 0.028 * sin(mlen * 30.0 - t * 8.0);
+  float ground = -0.225;
+  float h = q.y + 0.5;
+  vec3 bg = mix(vec3(0.011, 0.007, 0.032), vec3(0.042, 0.018, 0.098), smoothstep(0.0, 1.0, h));
+  bg += vec3(0.27, 0.04, 0.35) * exp(-sq((q.y + 0.17) * 3.4)) * 0.5;
+  bg += vec3(0.03, 0.11, 0.24) * exp(-sq((q.y + 0.12) * 1.7)) * 0.25;
+  bg *= 0.82 + 0.36 * fbm(q * 2.2 + vec2(t * 0.02, 0.0));
+
+  vec3 col;
+  if(q.y > ground){
+    col = bg;
+    col += neonShapes(q, t);
+    vec2 rq = vec2(q.x + q.y * 0.18, q.y);
+    // 远景细雨
+    float rcol = rq.x * 70.0;
+    float rid = floor(rcol);
+    float rfx = fract(rcol) - 0.5;
+    float rrnd = hash21(vec2(rid, 2.7));
+    float ry = fract(rq.y * 3.2 - t * (1.3 + rrnd * 1.6) + rrnd * 11.0);
+    float drop = (1.0 - smoothstep(0.0, 0.05 + rrnd * 0.03, abs(rfx))) * smoothstep(0.0, 0.08, ry) * (1.0 - smoothstep(0.12, 0.36, ry)) * step(0.28, rrnd);
+    col += vec3(0.5, 0.68, 0.98) * drop * 0.24;
+    // 近景亮雨
+    float rcol2 = rq.x * 26.0 + 3.7;
+    float rid2 = floor(rcol2);
+    float rfx2 = fract(rcol2) - 0.5;
+    float rrnd2 = hash21(vec2(rid2, 9.1));
+    float ry2 = fract(rq.y * 1.3 - t * (1.9 + rrnd2 * 1.4) + rrnd2 * 7.0);
+    float drop2 = (1.0 - smoothstep(0.0, 0.028 + rrnd2 * 0.018, abs(rfx2))) * smoothstep(0.0, 0.05, ry2) * (1.0 - smoothstep(0.10, 0.28, ry2)) * step(0.55, rrnd2);
+    col += vec3(0.66, 0.82, 1.0) * drop2 * 0.30;
+  } else {
+    col = vec3(0.007, 0.007, 0.024) + bg * 0.30;
+    vec2 mp2 = vec2(q.x + sin(q.y * 95.0 + t * 1.8) * 0.006 + sin(q.y * 31.0 - t * 1.1) * 0.008,
+                     2.0 * ground - q.y + sin(q.x * 17.0 + t * 1.3) * 0.004);
+    vec3 refl = neonShapes(mp2, t);
+    float depth = clamp((ground - q.y) * 3.0, 0.0, 1.0);
+    float wet = 0.52 + 0.48 * fbm(vec2(q.x * 38.0, q.y * 10.0 - t * 0.35));
+    col += refl * (0.46 + 0.26 * exp(-depth * 2.2)) * wet * (1.0 - depth * 0.42);
+    float glint = smoothstep(0.72, 0.9, fbm(vec2(q.x * 26.0, q.y * 90.0 - t * 0.25)));
+    col += vec3(0.45, 0.42, 0.95) * glint * exp(-depth * 3.2) * 0.16;
+    col += vec3(0.45, 0.3, 0.75) * exp(-abs(q.y - ground) * 120.0) * 0.35;
+  }
+  col += vec3(1.0, 0.32, 0.72) * exp(-mlen * 6.5) * (0.08 + uPulse * 0.42);
+  float ring = exp(-sq((mlen - (1.0 - uPulse) * 0.5) * 17.0)) * uPulse;
+  col += vec3(0.45, 0.82, 1.0) * ring * 0.55;
+  return col;
+}
+
+/* ---------- 04 流曜 ---------- */
+vec3 sceneFluid(vec2 p, float t){
+  vec2 d = p - uMouse;
+  float r = length(d);
+  float ang = exp(-r * r * 11.0) * (0.62 * sin(t * 0.32 + r * 4.5) + uPulse * 1.7);
+  float cs = cos(ang), sn = sin(ang);
+  d = mat2(cs, -sn, sn, cs) * d;
+  vec2 q = uMouse + d;
+  q += vec2(sin(t * 0.07), cos(t * 0.06)) * 0.015;
+
+  vec2 w1 = vec2(fbm(q * 1.55 + vec2(0.0, t * 0.042)), fbm(q * 1.55 + vec2(5.2, 1.3 - t * 0.036)));
+  vec2 w2 = vec2(fbm(q * 2.05 + w1 * 2.7 + vec2(1.7, 9.2) + t * 0.030), fbm(q * 2.05 + w1 * 2.7 + vec2(8.3, 2.8) - t * 0.026));
+  float v = fbm(q * 2.3 + w2 * 2.9 + vec2(t * 0.018, 0.0));
+  float s = v * 0.58 + w2.y * 0.52;
+  float sw = sin((v * 5.5 + w2.x * 4.5 + w1.x * 2.0) * 1.35 + t * 0.22);
+  float fld = 0.5 + 0.5 * sw;
+
+  vec3 cIndigo = vec3(0.035, 0.040, 0.195);
+  vec3 cTeal   = vec3(0.035, 0.47, 0.55);
+  vec3 cRose   = vec3(0.82, 0.17, 0.43);
+  vec3 cCoral  = vec3(1.0, 0.37, 0.27);
+  vec3 cAmber  = vec3(1.0, 0.67, 0.24);
+  vec3 cCream  = vec3(1.0, 0.93, 0.82);
+
+  vec3 col = mix(cIndigo, cTeal, smoothstep(0.34, 0.62, s));
+  vec3 alt = mix(cIndigo * 1.6, cTeal * 1.15, smoothstep(0.40, 0.58, w2.x * 0.6 + v * 0.5));
+  col = mix(col, alt, 0.32);
+
+  float rib1 = s + 0.085 * sin(w2.x * 15.0 + t * 0.16) + 0.035 * sw;
+  float mCoral = smoothstep(0.545, 0.59, rib1) * (1.0 - smoothstep(0.665, 0.71, rib1));
+  col = mix(col, mix(cCoral, cRose, smoothstep(0.38, 0.72, w1.y)), mCoral * 0.92);
+  // 绸缎折痕：色带边缘的细亮高光
+  float edgeCoral = smoothstep(0.530, 0.552, rib1) * (1.0 - smoothstep(0.552, 0.584, rib1));
+  col += mix(vec3(1.0, 0.82, 0.66), cCream, 0.35) * edgeCoral * 0.24;
+
+  float rib2 = s - 0.065 + 0.075 * sin(w1.x * 17.0 - t * 0.13 + 1.4) - 0.03 * sw + w2.y * 0.12;
+  float mAmber = smoothstep(0.615, 0.655, rib2) * (1.0 - smoothstep(0.71, 0.76, rib2));
+  col = mix(col, cAmber, mAmber * 0.9);
+  float edgeAmber = smoothstep(0.600, 0.620, rib2) * (1.0 - smoothstep(0.620, 0.648, rib2));
+  col += vec3(1.0, 0.90, 0.68) * edgeAmber * 0.20;
+
+  float mCream = smoothstep(0.76, 0.83, v * 0.55 + w2.y * 0.42 + 0.12 * fld);
+  col = mix(col, cCream, mCream * 0.82);
+
+  col *= 0.64 + 0.46 * smoothstep(0.28, 0.72, fld * 0.65 + v * 0.45);
+  float sheen = pow(max(fld, 0.0), 5.0) * 0.38 * smoothstep(0.38, 0.62, s);
+  col += mix(vec3(1.0, 0.92, 0.80), vec3(1.0, 0.60, 0.40), v) * sheen;
+  float thread = pow(max(0.5 + 0.5 * sin((w2.y * 9.0 + v * 7.0 + q.x * 2.0 + t * 0.2) * 3.0), 0.0), 16.0) * 0.20;
+  col += vec3(1.0, 0.90, 0.76) * thread * smoothstep(0.40, 0.70, v);
+  // 细密水波丝光
+  float ripple = pow(max(0.5 + 0.5 * sin(rib1 * 44.0 + w1.y * 9.0 - t * 0.48), 0.0), 12.0);
+  col += vec3(1.0, 0.86, 0.72) * ripple * 0.075 * smoothstep(0.42, 0.70, s);
+
+  vec3 irid = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + t * 0.28 + r * 7.5 + v * 4.0);
+  col = mix(col, col + irid * 0.26, exp(-r * 3.4) * 0.5);
+  col += irid * exp(-sq((r - (1.0 - uPulse) * 0.45) * 15.0)) * uPulse * 0.45;
+  return col;
+}
+
+/* ---------- 05 浮光 ---------- */
+vec3 sceneBokeh(vec2 p, float t){
+  float h = p.y + 0.5;
+  vec3 col = mix(vec3(0.018, 0.065, 0.092), vec3(0.060, 0.140, 0.148), smoothstep(0.05, 0.80, h));
+  col = mix(col, vec3(0.68, 0.33, 0.10), (1.0 - smoothstep(0.0, 0.46, h)) * 0.80);
+  vec2 sc = vec2(0.30 + uMouse.x * 0.03, 0.185 + uMouse.y * 0.02);
+  float sd = length(p - sc);
+  col += vec3(1.0, 0.72, 0.36) * exp(-sd * 4.0) * 0.52;
+  col += vec3(1.0, 0.88, 0.62) * exp(-sd * 14.0) * 0.60;
+  // 镜头拉丝眩光与暖色光环
+  float flareStreak = exp(-abs((p.y - sc.y) * 62.0)) * exp(-abs(p.x - sc.x) * 2.4);
+  col += vec3(1.0, 0.80, 0.52) * flareStreak * 0.17;
+  float flareStar = exp(-abs(p.x - sc.x) * 48.0) * exp(-abs(p.y - sc.y) * 11.0) + exp(-abs(p.y - sc.y) * 48.0) * exp(-abs(p.x - sc.x) * 11.0);
+  col += vec3(1.0, 0.92, 0.76) * flareStar * 0.12;
+  float halo = exp(-sq((sd - 0.36) * 11.0));
+  float haloHue = 0.5 + 0.5 * sin((p.x + p.y) * 7.0 + t * 0.2);
+  col += mix(vec3(1.0, 0.62, 0.34), vec3(0.50, 0.85, 0.80), haloHue) * halo * 0.048;
+  float leak = exp(-sq((p.x * 0.55 + p.y * 0.82 + 0.03) * 2.1));
+  col += vec3(1.0, 0.55, 0.25) * leak * 0.14 * (0.7 + 0.3 * sin(t * 0.18));
+  col *= 0.86 + 0.30 * fbm(p * 1.6 + vec2(t * 0.025, 0.0));
+
+  for(int layer = 0; layer < 3; layer++){
+    float fl = float(layer);
+    float scale = 1.85 + fl * 0.85;
+    float dir = (layer == 1) ? -1.0 : 1.0;
+    vec2 par = -uMouse * (0.045 + fl * 0.028) + vec2(t * (0.011 + fl * 0.006) * dir, t * 0.0042);
+    vec2 g = (p + par) * scale;
+    vec2 id = floor(g);
+    vec2 f = fract(g) - 0.5;
+    for(int oy = -1; oy <= 1; oy++){
+      for(int ox = -1; ox <= 1; ox++){
+        vec2 o = vec2(float(ox), float(oy));
+        vec2 rnd = hash22(id + o + fl * 17.3 + 2.0);
+        vec2 lo = f - o - (rnd - 0.5) * 0.84;
+        float rad = mix(0.10, 0.27, fract(rnd.y * 5.3));
+        float d = length(lo);
+        float presence = step(0.46, rnd.x);
+        float disc = 1.0 - smoothstep(rad * 0.70, rad * 1.04, d);
+        float body = 0.52 + 0.16 * (1.0 - clamp(d / rad, 0.0, 1.0)) + 0.07 * smoothstep(rad * 0.72, rad * 0.96, d);
+        float breath = 0.62 + 0.38 * sin(t * (0.22 + rnd.y * 0.5) + rnd.x * 23.0);
+        vec3 bcol = mix(vec3(1.0, 0.58, 0.20), vec3(1.0, 0.85, 0.58), fract(rnd.x * 9.1));
+        bcol = mix(bcol, vec3(0.42, 0.86, 0.72), step(0.78, fract(rnd.y * 13.3)) * 0.65);
+        bcol = mix(bcol, vec3(1.0, 0.42, 0.28), step(0.90, fract(rnd.x * 15.7)) * 0.6);
+        float depthFade = 0.92 - fl * 0.20;
+        col += bcol * disc * body * presence * breath * depthFade * 0.92;
+        col += bcol * exp(-d * d * 22.0) * 0.055 * presence * depthFade;
+      }
+    }
+  }
+
+  // 前景极虚的大光斑，增加镜头景深
+  for(int k = 0; k < 3; k++){
+    float fk = float(k);
+    vec2 bp = vec2(sin(t * 0.05 + fk * 2.4) * 0.26 - 0.10 + fk * 0.16, 0.12 - fk * 0.15 + cos(t * 0.04 + fk * 1.7) * 0.10);
+    bp.x += uMouse.x * 0.03; bp.y += uMouse.y * 0.02;
+    float br = 0.16 + 0.07 * fk;
+    float bd = length(p - bp);
+    vec3 bc = mix(vec3(1.0, 0.64, 0.30), vec3(1.0, 0.82, 0.55), fract(fk * 0.47));
+    col += bc * (1.0 - smoothstep(br * 0.25, br, bd)) * 0.075;
+  }
+
+  col += vec3(1.0, 0.6, 0.28) * (1.0 - smoothstep(-0.5, 0.28, p.y)) * (0.09 + 0.09 * fbm(p * 2.4 + vec2(t * 0.025, 0.0)));
+  float md = length(p - uMouse);
+  col += vec3(1.0, 0.8, 0.5) * exp(-md * 7.0) * (0.12 + uPulse * 0.38);
+  float ring = exp(-sq((md - (1.0 - uPulse) * 0.5) * 16.0)) * uPulse;
+  col += vec3(1.0, 0.85, 0.58) * ring * 0.45;
+  return col;
+}
+
+/* ---------- 06 云岫 ---------- */
+vec3 sceneMist(vec2 p, float t){
+  float h = clamp(p.y + 0.5, 0.0, 1.0);
+  vec3 col = mix(vec3(0.93, 0.82, 0.68), vec3(0.40, 0.53, 0.65), smoothstep(0.20, 0.85, h));
+  col = mix(col, vec3(0.13, 0.22, 0.32), smoothstep(0.55, 1.0, h));
+  vec2 sun = vec2(-0.20 + uMouse.x * 0.02, 0.19 + uMouse.y * 0.015);
+  float sd = length(p - sun);
+  col += vec3(1.0, 0.80, 0.54) * exp(-sd * 3.8) * 0.48;
+  col += vec3(1.0, 0.93, 0.80) * exp(-sd * 13.0) * 0.66;
+
+  vec2 rel = p - sun;
+  float ra = atan(rel.y, rel.x);
+  float rd = length(rel);
+  float rays = 0.5 + 0.5 * sin(ra * 22.0 + sin(ra * 6.0 + t * 0.1) * 2.0);
+  rays = pow(max(rays, 0.0), 4.0) * smoothstep(0.02, 0.35, rd) * exp(-rd * 1.85);
+  float rays2 = 0.5 + 0.5 * sin(ra * 9.0 - 1.0 + sin(ra * 3.0 + t * 0.07) * 1.5);
+  rays2 = pow(max(rays2, 0.0), 5.0) * smoothstep(0.015, 0.16, rd) * exp(-rd * 1.5);
+  col += vec3(1.0, 0.84, 0.58) * (rays * 0.17 + rays2 * 0.11);
+  // 丁达尔斜射光束：穿过层山向右下方倾泻
+  float shaftPat = pow(max(sin(ra * 13.0 + sin(ra * 4.0 + t * 0.06) * 1.6), 0.0), 5.0);
+  float shaftMask = smoothstep(-0.02, 0.30, rel.x) * exp(-abs(rel.y + rel.x * 0.62) * 3.0) * exp(-rd * 1.05);
+  float haze = 0.55 + 0.45 * fbm(p * 3.2 + vec2(t * 0.03, 1.7));
+  col += vec3(1.0, 0.86, 0.62) * shaftPat * shaftMask * haze * 0.16;
+
+  for(int i = 0; i < 4; i++){
+    float fi = float(i);
+    float layerY = 0.02 - fi * 0.085;
+    float x = p.x + t * (0.004 + fi * 0.0025) + uMouse.x * (0.012 + fi * 0.008) + fi * 8.7;
+    float r1 = fbm(vec2(x * 1.5 + fi * 3.1, fi * 2.7 + 1.0));
+    float r2 = fbm(vec2(x * 4.2 + 2.4, fi * 6.1));
+    float r3 = fbm(vec2(x * 9.5 + 5.1, fi * 3.3 + 2.0));
+    float ridge = (r1 - 0.35) * 0.22 + (r2 - 0.5) * 0.055 + (r3 - 0.5) * 0.018;
+    float top = layerY + ridge;
+    float mask = 1.0 - smoothstep(top - 0.004, top + 0.006, p.y);
+    vec3 mc = mix(vec3(0.45, 0.56, 0.64), vec3(0.055, 0.10, 0.145), fi / 3.0);
+    col = mix(col, mc, mask * (0.38 + fi * 0.17));
+  }
+
+  vec2 cq = vec2(p.x * 1.45 + t * 0.016 + uMouse.x * 0.06, p.y * 3.0 - 0.25 + uMouse.y * 0.03);
+  float wn = fbm(cq + vec2(fbm(cq * 1.25 + vec2(2.0 - t * 0.02, 0.0)), 0.0) * 0.9);
+  float band = exp(-sq((p.y + 0.16 - 0.05 * sin(p.x * 4.2 + t * 0.12)) * 3.0));
+  float mist = smoothstep(0.42, 0.76, wn) * (0.32 + 0.68 * band);
+  float clear = exp(-length(p - uMouse) * 10.0) * (0.45 + 0.55 * uPulse);
+  mist *= 1.0 - clear * 0.7;
+  vec3 mistCol = mix(vec3(0.82, 0.87, 0.92), vec3(1.0, 0.89, 0.74), 0.25 + 0.35 * exp(-sd * 2.2));
+  col = mix(col, mistCol, mist * 0.58);
+  col += vec3(1.0, 0.80, 0.55) * exp(-sq((p.y + 0.12) * 5.0)) * exp(-sd * 2.4) * 0.10;
+  col += vec3(0.08, 0.05, 0.01) * (1.0 - smoothstep(-0.5, 0.0, p.y));
+  return col;
+}
+
+/* ---------- 07 棱光 ---------- */
+vec3 scenePrism(vec2 p, float t){
+  vec2 q = p - uMouse * vec2(0.045, 0.035);
+  vec3 col = mix(vec3(0.014, 0.020, 0.040), vec3(0.036, 0.050, 0.086), smoothstep(-0.5, 0.5, p.y));
+  col *= 0.74 + 0.30 * fbm(q * 3.0 + 1.5);
+
+  vec2 center = vec2(0.05, 0.02);
+  vec2 rel = q - center;
+  float r0 = length(rel);
+  vec3 amb = mix(vec3(0.15, 0.23, 0.55), vec3(0.55, 0.22, 0.36), 0.5 + 0.5 * sin(t * 0.09 + r0 * 3.2));
+  col += amb * exp(-r0 * 2.5) * 0.18;
+
+  // 窗格向外投射的彩色暗影光束
+  float ra0 = atan(rel.y, rel.x);
+  float rayPat = 0.5 + 0.5 * sin(ra0 * 12.0 + 0.6 * sin(ra0 * 3.0 + t * 0.08));
+  float rayMask = pow(max(rayPat, 0.0), 4.0) * smoothstep(0.26, 0.34, r0) * exp(-r0 * 2.2);
+  vec3 rayCol = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + ra0 * 3.0 + t * 0.12);
+  col += rayCol * rayMask * 0.12;
+
+  vec2 rp = rel;
+  rp.y *= 1.22;
+  float rot = 0.035 * sin(t * 0.11);
+  float cs = cos(rot), sn = sin(rot);
+  rp = mat2(cs, -sn, sn, cs) * rp;
+  float r = length(rp);
+  float ang = atan(rp.y, rp.x);
+  float fadeIn = smoothstep(0.0, 0.05, r);
+  float soft = 1.0 - smoothstep(0.255, 0.305, r);
+
+  float sn12 = (ang + PI) / TAU * 12.0;
+  float sec = floor(sn12);
+  float hsec = hash11(sec + 2.0);
+  vec3 glass = mix(vec3(0.96, 0.20, 0.34), vec3(0.10, 0.56, 0.99), smoothstep(0.15, 0.55, hsec));
+  glass = mix(glass, vec3(1.0, 0.66, 0.18), smoothstep(0.55, 0.82, hsec));
+  glass = mix(glass, vec3(0.16, 0.85, 0.60), step(0.80, fract(hsec * 5.3 + 0.1)) * 0.85);
+
+  float ringOuter = smoothstep(0.208, 0.218, r) * (1.0 - smoothstep(0.270, 0.282, r));
+  float petals = 0.5 + 0.5 * cos(ang * 12.0 + 0.75 * sin(ang * 3.0 + t * 0.08));
+  float mOuter = ringOuter * (0.42 + 0.58 * smoothstep(0.28, 0.72, petals));
+  float ringMid = smoothstep(0.132, 0.142, r) * (1.0 - smoothstep(0.202, 0.212, r));
+  float alt = 0.5 + 0.5 * cos(ang * 12.0 + PI);
+  float mMid = ringMid * (0.44 + 0.56 * smoothstep(0.34, 0.66, alt));
+  float mInner = smoothstep(0.045, 0.095, r) * (1.0 - smoothstep(0.118, 0.138, r)) * (0.38 + 0.62 * (0.5 + 0.5 * cos(ang * 8.0 + 0.2)));
+  float mCenter = smoothstep(0.0, 0.018, r) * (1.0 - smoothstep(0.020, 0.048, r));
+  float patternMask = clamp(mOuter + mMid + mInner + mCenter, 0.0, 1.0) * fadeIn;
+
+  float leadRings = (1.0 - smoothstep(0.008, 0.024, abs(r - 0.283))) + (1.0 - smoothstep(0.007, 0.020, abs(r - 0.213)))
+                  + (1.0 - smoothstep(0.006, 0.016, abs(r - 0.137))) + (1.0 - smoothstep(0.007, 0.018, abs(r - 0.054)));
+  float spokeZone = smoothstep(0.052, 0.075, r) * (1.0 - smoothstep(0.262, 0.286, r));
+  float leadSpoke = (1.0 - smoothstep(0.035, 0.10, abs(sin(ang * 6.0)))) * spokeZone;
+  float lead = clamp(leadRings + leadSpoke, 0.0, 1.0);
+  float glassMask = patternMask * (1.0 - lead * 0.94);
+
+  float petalGrad = 0.78 + 0.36 * smoothstep(0.12, 0.27, r) + 0.22 * (1.0 - smoothstep(0.06, 0.14, r)) + 0.08 * sin(ang * 12.0);
+  float shimmer = 0.82 + 0.18 * sin(t * 0.52 + sec * 1.7 + r * 26.0) * sin(t * 0.21 + sec);
+  float glint = pow(max(sin(t * 0.38 + sec * 2.1 + r * 16.0), 0.0), 8.0) * 0.42;
+
+  col += glass * glassMask * soft * petalGrad * (0.95 + 0.18 * shimmer) * shimmer * 1.05;
+  col += glass * glassMask * glint * soft * 0.85;
+  col += vec3(1.0, 0.45, 0.30) * exp(-sq((r - 0.298) * 48.0)) * 0.12 * fadeIn;
+  col += vec3(0.25, 0.55, 1.0) * exp(-sq((r - 0.250) * 60.0)) * 0.10 * fadeIn;
+  col += mix(glass, vec3(0.72, 0.82, 1.0), 0.4) * exp(-r * 4.6) * 0.17 * soft;
+  col += vec3(0.42, 0.54, 0.95) * exp(-r0 * 4.2) * 0.13 * fadeIn;
+
+  vec2 src = vec2(-0.46, 0.52);
+  vec2 sd = q - src;
+  float beam1 = exp(-sq((sd.y + sd.x * 0.72) * 5.0)) * smoothstep(-0.05, 0.35, q.x - src.x) * (0.65 + 0.35 * sin(t * 0.22));
+  float beam2 = exp(-sq((sd.y + sd.x * 0.48) * 7.2)) * smoothstep(0.0, 0.5, q.x - src.x) * (0.6 + 0.4 * sin(t * 0.17 + 1.0));
+  col += vec3(1.0, 0.74, 0.45) * beam1 * 0.13;
+  col += mix(glass, vec3(1.0, 0.8, 0.6), 0.5) * beam2 * 0.09;
+
+  float pool = exp(-sq(rel.x * 1.1) * 3.0 - sq((rel.y + 0.34) * 4.5));
+  vec3 poolHue = mix(vec3(0.95, 0.55, 0.30), vec3(0.32, 0.42, 0.95), 0.5 + 0.5 * rel.x * 2.0);
+  col += poolHue * pool * 0.10;
+  // 旋转的棱镜碎光与地面彩色焦散
+  float rot2 = t * 0.09;
+  vec2 sp2 = mat2(cos(rot2), -sin(rot2), sin(rot2), cos(rot2)) * rel;
+  float caust = (0.5 + 0.5 * sin(sp2.x * 34.0 + sin(sp2.y * 15.0 + t * 0.35) * 1.6))
+              * (0.55 + 0.45 * sin(sp2.y * 42.0 + sp2.x * 11.0 - t * 0.30));
+  vec3 rainbow = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + rel.x * 9.0 + t * 0.25);
+  col += rainbow * pow(max(caust, 0.0), 5.0) * exp(-sq(rel.x * 1.05) * 3.2 - sq((rel.y + 0.32) * 5.4)) * 0.21;
+  float rimSpin = exp(-sq((r0 - 0.325) * 26.0)) * (0.5 + 0.5 * sin(ra0 * 6.0 + t * 0.5));
+  col += rainbow * rimSpin * 0.10;
+
+  // 平滑圆形星尘（无网格方块感）
+  vec2 dg = (q + vec2(t * 0.012, -t * 0.006)) * 22.0;
+  vec2 did = floor(dg);
+  vec2 df = fract(dg) - 0.5;
+  vec2 dr = hash22(did + 11.0);
+  vec2 dl = df - (dr - 0.5) * 0.6;
+  float ddist = length(dl);
+  float dpres = step(0.84, dr.x);
+  float dtw = 0.5 + 0.5 * sin(t * (0.8 + dr.y * 1.8) + dr.x * 40.0);
+  float dcore = (1.0 - smoothstep(0.0, 0.06, ddist)) + exp(-ddist * ddist * 320.0) * 0.4;
+  vec3 dcol = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + dr.y * 6.0 + t * 0.15);
+  col += dcol * dcore * dpres * dtw * (0.35 + 0.55 * exp(-r0 * 2.2));
+
+  vec2 dm = p - uMouse;
+  float ml = length(dm);
+  vec3 rb = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + ml * 20.0 + t * 0.4);
+  col += rb * exp(-ml * 9.5) * (0.12 + uPulse * 0.34);
+  float ringP = exp(-sq((ml - (1.0 - uPulse) * 0.5) * 17.0)) * uPulse;
+  col += rb * ringP * 0.4;
+  return col;
+}
+
+vec3 renderScene(int s, vec2 p, float t){
+  if(s <= 0) return sceneStars(p, t);
+  if(s == 1) return sceneInk(p, t);
+  if(s == 2) return sceneNeon(p, t);
+  if(s == 3) return sceneFluid(p, t);
+  if(s == 4) return sceneBokeh(p, t);
+  if(s == 5) return sceneMist(p, t);
+  return scenePrism(p, t);
+}
+
+void main(){
+  vec2 frag = gl_FragCoord.xy;
+  float m = min(uRes.x, uRes.y);
+  vec2 p = (frag - 0.5 * uRes.xy) / m;
+  vec2 uv = frag / uRes.xy;
+  vec3 col = renderScene(int(uSceneA + 0.5), p, uTime);
+  if(uMix > 0.001){
+    vec3 colB = renderScene(int(uSceneB + 0.5), p, uTime);
+    float w = uMix * uMix * (3.0 - 2.0 * uMix);
+    col = mix(col, colB, w);
+    float bloom = sin(w * PI);
+    col += mix(vec3(1.0, 0.88, 0.7), vec3(0.55, 0.82, 1.0), 0.5 + 0.5 * sin(p.x * 4.0 + p.y * 3.0 + uTime * 0.4)) * bloom * bloom * 0.06;
+    // 转场光幕：一道斜向柔光自左上扫向右下
+    float sweepPos = uv.x * 0.62 + (1.0 - uv.y) * 0.38;
+    float sweep = exp(-sq((sweepPos - (w * 1.36 - 0.18)) * 5.2)) * bloom;
+    col += vec3(1.0, 0.90, 0.74) * sweep * 0.075;
+  }
+  vec2 vuv = uv - 0.5;
+  float vig = 1.0 - smoothstep(0.30, 0.80, length(vuv));
+  col *= mix(0.74, 1.0, vig);
+  float gr = hash21(frag.xy * 0.71 + fract(uTime) * 173.0) - 0.5;
+  col += gr * 0.026;
+  gl_FragColor = vec4(max(col, 0.0), 1.0);
+}
+`;
+
+  /* ============================================================
+   * DOM / 状态
+   * ============================================================ */
+  const glCv = $('#gl'), fxCv = $('#fx');
+  const fctx = fxCv.getContext('2d');
+  const captionEl = $('#caption'), capNum = $('#capNum'), capTitle = $('#capTitle'), capEn = $('#capEn'), capDesc = $('#capDesc');
+  const timelineFill = $('#timelineFill'), hintEl = $('#hint'), autoBtn = $('#autoBtn'), chaptersEl = $('#chapters');
+
+  let W = 0, H = 0, MOBILE = false;
+  let glState = null;
+  let fxDpr = 1, quality = 1, baseMaxW = 1180;
+  let cur = 0, sceneT = 0, autoOn = true, time = 0, lastTs = 0, rafId = 0;
+  let trans = { active: false, t: 0, dur: 1.45, a: 0, b: 0 };
+  let progCache = -1, pendingGo = -1;
+
+  const perf = { acc: 0, n: 0 };
+  const pointer = {
+    tx: 0, ty: 0, sx: 0, sy: 0, lx: 0, ly: 0, active: false, down: false,
+    downT: 0, downX: 0, downY: 0, moveAcc: 0, trailT: 0, inkAcc: 0
+  };
+  const mU = { x: 0, y: 0, tx: 0, ty: 0, pulse: 0 };
+
+  /* ============================================================
+   * WebGL 初始化
+   * ============================================================ */
+  function createGL(){
+    let gl = null;
+    try{
+      gl = glCv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false })
+        || glCv.getContext('experimental-webgl');
+    }catch(e){ gl = null; }
+    if(!gl) return null;
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)){
+        console.error('shader compile:', gl.getShaderInfoLog(sh));
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    };
+    const vs = compile(gl.VERTEX_SHADER, VERT);
+    const fs = compile(gl.FRAGMENT_SHADER, FRAG);
+    if(!vs || !fs) return null;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog, gl.LINK_STATUS)){
+      console.error('program link:', gl.getProgramInfoLog(prog));
+      return null;
+    }
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const U = {};
+    ['uRes', 'uTime', 'uMouse', 'uPulse', 'uSceneA', 'uSceneB', 'uMix'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+    return { gl, U };
+  }
+
+  function resizeAll(){
+    W = Math.max(320, window.innerWidth);
+    H = Math.max(320, window.innerHeight);
+    MOBILE = W <= 720;
+    baseMaxW = MOBILE ? 520 : 1180;
+    if(glState){
+      const gl = glState.gl;
+      const glW = Math.round(clamp(baseMaxW * quality, 320, W * Math.min(window.devicePixelRatio || 1, 2)));
+      const glH = Math.max(240, Math.round(glW * H / W));
+      if(glCv.width !== glW || glCv.height !== glH){
+        glCv.width = glW; glCv.height = glH;
+      }
+      gl.viewport(0, 0, glW, glH);
+      if(glState.U.uRes) gl.uniform2f(glState.U.uRes, glW, glH);
+    }
+    fxDpr = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.75 : 2);
+    const fw = Math.round(W * fxDpr), fh = Math.round(H * fxDpr);
+    if(fxCv.width !== fw || fxCv.height !== fh){ fxCv.width = fw; fxCv.height = fh; }
+    if(fctx) fctx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+    if(!pointer.sx){ pointer.sx = W * 0.5; pointer.sy = H * 0.5; pointer.tx = W * 0.5; pointer.ty = H * 0.5; }
+  }
+
+  /* ============================================================
+   * 粒子与墨迹系统
+   * ============================================================ */
+  const fx = {
+    dust: [], puffs: [], streaks: [], rings: [], meteors: [], birds: [],
+    tDust: 0, tRain: 0, tMeteor: 2, tBird: 3, tSplash: 0,
+    clear(){
+      this.dust.length = 0; this.puffs.length = 0; this.streaks.length = 0;
+      this.rings.length = 0; this.meteors.length = 0; this.birds.length = 0;
+      this.tDust = 0; this.tRain = 0; this.tMeteor = rr(1.0, 2.2); this.tBird = rr(1.8, 4.2); this.tSplash = rr(.1, .3);
+    },
+    addDust(x, y, vx, vy, size, rgb, alpha, phase, sway, kind, life){
+      if(this.dust.length > 240) this.dust.shift();
+      const lf = life || rr(4.5, 10);
+      this.dust.push({ x, y, vx, vy, size, rgb, alpha, phase, sway, kind: kind || 'dot', life: lf, max: lf, tw: rr(.6, 2.4) });
+    },
+    addPuff(x, y, vx, vy, r0, r1, life, rgb, alpha, kind){
+      if(this.puffs.length > 260) this.puffs.shift();
+      this.puffs.push({ x, y, vx, vy, r0, r1, r: r0, life, max: life, rgb, alpha, kind, seed: rr(0, TAU) });
+    },
+    addStreak(x, y, vx, vy, len, life, rgb, alpha, width){
+      if(this.streaks.length > 160) this.streaks.shift();
+      this.streaks.push({ x, y, vx, vy, len, life, max: life, rgb, alpha, width });
+    },
+    addRing(x, y, r0, r1, life, rgb, alpha, width, flat){
+      if(this.rings.length > 30) this.rings.shift();
+      this.rings.push({ x, y, r0, r1, life, max: life, rgb, alpha, width, flat: flat || 1 });
+    },
+    seed(mode){
+      const pal = MODES[mode].palette;
+      const sc = Math.min(W, H) / 900;
+      if(mode === 0){
+        for(let i = 0; i < 64; i++) this.addDust(rr(0, W), rr(0, H), rr(-4, 4) * sc, rr(-9, -2) * sc, rr(.8, 2.2) * Math.max(.8, sc), pal[i % pal.length], rr(.25, .72), rr(0, TAU), rr(2, 9), 'dot');
+      } else if(mode === 2){
+        for(let i = 0; i < 18; i++) this.addDust(rr(0, W), rr(H * .2, H * .9), rr(-8, 8) * sc, rr(-16, -4) * sc, rr(1.0, 2.4) * Math.max(.8, sc), pal[i % pal.length], rr(.3, .65), rr(0, TAU), rr(2, 6), 'dot');
+      } else if(mode === 3){
+        for(let i = 0; i < 30; i++) this.addDust(rr(0, W), rr(0, H), rr(-8, 8) * sc, rr(-10, 6) * sc, rr(1.2, 3.6) * Math.max(.8, sc), pal[i % pal.length], rr(.2, .5), rr(0, TAU), rr(1, 3), 'dot');
+      } else if(mode === 4){
+        for(let i = 0; i < 24; i++) this.addDust(rr(0, W), rr(0, H), rr(-5, 7) * sc, rr(-10, -2) * sc, rr(1.0, 3.0) * Math.max(.8, sc), pal[i % pal.length], rr(.2, .55), rr(0, TAU), rr(2, 7), 'dot');
+        for(let i = 0; i < 7; i++) this.addPuff(rr(0, W), rr(H * .15, H * .9), rr(6, 20) * sc, rr(-14, -4) * sc, rr(26, 64) * Math.max(.8, sc), rr(50, 100) * Math.max(.8, sc), rr(2.2, 4.2), pal[i % 3], rr(.07, .15), 'bokeh');
+      } else if(mode === 5){
+        for(let i = 0; i < 9; i++) this.addPuff(rr(-100, W), rr(H * .35, H * .95), -rr(6, 18) * sc, rr(-2, 2) * sc, rr(140, 240) * Math.max(.7, sc), rr(200, 330) * Math.max(.7, sc), rr(7, 12), [228, 236, 244], rr(.04, .085), 'mist');
+        for(let i = 0; i < 18; i++) this.addDust(rr(0, W), rr(H * .3, H * .92), rr(-4, 4) * sc, rr(-8, -2) * sc, rr(1.0, 2.6) * Math.max(.8, sc), pal[i % pal.length], rr(.25, .72), rr(0, TAU), rr(1.5, 5), 'dot');
+        this.tBird = rr(1.4, 3.0);
+      } else if(mode === 6){
+        for(let i = 0; i < 70; i++) this.addDust(rr(0, W), rr(0, H), rr(-6, 6) * sc, rr(-5, 5) * sc, rr(.8, 2.6) * Math.max(.8, sc), pal[i % pal.length], rr(.18, .68), rr(0, TAU), rr(1.5, 6), i % 7 === 0 ? 'diamond' : 'dot');
+      }
+    }
+  };
+
+  function spawnMeteor(){
+    const sc = Math.min(W, H) / 900;
+    const fromLeft = rnd() < .5;
+    const x = fromLeft ? rr(-40, W * .55) : rr(W * .45, W + 40);
+    const y = rr(-20, H * .22);
+    const dir = fromLeft ? 1 : -1;
+    const sp = rr(500, 780) * Math.max(.7, sc);
+    const ang = rr(.28, .5);
+    fx.meteors.push({ x, y, vx: dir * Math.cos(ang) * sp, vy: Math.sin(ang) * sp, len: rr(100, 200) * Math.max(.7, sc), life: rr(.9, 1.4), max: 1.4, rgb: [205, 222, 255] });
+  }
+  function spawnFlock(){
+    const sc = Math.min(W, H) / 900;
+    const dir = rnd() < .5 ? 1 : -1;
+    const n = 2 + Math.floor(rnd() * 3);
+    const baseY = rr(H * .13, H * .3);
+    const baseX = dir > 0 ? -50 : W + 50;
+    const sp = rr(34, 56) * Math.max(.7, sc) * dir;
+    for(let i = 0; i < n; i++){
+      fx.birds.push({
+        x: baseX - dir * rr(0, 70) * sc, y: baseY + rr(-24, 24) * sc,
+        vx: sp * rr(.9, 1.1), phase: rr(0, TAU), flap: rr(5, 8), size: rr(5.5, 9) * Math.max(.75, sc),
+        alpha: rr(.32, .55), seed: rr(0, TAU)
+      });
+    }
+  }
+
+  function updateFX(dt){
+    // dust
+    for(let i = fx.dust.length - 1; i >= 0; i--){
+      const p = fx.dust[i];
+      p.life -= dt;
+      if(p.life <= 0){ fx.dust.splice(i, 1); continue; }
+      p.x += (p.vx + Math.sin(time * p.sway + p.phase) * 8) * dt;
+      p.y += p.vy * dt;
+      if(p.x < -60 || p.x > W + 60 || p.y < -60 || p.y > H + 60){ fx.dust.splice(i, 1); }
+    }
+    // puffs
+    for(let i = fx.puffs.length - 1; i >= 0; i--){
+      const p = fx.puffs[i];
+      p.life -= dt;
+      if(p.life <= 0){ fx.puffs.splice(i, 1); continue; }
+      const k = 1 - p.life / p.max;
+      p.r = lerp(p.r0, p.r1, easeOut(k));
+      p.x += p.vx * dt;
+      p.y += p.vy * dt + Math.sin(time * .6 + p.seed) * 3 * dt;
+      if(p.x < -p.r * 1.5 || p.x > W + p.r * 1.5){ p.life = 0; }
+    }
+    // streaks
+    for(let i = fx.streaks.length - 1; i >= 0; i--){
+      const s = fx.streaks[i];
+      s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      if(s.life <= 0 || s.y > H + 40 || s.x < -80 || s.x > W + 120) fx.streaks.splice(i, 1);
+    }
+    // rings
+    for(let i = fx.rings.length - 1; i >= 0; i--){
+      const r = fx.rings[i]; r.life -= dt; if(r.life <= 0) fx.rings.splice(i, 1);
+    }
+    // meteors
+    for(let i = fx.meteors.length - 1; i >= 0; i--){
+      const m = fx.meteors[i]; m.life -= dt; m.x += m.vx * dt; m.y += m.vy * dt;
+      if(m.life <= 0 || m.x < -260 || m.x > W + 260 || m.y > H + 160) fx.meteors.splice(i, 1);
+    }
+    // birds
+    for(let i = fx.birds.length - 1; i >= 0; i--){
+      const b = fx.birds[i]; b.x += b.vx * dt; b.phase += b.flap * dt;
+      if(b.x < -110 || b.x > W + 110) fx.birds.splice(i, 1);
+    }
+
+    const pal = MODES[cur].palette;
+    const sc = Math.min(W, H) / 900;
+
+    // 持续环境粒子
+    if(cur === 0){
+      fx.tDust -= dt;
+      if(fx.tDust <= 0 && fx.dust.length < 74){
+        fx.tDust = rr(.2, .5);
+        fx.addDust(rr(0, W), H + 8, rr(-4, 4) * sc, rr(-16, -6) * sc, rr(.8, 2.0) * Math.max(.8, sc), pal[Math.floor(rnd() * pal.length)], rr(.25, .7), rr(0, TAU), rr(2, 7), 'dot', rr(5, 9));
+      }
+      fx.tMeteor -= dt;
+      if(fx.tMeteor <= 0){ fx.tMeteor = rr(4.2, 8.5); spawnMeteor(); }
+    } else if(cur === 2){
+      fx.tRain -= dt;
+      let guard = 0;
+      while(fx.tRain <= 0 && guard++ < 6){
+        fx.tRain += rr(.018, .045);
+        if(fx.streaks.length < 130){
+          const c = pal[Math.floor(rnd() * pal.length)];
+          fx.addStreak(rr(-220, W + 30), rr(-90, -10), rr(120, 240) * Math.max(.7, sc), rr(720, 1150) * Math.max(.7, sc), rr(14, 34) * Math.max(.8, sc), rr(.5, .9), c, rr(.14, .34), rr(.7, 1.4));
+        }
+      }
+      // 雨滴落在湿地面上的细小涟漪
+      fx.tSplash -= dt;
+      if(fx.tSplash <= 0){
+        fx.tSplash = rr(.08, .26);
+        const gy = H * .5 + 0.225 * Math.min(W, H);
+        const c = pal[rnd() < .55 ? 1 : 0];
+        fx.addRing(rr(0, W), gy + rr(-2, 2), 2 * sc, rr(14, 34) * sc, rr(.45, .8), c, rr(.16, .3), 1, .26);
+      }
+    } else if(cur === 3){
+      fx.tDust -= dt;
+      if(fx.tDust <= 0 && fx.dust.length < 46){
+        fx.tDust = rr(.2, .5);
+        fx.addDust(rr(0, W), rr(0, H), rr(-9, 9) * sc, rr(-11, 7) * sc, rr(1.2, 3.4) * Math.max(.8, sc), pal[Math.floor(rnd() * pal.length)], rr(.2, .5), rr(0, TAU), rr(1, 3), 'dot', rr(4, 8));
+      }
+    } else if(cur === 4){
+      fx.tDust -= dt;
+      if(fx.tDust <= 0 && fx.dust.length < 36){
+        fx.tDust = rr(.2, .55);
+        fx.addDust(rr(0, W), H + 8, rr(-5, 7) * sc, rr(-12, -4) * sc, rr(1.0, 2.8) * Math.max(.8, sc), pal[Math.floor(rnd() * pal.length)], rr(.2, .5), rr(0, TAU), rr(2, 6), 'dot', rr(4, 9));
+      }
+      let nBokeh = 0;
+      for(let i = 0; i < fx.puffs.length; i++) if(fx.puffs[i].kind === 'bokeh') nBokeh++;
+      if(nBokeh < 9 && rnd() < dt * .55){
+        fx.addPuff(rr(0, W), rr(H * .2, H), rr(3, 14) * sc, rr(-12, -3) * sc, rr(20, 50) * Math.max(.8, sc), rr(46, 90) * Math.max(.8, sc), rr(2.4, 4.5), pal[Math.floor(rnd() * 3)], rr(.06, .13), 'bokeh');
+      }
+    } else if(cur === 5){
+      fx.tDust -= dt;
+      if(fx.tDust <= 0 && fx.dust.length < 24){
+        fx.tDust = rr(.25, .6);
+        fx.addDust(rr(0, W), rr(H * .35, H), rr(-4, 4) * sc, rr(-7, -1) * sc, rr(1.0, 2.4) * Math.max(.8, sc), pal[Math.floor(rnd() * pal.length)], rr(.25, .7), rr(0, TAU), rr(1.5, 5), 'dot', rr(4, 8));
+      }
+      let nMist = 0;
+      for(let i = 0; i < fx.puffs.length; i++) if(fx.puffs[i].kind === 'mist') nMist++;
+      if(nMist < 11 && rnd() < dt * .7){
+        fx.addPuff(W + rr(140, 260), rr(H * .4, H * .92), -rr(10, 22) * sc, rr(-2, 2) * sc, rr(140, 220) * Math.max(.7, sc), rr(210, 320) * Math.max(.7, sc), rr(8, 12), [228, 236, 244], rr(.04, .08), 'mist');
+      }
+      fx.tBird -= dt;
+      if(fx.tBird <= 0 && fx.birds.length === 0){ fx.tBird = rr(7, 13); spawnFlock(); }
+    } else if(cur === 6){
+      fx.tDust -= dt;
+      if(fx.tDust <= 0 && fx.dust.length < 82){
+        fx.tDust = rr(.15, .4);
+        fx.addDust(rr(0, W), rr(H * .15, H * .95), rr(-6, 6) * sc, rr(-5, 3) * sc, rr(.8, 2.4) * Math.max(.8, sc), pal[Math.floor(rnd() * pal.length)], rr(.18, .62), rr(0, TAU), rr(1.5, 5), rnd() < .14 ? 'diamond' : 'dot', rr(4, 9));
+      }
+    }
+  }
+
+  function handleMoveFx(x, y, dx, dy, dist){
+    const mode = cur;
+    const pal = MODES[mode].palette;
+    const sc = Math.min(W, H) / 900;
+    const ms = Math.max(.7, sc);
+    if(mode === 0){
+      if(dist > 3 && rnd() < Math.min(.5, dist * .025)){
+        const angle = Math.atan2(dy, dx);
+        fx.addDust(x + rr(-6, 6), y + rr(-6, 6), -Math.cos(angle) * rr(6, 30) * ms + rr(-8, 8), -Math.sin(angle) * rr(6, 30) * ms + rr(-8, 8), rr(1.0, 2.6) * ms, pal[Math.floor(rnd() * pal.length)], rr(.35, .8), rr(0, TAU), rr(2, 6), 'dot', rr(.6, 1.4));
+      }
+    } else if(mode === 1){
+      pointer.inkAcc += dist;
+      if(pointer.inkAcc > 6.5){
+        pointer.inkAcc = 0;
+        const r0 = rr(9, 14) * ms;
+        fx.addPuff(x + rr(-4, 4), y + rr(-4, 4), rr(-4, 4), rr(-4, 4), r0, r0 + rr(14, 25) * ms, rr(2.0, 2.9), [20, 24, 30], rr(.04, .095), 'ink');
+        if(rnd() < .16){
+          const a = rr(0, TAU), d = rr(12, 30) * ms;
+          fx.addPuff(x + Math.cos(a) * d, y + Math.sin(a) * d, Math.cos(a) * rr(2, 8), Math.sin(a) * rr(2, 8), rr(2, 4.5) * ms, rr(8, 15) * ms, rr(1.2, 2.2), [20, 24, 30], rr(.08, .18), 'ink');
+        }
+      }
+      // 快速划动时向前甩出细小墨点
+      if(dist > 14 && rnd() < .4){
+        const k = Math.min(1, dist / 45);
+        const nx = x + dx / dist * rr(10, 24) * k * ms + rr(-6, 6);
+        const ny = y + dy / dist * rr(10, 24) * k * ms + rr(-6, 6);
+        const r0 = rr(1.5, 3.6) * ms;
+        fx.addPuff(nx, ny, dx * .18 + rr(-6, 6), dy * .18 + rr(-6, 6), r0, r0 + rr(6, 14) * ms, rr(1.0, 2.0), [20, 24, 30], rr(.16, .3), 'ink');
+      }
+    } else if(mode === 2){
+      if(dist > 3 && rnd() < Math.min(.75, dist * .04)){
+        const c = pal[Math.floor(rnd() * pal.length)];
+        fx.addDust(x + rr(-4, 4), y + rr(-4, 4), rr(-20, 20) * ms, rr(-26, 4) * ms, rr(1.0, 2.4) * ms, c, rr(.45, .85), rr(0, TAU), rr(2, 5), 'dot', rr(.35, .8));
+      }
+      if(dist > 14 && rnd() < .5){
+        const c = pal[Math.floor(rnd() * pal.length)];
+        fx.addStreak(x, y, dx * 9 + rr(-30, 30), dy * 9 + rr(-30, 30), rr(10, 22) * ms, .3, c, .45, 1.1);
+      }
+    } else if(mode === 3){
+      pointer.moveAcc += dist;
+      if(pointer.moveAcc > 9){
+        pointer.moveAcc = 0;
+        const c = pal[Math.floor(rnd() * pal.length)];
+        const a = rr(0, TAU), sp = rr(8, 36) * ms;
+        fx.addDust(x + rr(-6, 6), y + rr(-6, 6), Math.cos(a) * sp, Math.sin(a) * sp, rr(1.2, 3.2) * ms, c, rr(.35, .7), rr(0, TAU), rr(1.5, 4), 'dot', rr(.7, 1.6));
+      }
+    } else if(mode === 4){
+      pointer.trailT -= 1;
+      if(pointer.trailT <= 0 && Math.hypot(dx, dy) > 1 && fx.puffs.length < 72){
+        pointer.trailT = 2;
+        const c = pal[Math.floor(rnd() * 3)];
+        const r0 = rr(6, 15) * ms;
+        fx.addPuff(x + rr(-5, 5), y + rr(-5, 5), rr(-5, 12) * ms, rr(-16, -3) * ms, r0, r0 + rr(12, 26) * ms, rr(1.4, 2.6), c, rr(.09, .2), 'bokeh');
+      }
+    } else if(mode === 5){
+      if(dist > 5 && rnd() < Math.min(.4, dist * .02)){
+        fx.addDust(x + rr(-7, 7), y + rr(-7, 7), rr(-6, 6), rr(-10, -2), rr(1.0, 2.3) * ms, pal[rnd() < .6 ? 0 : 1], rr(.3, .7), rr(0, TAU), rr(1.5, 4), 'dot', rr(.8, 1.7));
+      }
+    } else if(mode === 6){
+      if(dist > 3 && rnd() < Math.min(.7, dist * .035)){
+        const c = pal[Math.floor(rnd() * pal.length)];
+        const a = rr(0, TAU), sp = rr(6, 32) * ms;
+        fx.addDust(x + rr(-5, 5), y + rr(-5, 5), Math.cos(a) * sp, Math.sin(a) * sp, rr(1.4, 3.0) * ms, c, rr(.4, .8), rr(0, TAU), rr(1.5, 4), rnd() < .45 ? 'diamond' : 'dot', rr(.7, 1.5));
+      }
+    }
+  }
+
+  function handleDownFx(x, y){
+    const mode = cur;
+    const pal = MODES[mode].palette;
+    const sc = Math.min(W, H) / 900;
+    const ms = Math.max(.7, sc);
+    if(mode === 0){
+      fx.addRing(x, y, 6 * ms, 190 * ms, 1.0, [165, 200, 255], .5, 1.3, 1);
+      for(let i = 0; i < 16; i++){
+        const a = rr(0, TAU), sp = rr(24, 110) * ms;
+        fx.addDust(x, y, Math.cos(a) * sp, Math.sin(a) * sp, rr(1.0, 2.8) * ms, pal[i % pal.length], rr(.4, .85), rr(0, TAU), rr(1, 4), 'dot', rr(.8, 1.7));
+      }
+    } else if(mode === 1){
+      fx.addPuff(x, y, 0, 0, 18 * ms, 74 * ms, 2.4, [18, 22, 28], .2, 'ink');
+      for(let i = 0; i < 10; i++){
+        const a = rr(0, TAU), d = rr(12, 54) * ms;
+        fx.addPuff(x + Math.cos(a) * d, y + Math.sin(a) * d, Math.cos(a) * rr(4, 16) * ms, Math.sin(a) * rr(4, 16) * ms, rr(2, 6) * ms, rr(10, 24) * ms, rr(1.2, 2.4), [18, 22, 28], rr(.12, .26), 'ink');
+      }
+    } else if(mode === 2){
+      fx.addRing(x, Math.min(y, H * .8), 8 * ms, 150 * ms, 1.0, [255, 95, 175], .55, 1.6, .42);
+      fx.addRing(x, Math.min(y, H * .8), 4 * ms, 90 * ms, .8, [100, 225, 255], .38, 1.2, .42);
+      for(let i = 0; i < 14; i++){
+        const a = rr(-Math.PI, 0), sp = rr(40, 150) * ms;
+        fx.addDust(x, y, Math.cos(a) * sp, Math.sin(a) * sp, rr(1.0, 2.4) * ms, pal[i % pal.length], rr(.45, .85), rr(0, TAU), rr(2, 5), 'dot', rr(.5, 1.1));
+      }
+    } else if(mode === 3){
+      fx.addRing(x, y, 8 * ms, 170 * ms, .95, [255, 220, 170], .45, 1.4, 1);
+      for(let i = 0; i < 20; i++){
+        const a = rr(0, TAU), sp = rr(18, 90) * ms;
+        fx.addDust(x, y, Math.cos(a) * sp + rr(-8, 8), Math.sin(a) * sp + rr(-8, 8), rr(1.2, 3.2) * ms, pal[i % pal.length], rr(.4, .8), rr(0, TAU), rr(1, 3), 'dot', rr(.8, 1.8));
+      }
+    } else if(mode === 4){
+      fx.addRing(x, y, 8 * ms, 150 * ms, 1.0, [255, 214, 140], .38, 1.3, 1);
+      for(let i = 0; i < 9; i++){
+        const a = rr(0, TAU), d = rr(6, 44) * ms;
+        const r0 = rr(8, 16) * ms;
+        fx.addPuff(x + Math.cos(a) * d, y + Math.sin(a) * d, Math.cos(a) * rr(4, 22), Math.sin(a) * rr(4, 22) - rr(2, 14), r0, r0 + rr(18, 34) * ms, rr(1.4, 2.6), pal[i % 3], rr(.1, .22), 'bokeh');
+      }
+    } else if(mode === 5){
+      fx.addRing(x, y, 8 * ms, 190 * ms, 1.1, [255, 226, 180], .34, 1.2, 1);
+      for(let i = 0; i < 12; i++){
+        const a = rr(0, TAU), sp = rr(14, 60) * ms;
+        fx.addDust(x, y, Math.cos(a) * sp, Math.sin(a) * sp, rr(1.0, 2.4) * ms, pal[i % 2], rr(.35, .75), rr(0, TAU), rr(1.5, 4), 'dot', rr(.9, 1.8));
+      }
+    } else if(mode === 6){
+      fx.addRing(x, y, 8 * ms, 165 * ms, 1.0, [255, 214, 150], .42, 1.4, 1);
+      fx.addRing(x, y, 4 * ms, 95 * ms, .8, [150, 205, 255], .32, 1.1, 1);
+      for(let i = 0; i < 18; i++){
+        const a = rr(0, TAU), sp = rr(20, 100) * ms;
+        fx.addDust(x, y, Math.cos(a) * sp, Math.sin(a) * sp, rr(1.4, 3.2) * ms, pal[i % pal.length], rr(.4, .85), rr(0, TAU), rr(1.5, 4), 'diamond', rr(.7, 1.6));
+      }
+    }
+  }
+
+  function drawFX(){
+    const c = fctx;
+    if(!c) return;
+    c.clearRect(0, 0, W, H);
+
+    // 墨迹（正片叠底观感：直接叠在浅色纸面上）
+    for(const p of fx.puffs){
+      if(p.kind !== 'ink') continue;
+      const fadeIn = Math.min(1, (p.max - p.life) / .35);
+      const fadeOut = Math.min(1, p.life / (p.max * .55));
+      const a = p.alpha * fadeIn * fadeOut;
+      if(a <= .002) continue;
+      const g = c.createRadialGradient(p.x, p.y, p.r * .12, p.x, p.y, p.r);
+      g.addColorStop(0, rgba(p.rgb, a));
+      g.addColorStop(.55, rgba(p.rgb, a * .62));
+      g.addColorStop(1, rgba(p.rgb, 0));
+      c.fillStyle = g;
+      c.beginPath(); c.arc(p.x, p.y, p.r, 0, TAU); c.fill();
+    }
+
+    c.globalCompositeOperation = 'lighter';
+
+    // 柔光斑 / 云雾 / 柔光
+    for(const p of fx.puffs){
+      if(p.kind === 'ink') continue;
+      const fadeIn = Math.min(1, (p.max - p.life) / .55);
+      const fadeOut = Math.min(1, p.life / (p.max * .5));
+      const a = p.alpha * fadeIn * fadeOut;
+      if(a <= .002) continue;
+      c.save();
+      c.translate(p.x, p.y);
+      if(p.kind === 'mist') c.scale(1.35, .62);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, p.r);
+      if(p.kind === 'bokeh'){
+        g.addColorStop(0, rgba(p.rgb, a * .38));
+        g.addColorStop(.62, rgba(p.rgb, a * .34));
+        g.addColorStop(.88, rgba(p.rgb, a * .64));
+        g.addColorStop(1, rgba(p.rgb, 0));
+      } else {
+        g.addColorStop(0, rgba(p.rgb, a * .85));
+        g.addColorStop(.55, rgba(p.rgb, a * .4));
+        g.addColorStop(1, rgba(p.rgb, 0));
+      }
+      c.fillStyle = g;
+      c.beginPath(); c.arc(0, 0, p.r, 0, TAU); c.fill();
+      c.restore();
+    }
+
+    // 尘埃 / 萤火 / 碎光
+    for(const p of fx.dust){
+      const fade = Math.min(1, (p.max - p.life) / .8) * Math.min(1, p.life / .9);
+      if(fade <= 0) continue;
+      const tw = p.kind === 'diamond' ? 1 : (0.62 + 0.38 * Math.sin(time * p.tw + p.phase));
+      const a = p.alpha * fade * tw;
+      if(a <= .003) continue;
+      const sz = p.size;
+      if(p.kind === 'diamond'){
+        c.save();
+        c.translate(p.x, p.y);
+        c.rotate(time * .4 + p.phase);
+        c.fillStyle = rgba(p.rgb, a);
+        c.beginPath(); c.moveTo(0, -sz * 1.6); c.lineTo(sz * .9, 0); c.lineTo(0, sz * 1.6); c.lineTo(-sz * .9, 0); c.closePath(); c.fill();
+        c.restore();
+      }
+      const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, sz * 3.4);
+      g.addColorStop(0, rgba(p.rgb, a * .9));
+      g.addColorStop(.38, rgba(p.rgb, a * .36));
+      g.addColorStop(1, rgba(p.rgb, 0));
+      c.fillStyle = g;
+      c.beginPath(); c.arc(p.x, p.y, sz * 3.4, 0, TAU); c.fill();
+    }
+
+    // 雨丝 / 霓虹拖尾
+    for(const s of fx.streaks){
+      const fade = Math.min(1, s.life / (s.max * .45));
+      const a = s.alpha * fade;
+      if(a <= .003) continue;
+      const sp = Math.hypot(s.vx, s.vy) || 1;
+      const tx = s.x - s.vx / sp * s.len, ty = s.y - s.vy / sp * s.len;
+      const g = c.createLinearGradient(tx, ty, s.x, s.y);
+      g.addColorStop(0, rgba(s.rgb, 0));
+      g.addColorStop(1, rgba(s.rgb, a));
+      c.strokeStyle = g; c.lineWidth = s.width; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(tx, ty); c.lineTo(s.x, s.y); c.stroke();
+    }
+
+    // 涟漪
+    for(const r of fx.rings){
+      const k = 1 - r.life / r.max;
+      const rad = lerp(r.r0, r.r1, easeOut(k));
+      const a = r.alpha * (r.life / r.max);
+      c.strokeStyle = rgba(r.rgb, a);
+      c.lineWidth = Math.max(.4, r.width * (1 - k * .55));
+      c.beginPath(); c.ellipse(r.x, r.y, rad, rad * r.flat, 0, 0, TAU); c.stroke();
+    }
+
+    // 流星
+    for(const m of fx.meteors){
+      const sp = Math.hypot(m.vx, m.vy) || 1;
+      const fade = Math.min(1, m.life / .5);
+      const tx = m.x - m.vx / sp * m.len, ty = m.y - m.vy / sp * m.len;
+      const g = c.createLinearGradient(tx, ty, m.x, m.y);
+      g.addColorStop(0, rgba(m.rgb, 0));
+      g.addColorStop(.7, rgba(m.rgb, .28 * fade));
+      g.addColorStop(1, rgba(m.rgb, .9 * fade));
+      c.strokeStyle = g; c.lineWidth = 1.6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(tx, ty); c.lineTo(m.x, m.y); c.stroke();
+      const hg = c.createRadialGradient(m.x, m.y, 0, m.x, m.y, 10);
+      hg.addColorStop(0, rgba(m.rgb, .95 * fade));
+      hg.addColorStop(.35, rgba(m.rgb, .3 * fade));
+      hg.addColorStop(1, rgba(m.rgb, 0));
+      c.fillStyle = hg; c.beginPath(); c.arc(m.x, m.y, 10, 0, TAU); c.fill();
+    }
+
+    // 飞鸟（云岫）
+    if(fx.birds.length){
+      c.globalCompositeOperation = 'source-over';
+      for(const b of fx.birds){
+        const flap = Math.sin(b.phase);
+        const s = b.size;
+        c.strokeStyle = `rgba(26,38,52,${b.alpha.toFixed(3)})`;
+        c.lineWidth = Math.max(1, s * .17); c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(b.x - s, b.y + flap * s * .42);
+        c.quadraticCurveTo(b.x - s * .4, b.y - s * .5 - flap * s * .3, b.x, b.y);
+        c.quadraticCurveTo(b.x + s * .4, b.y - s * .5 - flap * s * .3, b.x + s, b.y + flap * s * .42);
+        c.stroke();
+      }
+    }
+
+    // 指针游标光环
+    if(pointer.active && !MOBILE){
+      const m = MODES[cur];
+      const spd = Math.hypot(pointer.tx - pointer.lx, pointer.ty - pointer.ly);
+      const rad = 13 + Math.min(10, spd * .55) + (pointer.down ? 4 : 0);
+      c.globalCompositeOperation = m.light ? 'source-over' : 'lighter';
+      c.strokeStyle = `rgba(${m.rgb},${(pointer.down ? .78 : .52).toFixed(3)})`;
+      c.lineWidth = m.light ? 1.5 : 1.2;
+      c.beginPath(); c.arc(pointer.sx, pointer.sy, rad, 0, TAU); c.stroke();
+      c.fillStyle = `rgba(${m.rgb},.7)`;
+      c.beginPath(); c.arc(pointer.sx, pointer.sy, 1.8, 0, TAU); c.fill();
+    }
+    c.globalCompositeOperation = 'source-over';
+  }
+
+  /* ============================================================
+   * UI 与章节切换
+   * ============================================================ */
+  function buildNav(){
+    chaptersEl.innerHTML = '';
+    MODES.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.i = String(i);
+      b.setAttribute('aria-label', '第 ' + (i + 1) + ' 境 · ' + m.title);
+      b.innerHTML = '<span>' + String(i + 1).padStart(2, '0') + '</span><em>' + m.title + '</em>';
+      b.addEventListener('click', ev => { ev.stopPropagation(); goTo(i); });
+      chaptersEl.appendChild(b);
+    });
+  }
+
+  function applyMode(i, animate){
+    const m = MODES[i];
+    document.body.classList.toggle('theme-light', !!m.light);
+    document.body.style.setProperty('--accent', m.accent);
+    document.body.style.setProperty('--accent-rgb', m.rgb);
+    capNum.textContent = String(i + 1).padStart(2, '0');
+    capTitle.textContent = m.title;
+    capEn.textContent = m.en;
+    capDesc.textContent = m.desc;
+    const btns = chaptersEl.children;
+    for(let k = 0; k < btns.length; k++) btns[k].classList.toggle('active', k === i);
+    if(animate){
+      captionEl.classList.remove('swap'); void captionEl.offsetWidth; captionEl.classList.add('swap');
+    }
+  }
+
+  function syncHash(){
+    try{ history.replaceState(null, '', '#' + (cur + 1)); }catch(e){}
+  }
+
+  function goTo(idx, silent){
+    idx = ((idx % N) + N) % N;
+    if(trans.active){ pendingGo = idx; return; }
+    if(idx === cur) return;
+    const from = cur;
+    cur = idx;
+    sceneT = 0; progCache = -1;
+    trans = { active: true, t: 0, dur: REDUCED ? .01 : 1.45, a: from, b: idx };
+    mU.pulse = Math.max(mU.pulse, .32);
+    applyMode(idx, true);
+    fx.clear();
+    fx.seed(idx);
+    if(!silent) syncHash();
+  }
+
+  function toggleAuto(){
+    autoOn = !autoOn;
+    autoBtn.setAttribute('aria-pressed', String(autoOn));
+    if(autoOn) sceneT = 0;
+    progCache = -1;
+  }
+
+  /* ============================================================
+   * 交互
+   * ============================================================ */
+  function updatePointerTarget(x, y){
+    pointer.tx = clamp(x, 0, W);
+    pointer.ty = clamp(y, 0, H);
+  }
+
+  function bindEvents(){
+    window.addEventListener('pointermove', ev => {
+      if(ev.pointerType === 'touch' && !pointer.down) return;
+      const x = ev.clientX, y = ev.clientY;
+      if(!pointer.active){ pointer.sx = x; pointer.sy = y; pointer.lx = x; pointer.ly = y; }
+      const dx = x - pointer.lx, dy = y - pointer.ly;
+      const dist = Math.hypot(dx, dy);
+      pointer.lx = x; pointer.ly = y; pointer.active = true;
+      updatePointerTarget(x, y);
+      if(dist > 0) handleMoveFx(x, y, dx, dy, dist);
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', ev => {
+      if(ev.target && ev.target.closest && ev.target.closest('button')) return;
+      if(ev.button !== undefined && ev.button !== 0 && ev.pointerType === 'mouse') return;
+      const x = ev.clientX, y = ev.clientY;
+      pointer.down = true; pointer.downT = performance.now(); pointer.downX = x; pointer.downY = y;
+      if(!pointer.active){ pointer.sx = x; pointer.sy = y; pointer.tx = x; pointer.ty = y; pointer.lx = x; pointer.ly = y; }
+      pointer.active = true;
+      updatePointerTarget(x, y);
+      mU.pulse = 1;
+      handleDownFx(x, y);
+    }, { passive: true });
+
+    const endPointer = ev => {
+      if(!pointer.down) return;
+      pointer.down = false;
+      const x = (ev && ev.clientX !== undefined) ? ev.clientX : pointer.downX;
+      const y = (ev && ev.clientY !== undefined) ? ev.clientY : pointer.downY;
+      const dt = performance.now() - pointer.downT;
+      const moved = Math.hypot(x - pointer.downX, y - pointer.downY);
+      if(dt < 450 && moved < 14 && !(ev.target && ev.target.closest && ev.target.closest('button'))){
+        goTo(cur + 1);
+      }
+      if(ev && ev.pointerType === 'touch') pointer.active = false;
+    };
+    window.addEventListener('pointerup', endPointer, { passive: true });
+    window.addEventListener('pointercancel', () => { pointer.down = false; }, { passive: true });
+    window.addEventListener('pointerleave', ev => { if(!pointer.down) pointer.active = false; });
+
+    window.addEventListener('keydown', ev => {
+      const tag = ev.target && ev.target.tagName;
+      const k = ev.key;
+      if(tag === 'BUTTON' && (k === ' ' || k === 'Enter')) return;
+      if(k === 'ArrowRight' || k === 'ArrowDown' || k === ' ' || k === 'Spacebar'){
+        ev.preventDefault(); goTo(cur + 1);
+      } else if(k === 'ArrowLeft' || k === 'ArrowUp'){
+        ev.preventDefault(); goTo(cur - 1);
+      } else if(k >= '1' && k <= '7'){
+        goTo(parseInt(k, 10) - 1);
+      } else if(k === 'a' || k === 'A'){
+        toggleAuto();
+      } else if(k === 'h' || k === 'H'){
+        document.body.classList.toggle('ui-hidden');
+      }
+    });
+
+    autoBtn.addEventListener('click', ev => { ev.stopPropagation(); toggleAuto(); });
+
+    // 滚轮切换：带锁定，兼容触控板惯性滚动
+    let wheelLock = 0;
+    window.addEventListener('wheel', ev => {
+      const d = Math.abs(ev.deltaY) >= Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX;
+      if(Math.abs(d) < 20) return;
+      const now = performance.now();
+      if(now - wheelLock < 1150) return;
+      wheelLock = now;
+      goTo(cur + (d > 0 ? 1 : -1));
+    }, { passive: true });
+
+    let resizeT = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeT);
+      resizeT = setTimeout(() => { resizeAll(); }, 110);
+    });
+    window.addEventListener('orientationchange', () => setTimeout(resizeAll, 240));
+
+    window.addEventListener('hashchange', () => {
+      const h = parseInt((location.hash || '').replace('#', ''), 10);
+      if(h >= 1 && h <= N) goTo(h - 1, true);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden){ stopLoop(); }
+      else { startLoop(); }
+    });
+    window.addEventListener('pagehide', stopLoop);
+    window.addEventListener('pageshow', () => { if(!document.hidden) startLoop(); });
+    window.addEventListener('contextmenu', ev => { if(!(ev.target && ev.target.closest && ev.target.closest('button'))) ev.preventDefault(); });
+    setTimeout(() => { if(hintEl) hintEl.classList.add('faded'); }, 9000);
+  }
+
+  /* ============================================================
+   * 主循环
+   * ============================================================ */
+  function updateProgress(){
+    let frac = 0;
+    if(autoOn && !trans.active) frac = clamp(sceneT / AUTO_DUR, 0, 1);
+    const qv = Math.round(frac * 200) / 200;
+    if(qv !== progCache){
+      progCache = qv;
+      timelineFill.style.transform = 'scaleX(' + qv.toFixed(3) + ')';
+      autoBtn.style.setProperty('--p', qv.toFixed(3));
+    }
+  }
+
+  function frame(ts){
+    rafId = 0;
+    if(document.hidden) return;
+    if(!lastTs) lastTs = ts;
+    const raw = (ts - lastTs) / 1000;
+    lastTs = ts;
+    const dt = clamp(raw, 0.0001, 0.05);
+    time += dt * (REDUCED ? 0.3 : 1);
+
+    // 自适应画质：帧率偏低时降低 WebGL 内部分辨率
+    if(raw < 0.25 && !REDUCED){
+      perf.acc += raw; perf.n++;
+      if(perf.n >= 48){
+        const avg = perf.acc / perf.n;
+        perf.acc = 0; perf.n = 0;
+        if(avg > 0.029 && quality > 0.60 && !trans.active){
+          quality = Math.max(0.60, quality * 0.84);
+          resizeAll();
+        }
+      }
+    }
+
+    // 场景过渡
+    let mix = 0;
+    if(trans.active){
+      trans.t += dt;
+      const w = Math.min(1, trans.t / trans.dur);
+      mix = w;
+      if(w >= 1){
+        trans.active = false;
+        trans.t = 0;
+        mix = 0;
+        trans.a = cur; trans.b = cur;
+        if(pendingGo >= 0){
+          const q = pendingGo; pendingGo = -1;
+          if(q !== cur) goTo(q);
+        }
+      }
+    }
+    // 自动流转
+    if(autoOn && !trans.active && !REDUCED){
+      sceneT += dt;
+      if(sceneT >= AUTO_DUR){ goTo(cur + 1); }
+    }
+    updateProgress();
+
+    // 指针平滑与鼠标 uniform
+    pointer.sx += (pointer.tx - pointer.sx) * Math.min(1, dt * 14);
+    pointer.sy += (pointer.ty - pointer.sy) * Math.min(1, dt * 14);
+    if(!pointer.active){ pointer.tx += (W * .5 + Math.sin(time * .35) * W * .09 - pointer.tx) * Math.min(1, dt * 1.2); pointer.ty += (H * .5 + Math.cos(time * .28) * H * .07 - pointer.ty) * Math.min(1, dt * 1.2); }
+    const m = Math.min(W, H);
+    mU.tx = (pointer.tx - W * .5) / m;
+    mU.ty = (H * .5 - pointer.ty) / m;
+    mU.x += (mU.tx - mU.x) * Math.min(1, dt * 8);
+    mU.y += (mU.ty - mU.y) * Math.min(1, dt * 8);
+    mU.pulse *= Math.exp(-dt * 3.2);
+    // 长按：维持一圈柔和的持续脉动
+    if(pointer.down) mU.pulse = Math.max(mU.pulse, 0.16 + 0.08 * Math.sin(time * 2.6));
+
+    updateFX(dt);
+
+    if(glState){
+      const gl = glState.gl, U = glState.U;
+      gl.uniform1f(U.uTime, time);
+      gl.uniform2f(U.uMouse, mU.x, mU.y);
+      gl.uniform1f(U.uPulse, mU.pulse);
+      gl.uniform1f(U.uSceneA, trans.a);
+      gl.uniform1f(U.uSceneB, trans.b);
+      gl.uniform1f(U.uMix, mix);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    if(fctx) drawFX();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function startLoop(){
+    if(rafId) return;
+    lastTs = 0;
+    rafId = requestAnimationFrame(frame);
+  }
+  function stopLoop(){
+    if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+    lastTs = 0;
+  }
+
+  /* ============================================================
+   * 启动
+   * ============================================================ */
+  function init(){
+    let start = 0;
+    const hashIdx = parseInt((location.hash || '').replace('#', ''), 10);
+    if(hashIdx >= 1 && hashIdx <= N) start = hashIdx - 1;
+    cur = start;
+    trans = { active: false, t: 0, dur: 1.45, a: start, b: start };
+    // 先应用主题与文案，再进行耗时的 WebGL 编译，避免深链直达浅色场景时首帧出现白字过渡
+    buildNav();
+    applyMode(cur, false);
+    glState = createGL();
+    if(!glState) document.body.classList.add('no-gl');
+    glCv.addEventListener('webglcontextlost', ev => {
+      ev.preventDefault();
+      glState = null;
+      document.body.classList.add('no-gl');
+    }, false);
+    glCv.addEventListener('webglcontextrestored', () => {
+      const st = createGL();
+      if(st){
+        glState = st;
+        quality = Math.max(quality, 0.82);
+        document.body.classList.remove('no-gl');
+        resizeAll();
+      }
+    }, false);
+    resizeAll();
+    fx.clear();
+    fx.seed(cur);
+    bindEvents();
+    updateProgress();
+    syncHash();
+    if(REDUCED){ autoOn = false; autoBtn.setAttribute('aria-pressed', 'false'); }
+    startLoop();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
